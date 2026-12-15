@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rapor SMPIT Dauroh - Kurikulum Merdeka</title>
+  <title>Rapor SMPIT Dauroh</title>
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
@@ -363,7 +363,33 @@
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-4">
               <div>
                 <h3 class="text-base font-bold text-slate-800">Identitas Sekolah & Pengaturan Titimangsa Rapor</h3>
-                <p class="text-xs text-slate-500 mt-0.5">Atur identitas sekolah, pilihan semester/periode aktif, daftar kelas, dan tanggal rapor per periode.</p>
+                <p class="text-xs text-slate-500 mt-0.5">Atur logo sekolah, identitas sekolah, pilihan semester/periode aktif, daftar kelas, dan tanggal rapor per periode.</p>
+              </div>
+            </div>
+
+            <!-- LOGO SEKOLAH DI BAGIAN PALING ATAS -->
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/80 space-y-2">
+              <label class="block text-xs font-bold uppercase tracking-wider text-indigo-700">Logo Sekolah (Tampil di Rapor A4)</label>
+              <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+                <div class="w-20 h-20 rounded-xl border border-dashed border-slate-300 bg-white flex items-center justify-center overflow-hidden shrink-0">
+                  <img id="logoSekolahPreview" alt="Preview Logo Sekolah" class="hidden w-full h-full object-contain" />
+                  <span id="logoSekolahPlaceholder" class="text-[11px] text-slate-400 text-center px-1">Belum ada logo</span>
+                </div>
+                <div class="flex-1 space-y-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <label class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-semibold cursor-pointer">
+                      <i class="fa-solid fa-image mr-1"></i> Pilih Logo
+                      <input type="file" id="logoSekolahInput" accept="image/png,image/jpeg,image/webp" class="hidden" />
+                    </label>
+                    <button type="button" id="hapusLogoSekolahBtn" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-rose-50 hover:text-rose-700 text-xs font-semibold text-slate-600 cursor-pointer">
+                      <i class="fa-solid fa-trash mr-1"></i> Hapus Logo
+                    </button>
+                  </div>
+                  <p class="text-[11px] text-slate-500">
+                    Format PNG/JPG/WEBP (otomatis dikompresi). Pada cetak rapor A4: <b>ASTS</b> menampilkan logo di <b>kiri atas</b>, sedangkan <b>ASAS & ASAT</b> menampilkan logo di <b>tengah atas</b>. Klik <b>Simpan Pengaturan</b> untuk menyimpan ke database.
+                  </p>
+                  <input type="hidden" id="logoSekolahData" name="logo_sekolah" />
+                </div>
               </div>
             </div>
 
@@ -434,28 +460,6 @@
                   <p id="periodeAktifHelperText" class="text-[11px] text-indigo-700 font-medium mt-1.5">
                     ASTS Ganjil aktif: hanya menu ASTS Ganjil yang ditampilkan (ASAS, ASTS Genap, dan ASAT disembunyikan).
                   </p>
-                </div>
-                <div class="md:col-span-2">
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Logo Sekolah (Tampil di Header Rapor)</label>
-                  <div class="flex flex-col sm:flex-row sm:items-center gap-4 p-3 rounded-xl border border-slate-200 bg-slate-50/70">
-                    <div class="w-20 h-20 rounded-xl border border-dashed border-slate-300 bg-white flex items-center justify-center overflow-hidden shrink-0">
-                      <img id="logoSekolahPreview" alt="Preview Logo Sekolah" class="hidden w-full h-full object-contain" />
-                      <span id="logoSekolahPlaceholder" class="text-[11px] text-slate-400 text-center px-1">Belum ada logo</span>
-                    </div>
-                    <div class="flex-1 space-y-2">
-                      <div class="flex flex-wrap items-center gap-2">
-                        <label class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-semibold cursor-pointer">
-                          <i class="fa-solid fa-image mr-1"></i> Pilih Logo
-                          <input type="file" id="logoSekolahInput" accept="image/png,image/jpeg,image/webp" class="hidden" />
-                        </label>
-                        <button type="button" id="hapusLogoSekolahBtn" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-rose-50 hover:text-rose-700 text-xs font-semibold text-slate-600 cursor-pointer">
-                          <i class="fa-solid fa-trash mr-1"></i> Hapus Logo
-                        </button>
-                      </div>
-                      <p class="text-[11px] text-slate-500">Format PNG/JPG/WEBP. Otomatis dikompresi agar ringan disimpan di Google Sheets.</p>
-                      <input type="hidden" id="logoSekolahData" name="logo_sekolah" />
-                    </div>
-                  </div>
                 </div>
               </div>
             </div>
@@ -1043,7 +1047,7 @@
           </div>
         </section>
 
-        <!-- 10. CETAK RAPOR A4 (6 BAGIAN) -->
+        <!-- 10. CETAK RAPOR A4 UTUH (HANYA PILIH KELAS & SISWA) -->
         <section id="page-cetak_rapor" class="page-view hidden space-y-6">
           <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4 no-print">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1052,28 +1056,26 @@
                 Rapor ASTS Ganjil
               </span>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
-              <select id="cetakKelasSelect" class="px-3 py-2 rounded-xl border border-slate-300 bg-white">
-                <option value="">-- Pilih Kelas --</option>
-              </select>
-              <select id="cetakSiswaSelect" class="px-3 py-2 rounded-xl border border-slate-300 bg-white">
-                <option value="">-- Pilih Siswa --</option>
-              </select>
-              <select id="cetakBagianSelect" class="px-3 py-2 rounded-xl border border-slate-300 bg-white">
-                <option value="bagian_1">Bagian 1: Intrakurikuler & Nilai</option>
-                <option value="bagian_2">Bagian 2: Kokurikuler & Ekskul</option>
-                <option value="bagian_3">Bagian 3: Prestasi, Tinggi & Berat</option>
-                <option value="bagian_4">Bagian 4: Kesehatan & Ketidakhadiran</option>
-                <option value="bagian_5">Bagian 5: Kepribadian & Catatan Walas</option>
-                <option value="bagian_6">Bagian 6: Lembar Pengesahan / TTD</option>
-              </select>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih Kelas</label>
+                <select id="cetakKelasSelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                  <option value="">-- Pilih Kelas --</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih Nama Siswa</label>
+                <select id="cetakSiswaSelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                  <option value="">-- Pilih Siswa --</option>
+                </select>
+              </div>
             </div>
             <div class="flex flex-wrap gap-2">
               <button id="renderRaporBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer">
-                Preview Bagian Siswa
+                Preview Rapor Siswa
               </button>
               <button id="renderAllKelasRaporBtn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold cursor-pointer">
-                Preview Bagian 1 Kelas
+                Preview Rapor 1 Kelas
               </button>
               <button id="printRaporBtn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">
                 <i class="fa-solid fa-print mr-1"></i> Cetak / Simpan PDF
@@ -1082,7 +1084,7 @@
           </div>
 
           <div id="raporPrintArea" class="rapor-sheet bg-white rounded-2xl border border-slate-200 p-8 shadow-2xs max-w-4xl mx-auto">
-            <p class="text-center text-sm text-slate-400 py-12 no-print">Pilih kelas, siswa, dan bagian (1–6), lalu klik <b>Preview Bagian Siswa</b>.</p>
+            <p class="text-center text-sm text-slate-400 py-12 no-print">Pilih kelas dan nama siswa, lalu klik <b>Preview Rapor Siswa</b>.</p>
           </div>
         </section>
 
@@ -1106,6 +1108,7 @@
         navRaporLabel: "Rapor ASTS Ganjil",
         semester: "Ganjil",
         mode: "ASTS",
+        logoPosition: "left",
         linkedAstsPeriode: null,
         astsColumnLabel: "",
         examColumnLabel: "ASTS",
@@ -1121,6 +1124,7 @@
         navRaporLabel: "Rapor ASAS",
         semester: "Ganjil",
         mode: "SEMESTER_TUGAS",
+        logoPosition: "center",
         linkedAstsPeriode: "ASTS_GANJIL",
         astsColumnLabel: "Nilai ASTS Ganjil",
         examColumnLabel: "Nilai ASAS",
@@ -1136,6 +1140,7 @@
         navRaporLabel: "Rapor ASTS Genap",
         semester: "Genap",
         mode: "ASTS",
+        logoPosition: "left",
         linkedAstsPeriode: null,
         astsColumnLabel: "",
         examColumnLabel: "ASTS",
@@ -1151,6 +1156,7 @@
         navRaporLabel: "Rapor ASAT",
         semester: "Genap",
         mode: "SEMESTER_TUGAS",
+        logoPosition: "center",
         linkedAstsPeriode: "ASTS_GENAP",
         astsColumnLabel: "Nilai ASTS Genap",
         examColumnLabel: "Nilai ASAT",
@@ -1485,6 +1491,11 @@
       const placeholderEl = document.getElementById("logoSekolahPlaceholder");
 
       if (hiddenInput) hiddenInput.value = cleanUrl;
+      AppState.data.sekolah = {
+        ...(AppState.data.sekolah || {}),
+        logo_sekolah: cleanUrl
+      };
+
       if (imgEl && placeholderEl) {
         if (cleanUrl) {
           imgEl.src = cleanUrl;
@@ -1498,7 +1509,7 @@
       }
     }
 
-    function compressLogoFile(file, maxSize = 160) {
+    function compressLogoFile(file, maxSize = 180) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = () => reject(new Error("Gagal membaca file gambar logo."));
@@ -1514,13 +1525,19 @@
             canvas.width = targetW;
             canvas.height = targetH;
             const ctx = canvas.getContext("2d");
-            ctx.fillStyle = "#ffffff";
-            ctx.fillRect(0, 0, targetW, targetH);
+            ctx.clearRect(0, 0, targetW, targetH);
             ctx.drawImage(img, 0, 0, targetW, targetH);
 
-            const dataUrl = canvas.toDataURL("image/jpeg", 0.72);
-            if (dataUrl.length > 45000) {
-              reject(new Error("Ukuran data logo masih terlalu besar untuk disimpan di sel Google Sheets. Gunakan gambar yang lebih sederhana."));
+            const isPng = String(file.type || "").toLowerCase().includes("png");
+            let dataUrl = isPng
+              ? canvas.toDataURL("image/png")
+              : canvas.toDataURL("image/jpeg", 0.78);
+
+            if (dataUrl.length > 48000) {
+              dataUrl = canvas.toDataURL("image/jpeg", 0.65);
+            }
+            if (dataUrl.length > 48000) {
+              reject(new Error("Ukuran data logo terlalu besar untuk sel Google Sheets. Gunakan gambar dengan resolusi lebih kecil."));
               return;
             }
             resolve(dataUrl);
@@ -1808,7 +1825,11 @@
       try {
         if (showSpinner) setLoading(true, "Menyinkronkan database...");
         const data = await apiGet("getAllData");
+        const prevLogo = (AppState.data.sekolah && AppState.data.sekolah.logo_sekolah) || "";
         AppState.data = { ...AppState.data, ...data };
+        if (AppState.data.sekolah && !AppState.data.sekolah.logo_sekolah && prevLogo) {
+          AppState.data.sekolah.logo_sekolah = prevLogo;
+        }
         if (!Array.isArray(AppState.data.prestasi)) AppState.data.prestasi = [];
         if (!Array.isArray(AppState.data.kokurikuler)) AppState.data.kokurikuler = [];
         if (!Array.isArray(AppState.data.deskripsi_rapor)) AppState.data.deskripsi_rapor = [];
@@ -3401,7 +3422,6 @@
         };
       });
 
-      // Hitung ranking berdasarkan rata-rata (lalu jumlah) tertinggi ke terendah
       const rankedCandidates = rows
         .filter(r => r.rataRata !== "" && !isNaN(Number(r.rataRata)))
         .sort((a, b) => (Number(b.rataRata) - Number(a.rataRata)) || (Number(b.jumlah) - Number(a.jumlah)));
@@ -3566,25 +3586,48 @@
       return "-";
     }
 
-    function buildRaporHeaderAndIdentitasHtml(siswa, periodeKey, bagianLabel) {
+    // KOP RAPOR A4: ASTS -> LOGO KIRI ATAS; ASAS & ASAT -> LOGO TENGAH ATAS
+    function buildRaporHeaderAndIdentitasHtml(siswa, periodeKey) {
       const sek = AppState.data.sekolah || {};
       const ta = sek.tahun_ajaran || "2026/2027";
       const periodeMeta = getPeriodeMeta(periodeKey);
       const sem = periodeMeta.semester;
       const alamatSekolah = sek.alamat || "Jl. Raya Kukun-Daon Km. 01 Ds. Sukatani Kec. Rajeg Kab. Tangerang";
+      const hasLogo = Boolean(sek.logo_sekolah && String(sek.logo_sekolah).trim());
 
-      const logoHtml = sek.logo_sekolah
-        ? `<img src="${sek.logo_sekolah}" alt="Logo Sekolah" class="w-14 h-14 object-contain shrink-0" />`
-        : `<div class="w-14 h-14 border border-slate-300 flex items-center justify-center text-[9pt] text-slate-400 shrink-0">LOGO</div>`;
+      let kopHtml = "";
+      if (periodeMeta.logoPosition === "center") {
+        // ASAS & ASAT: logo di bagian tengah atas di atas kop sekolah
+        kopHtml = `
+          <div class="border-b-2 border-slate-800 pb-3 mb-3 text-center">
+            ${hasLogo ? `
+              <div class="flex justify-center mb-2">
+                <img src="${sek.logo_sekolah}" alt="Logo Sekolah" class="w-16 h-16 object-contain" />
+              </div>
+            ` : ""}
+            <div class="text-sm font-bold uppercase leading-snug">${sek.nama_sekolah || "SMPIT DAUROH"}</div>
+            <div class="text-xs font-semibold uppercase leading-snug">LAPORAN HASIL BELAJAR • ${periodeMeta.label}</div>
+            <div class="text-[9pt] text-slate-600 mt-0.5">${alamatSekolah}</div>
+          </div>
+        `;
+      } else {
+        // ASTS Ganjil & ASTS Genap: logo di sebelah kiri atas sejajar kop sekolah
+        kopHtml = `
+          <div class="flex items-center gap-4 border-b-2 border-slate-800 pb-3 mb-3">
+            ${hasLogo ? `
+              <img src="${sek.logo_sekolah}" alt="Logo Sekolah" class="w-16 h-16 object-contain shrink-0" />
+            ` : ""}
+            <div class="${hasLogo ? "flex-1 text-left" : "w-full text-center"} leading-snug">
+              <div class="text-sm font-bold uppercase">${sek.nama_sekolah || "SMPIT DAUROH"}</div>
+              <div class="text-xs font-semibold uppercase">LAPORAN HASIL BELAJAR • ${periodeMeta.label}</div>
+              <div class="text-[9pt] text-slate-600 mt-0.5">${alamatSekolah}</div>
+            </div>
+          </div>
+        `;
+      }
 
       return `
-        <div class="flex items-center gap-4 border-b-2 border-slate-800 pb-3 mb-3">
-          ${logoHtml}
-          <div class="flex-1 text-center leading-snug">
-            <div class="text-sm font-bold uppercase">${sek.nama_sekolah || "SMPIT DAUROH"}</div>
-            <div class="text-xs font-semibold uppercase">${periodeMeta.label} • ${bagianLabel}</div>
-          </div>
-        </div>
+        ${kopHtml}
         <table class="w-full text-[9.5pt] mb-4">
           <tr>
             <td class="py-0.5 w-24">Nama Murid</td>
@@ -3606,7 +3649,8 @@
       `;
     }
 
-    function buildRaporBagianHtml(siswa, bagianKey = "bagian_1", periodeKey = "ASTS_GANJIL") {
+    // RAPOR A4 UTUH TANPA PEMBAGIAN 6 BAGIAN
+    function buildRaporUtuhHtml(siswa, periodeKey = "ASTS_GANJIL") {
       const sek = AppState.data.sekolah || {};
       const ta = sek.tahun_ajaran || "2026/2027";
       const periodeMeta = getPeriodeMeta(periodeKey);
@@ -3646,49 +3690,50 @@
       const kepsekNama = sek.kepala_sekolah || "....................";
       const walasNama = waliKelas.nama || "....................";
 
-      if (bagianKey === "bagian_1") {
-        const header = buildRaporHeaderAndIdentitasHtml(siswa, periodeKey, "Bagian 1: Intrakurikuler & Nilai");
-        if (periodeMeta.mode === "ASTS") {
-          const rowsMapel = mapelSorted.map((m, idx) => {
-            const rec = AppState.data.nilai_intra.find(n =>
-              String(n.siswa_id) === String(siswa.id) &&
-              String(n.kode_mapel) === String(m.kode_mapel) &&
-              String(n.tahun_ajaran) === String(ta) &&
-              resolveRecordPeriode(n) === periodeKey
-            ) || {};
+      const header = buildRaporHeaderAndIdentitasHtml(siswa, periodeKey);
 
-            let harian = "";
-            let tugas = "";
-            let asts = rec.nilai_sas !== undefined && rec.nilai_sas !== "" ? rec.nilai_sas : "";
-            try {
-              if (rec.nilai_lm_json) {
-                const parsed = JSON.parse(rec.nilai_lm_json);
-                if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-                  harian = parsed.nh !== undefined ? parsed.nh : "";
-                  tugas = parsed.nt !== undefined ? parsed.nt : "";
-                  if (parsed.asts !== undefined) asts = parsed.asts;
-                } else if (Array.isArray(parsed)) {
-                  harian = parsed[0] !== undefined ? parsed[0] : "";
-                  tugas = parsed[1] !== undefined ? parsed[1] : "";
-                }
+      let intraSectionHtml = "";
+      if (periodeMeta.mode === "ASTS") {
+        const rowsMapel = mapelSorted.map((m, idx) => {
+          const rec = AppState.data.nilai_intra.find(n =>
+            String(n.siswa_id) === String(siswa.id) &&
+            String(n.kode_mapel) === String(m.kode_mapel) &&
+            String(n.tahun_ajaran) === String(ta) &&
+            resolveRecordPeriode(n) === periodeKey
+          ) || {};
+
+          let harian = "";
+          let tugas = "";
+          let asts = rec.nilai_sas !== undefined && rec.nilai_sas !== "" ? rec.nilai_sas : "";
+          try {
+            if (rec.nilai_lm_json) {
+              const parsed = JSON.parse(rec.nilai_lm_json);
+              if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+                harian = parsed.nh !== undefined ? parsed.nh : "";
+                tugas = parsed.nt !== undefined ? parsed.nt : "";
+                if (parsed.asts !== undefined) asts = parsed.asts;
+              } else if (Array.isArray(parsed)) {
+                harian = parsed[0] !== undefined ? parsed[0] : "";
+                tugas = parsed[1] !== undefined ? parsed[1] : "";
               }
-            } catch (_) {}
-
-            return `
-              <tr>
-                <td class="text-center">${idx + 1}</td>
-                <td>${m.nama_mapel}</td>
-                <td class="text-center">${m.kktp || 80}</td>
-                <td class="text-center">${harian !== "" ? harian : "-"}</td>
-                <td class="text-center">${tugas !== "" ? tugas : "-"}</td>
-                <td class="text-center font-semibold">${asts !== "" ? asts : "-"}</td>
-              </tr>
-            `;
-          }).join("");
+            }
+          } catch (_) {}
 
           return `
-            ${header}
-            <p class="font-bold text-[10pt] mb-1">1. NILAI INTRAKURIKULER</p>
+            <tr>
+              <td class="text-center">${idx + 1}</td>
+              <td>${m.nama_mapel}</td>
+              <td class="text-center">${m.kktp || 80}</td>
+              <td class="text-center">${harian !== "" ? harian : "-"}</td>
+              <td class="text-center">${tugas !== "" ? tugas : "-"}</td>
+              <td class="text-center font-semibold">${asts !== "" ? asts : "-"}</td>
+            </tr>
+          `;
+        }).join("");
+
+        intraSectionHtml = `
+          <div class="mb-5">
+            <p class="font-bold text-[10pt] mb-1">A. NILAI INTRAKURIKULER</p>
             <table class="rapor-table">
               <thead>
                 <tr>
@@ -3705,9 +3750,9 @@
               </thead>
               <tbody>${rowsMapel}</tbody>
             </table>
-          `;
-        }
-
+          </div>
+        `;
+      } else {
         const rowsIntra = mapelSorted.map((m, idx) => {
           const val = AppState.data.nilai_intra.find(n =>
             String(n.siswa_id) === String(siswa.id) &&
@@ -3726,47 +3771,57 @@
           `;
         }).join("");
 
-        return `
-          ${header}
-          <p class="font-bold text-[10pt] mb-1">1. NILAI INTRAKURIKULER</p>
-          <table class="rapor-table">
-            <thead>
-              <tr>
-                <th class="w-9">No</th>
-                <th class="w-40">Muatan Pelajaran</th>
-                <th class="w-16">Nilai Akhir</th>
-                <th>Capaian Kompetensi</th>
-              </tr>
-            </thead>
-            <tbody>${rowsIntra}</tbody>
-          </table>
+        intraSectionHtml = `
+          <div class="mb-5">
+            <p class="font-bold text-[10pt] mb-1">A. NILAI INTRAKURIKULER</p>
+            <table class="rapor-table">
+              <thead>
+                <tr>
+                  <th class="w-9">No</th>
+                  <th class="w-40">Muatan Pelajaran</th>
+                  <th class="w-16">Nilai Akhir</th>
+                  <th>Capaian Kompetensi</th>
+                </tr>
+              </thead>
+              <tbody>${rowsIntra}</tbody>
+            </table>
+          </div>
         `;
       }
 
-      if (bagianKey === "bagian_2") {
-        const header = buildRaporHeaderAndIdentitasHtml(siswa, periodeKey, "Bagian 2: Kokurikuler & Ekstrakurikuler");
-        const rowsKoku = kokuSource.map((k, idx) => `
-          <tr>
-            <td class="text-center top-align">${idx + 1}</td>
-            <td class="top-align">${k.dimensi || "-"}</td>
-            <td class="text-center top-align font-semibold">${k.nilai_kokurikuler || k.predikat || "-"}</td>
-            <td class="top-align">${k.keterangan || "-"}</td>
-          </tr>
-        `).join("") || `<tr><td class="text-center">-</td><td>-</td><td class="text-center">-</td><td>-</td></tr>`;
+      const rowsKoku = kokuSource.map((k, idx) => `
+        <tr>
+          <td class="text-center top-align">${idx + 1}</td>
+          <td class="top-align">${k.dimensi || "-"}</td>
+          <td class="text-center top-align font-semibold">${k.nilai_kokurikuler || k.predikat || "-"}</td>
+          <td class="top-align">${k.keterangan || "-"}</td>
+        </tr>
+      `).join("") || `<tr><td class="text-center">-</td><td>-</td><td class="text-center">-</td><td>-</td></tr>`;
 
-        const rowsEkskul = ekskulSource.map((e, idx) => `
-          <tr>
-            <td class="text-center top-align">${idx + 1}</td>
-            <td class="top-align">${e.nama_ekskul || "-"}</td>
-            <td class="text-center top-align font-semibold">${e.predikat || "-"}</td>
-            <td class="top-align">${e.keterangan || "-"}</td>
-          </tr>
-        `).join("") || `<tr><td class="text-center">-</td><td>-</td><td class="text-center">-</td><td>-</td></tr>`;
+      const rowsEkskul = ekskulSource.map((e, idx) => `
+        <tr>
+          <td class="text-center top-align">${idx + 1}</td>
+          <td class="top-align">${e.nama_ekskul || "-"}</td>
+          <td class="text-center top-align font-semibold">${e.predikat || "-"}</td>
+          <td class="top-align">${e.keterangan || "-"}</td>
+        </tr>
+      `).join("") || `<tr><td class="text-center">-</td><td>-</td><td class="text-center">-</td><td>-</td></tr>`;
 
-        return `
-          ${header}
-          <p class="font-bold text-[10pt] mb-1">2A. KOKURIKULER</p>
-          <table class="rapor-table mb-4">
+      const rowsPrestasi = prestasiList.map((p, idx) => `
+        <tr>
+          <td class="text-center">${idx + 1}</td>
+          <td>${p.nama_prestasi || "-"}</td>
+          <td>${p.keterangan || "-"}</td>
+        </tr>
+      `).join("") || `<tr><td class="text-center">1</td><td>-</td><td>-</td></tr>`;
+
+      return `
+        ${header}
+        ${intraSectionHtml}
+
+        <div class="mb-5 avoid-break">
+          <p class="font-bold text-[10pt] mb-1">B. KOKURIKULER</p>
+          <table class="rapor-table">
             <thead>
               <tr>
                 <th class="w-9">No</th>
@@ -3777,8 +3832,10 @@
             </thead>
             <tbody>${rowsKoku}</tbody>
           </table>
+        </div>
 
-          <p class="font-bold text-[10pt] mb-1">2B. EKSTRAKURIKULER</p>
+        <div class="mb-5 avoid-break">
+          <p class="font-bold text-[10pt] mb-1">C. EKSTRAKURIKULER</p>
           <table class="rapor-table">
             <thead>
               <tr>
@@ -3790,95 +3847,83 @@
             </thead>
             <tbody>${rowsEkskul}</tbody>
           </table>
-        `;
-      }
+        </div>
 
-      if (bagianKey === "bagian_3") {
-        const header = buildRaporHeaderAndIdentitasHtml(siswa, periodeKey, "Bagian 3: Prestasi, Tinggi & Berat Badan");
-        const rowsPrestasi = prestasiList.map((p, idx) => `
-          <tr>
-            <td class="text-center">${idx + 1}</td>
-            <td>${p.nama_prestasi || "-"}</td>
-            <td>${p.keterangan || "-"}</td>
-          </tr>
-        `).join("") || `<tr><td class="text-center">1</td><td>-</td><td>-</td></tr>`;
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5 avoid-break">
+          <div>
+            <p class="font-bold text-[10pt] mb-1">D. PRESTASI</p>
+            <table class="rapor-table">
+              <thead>
+                <tr>
+                  <th class="w-9">No</th>
+                  <th>Prestasi</th>
+                  <th>Keterangan</th>
+                </tr>
+              </thead>
+              <tbody>${rowsPrestasi}</tbody>
+            </table>
+          </div>
 
-        return `
-          ${header}
-          <p class="font-bold text-[10pt] mb-1">3A. PRESTASI</p>
-          <table class="rapor-table mb-4">
-            <thead>
-              <tr>
-                <th class="w-9">No</th>
-                <th class="w-48">Prestasi</th>
-                <th>Keterangan</th>
-              </tr>
-            </thead>
-            <tbody>${rowsPrestasi}</tbody>
-          </table>
+          <div>
+            <p class="font-bold text-[10pt] mb-1">E. TINGGI DAN BERAT BADAN</p>
+            <table class="rapor-table">
+              <thead>
+                <tr>
+                  <th class="w-9">No</th>
+                  <th>Aspek</th>
+                  <th class="w-28">Semester ${sem === "Genap" ? "2" : "1"}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="text-center">1</td><td>Tinggi Badan</td><td class="text-center">${abs.tinggi_badan || "-"}</td></tr>
+                <tr><td class="text-center">2</td><td>Berat Badan</td><td class="text-center">${abs.berat_badan || "-"}</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
 
-          <p class="font-bold text-[10pt] mb-1">3B. TINGGI DAN BERAT BADAN</p>
-          <table class="rapor-table w-80">
-            <thead>
-              <tr>
-                <th class="w-9">No</th>
-                <th>Aspek</th>
-                <th class="w-28">Semester ${sem === "Genap" ? "2" : "1"}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td class="text-center">1</td><td>Tinggi Badan</td><td class="text-center">${abs.tinggi_badan || "-"}</td></tr>
-              <tr><td class="text-center">2</td><td>Berat Badan</td><td class="text-center">${abs.berat_badan || "-"}</td></tr>
-            </tbody>
-          </table>
-        `;
-      }
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5 avoid-break">
+          <div>
+            <p class="font-bold text-[10pt] mb-1">F. KESEHATAN</p>
+            <table class="rapor-table">
+              <thead>
+                <tr>
+                  <th class="w-9">No</th>
+                  <th>Aspek</th>
+                  <th class="w-32">Keterangan</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="text-center">1</td><td>Pendengaran</td><td class="text-center">${abs.kesehatan_pendengaran || "-"}</td></tr>
+                <tr><td class="text-center">2</td><td>Penglihatan</td><td class="text-center">${abs.kesehatan_penglihatan || "-"}</td></tr>
+                <tr><td class="text-center">3</td><td>Gigi</td><td class="text-center">${abs.kesehatan_gigi || "-"}</td></tr>
+                <tr><td class="text-center">4</td><td>Lainnya</td><td class="text-center">${abs.kondisi_fisik || "-"}</td></tr>
+              </tbody>
+            </table>
+          </div>
 
-      if (bagianKey === "bagian_4") {
-        const header = buildRaporHeaderAndIdentitasHtml(siswa, periodeKey, "Bagian 4: Kesehatan & Ketidakhadiran");
-        return `
-          ${header}
-          <p class="font-bold text-[10pt] mb-1">4A. KESEHATAN</p>
-          <table class="rapor-table w-96 mb-4">
-            <thead>
-              <tr>
-                <th class="w-9">No</th>
-                <th>Aspek</th>
-                <th class="w-32">Keterangan</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td class="text-center">1</td><td>Pendengaran</td><td class="text-center">${abs.kesehatan_pendengaran || "-"}</td></tr>
-              <tr><td class="text-center">2</td><td>Penglihatan</td><td class="text-center">${abs.kesehatan_penglihatan || "-"}</td></tr>
-              <tr><td class="text-center">3</td><td>Gigi</td><td class="text-center">${abs.kesehatan_gigi || "-"}</td></tr>
-              <tr><td class="text-center">4</td><td>Lainnya</td><td class="text-center">${abs.kondisi_fisik || "-"}</td></tr>
-            </tbody>
-          </table>
+          <div>
+            <p class="font-bold text-[10pt] mb-1">G. KETIDAKHADIRAN</p>
+            <table class="rapor-table">
+              <thead>
+                <tr>
+                  <th class="w-9">No</th>
+                  <th>Alasan</th>
+                  <th class="w-24">Jumlah</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="text-center">1</td><td>Sakit</td><td class="text-center">${abs.sakit ?? 0} Hari</td></tr>
+                <tr><td class="text-center">2</td><td>Izin</td><td class="text-center">${abs.izin ?? 0} Hari</td></tr>
+                <tr><td class="text-center">3</td><td>Tanpa Keterangan</td><td class="text-center">${abs.alpa ?? 0} Hari</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
 
-          <p class="font-bold text-[10pt] mb-1">4B. KETIDAKHADIRAN</p>
-          <table class="rapor-table w-80">
-            <thead>
-              <tr>
-                <th class="w-9">No</th>
-                <th>Alasan</th>
-                <th class="w-24">Jumlah</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td class="text-center">1</td><td>Sakit</td><td class="text-center">${abs.sakit ?? 0} Hari</td></tr>
-              <tr><td class="text-center">2</td><td>Izin</td><td class="text-center">${abs.izin ?? 0} Hari</td></tr>
-              <tr><td class="text-center">3</td><td>Tanpa Keterangan</td><td class="text-center">${abs.alpa ?? 0} Hari</td></tr>
-            </tbody>
-          </table>
-        `;
-      }
-
-      if (bagianKey === "bagian_5") {
-        const header = buildRaporHeaderAndIdentitasHtml(siswa, periodeKey, "Bagian 5: Kepribadian & Catatan Wali Kelas");
-        return `
-          ${header}
-          <p class="font-bold text-[10pt] mb-1">5A. KEPRIBADIAN</p>
-          <table class="rapor-table w-80 mb-2">
+        <div class="mb-5 avoid-break">
+          <p class="font-bold text-[10pt] mb-1">H. KEPRIBADIAN</p>
+          <table class="rapor-table max-w-md mb-1.5">
             <thead>
               <tr>
                 <th class="w-9">No</th>
@@ -3893,9 +3938,11 @@
               <tr><td class="text-center">4</td><td>Kebersihan</td><td class="text-center">${formatPredikatHuruf(abs.kepribadian_akhlak)}</td></tr>
             </tbody>
           </table>
-          <p class="text-xs text-slate-600 mb-4">Keterangan Predikat: A = Sangat Baik, B = Baik, C = Cukup, D = Perlu Bimbingan</p>
+          <p class="text-xs text-slate-600">Keterangan Predikat: A = Sangat Baik, B = Baik, C = Cukup, D = Perlu Bimbingan</p>
+        </div>
 
-          <p class="font-bold text-[10pt] mb-1">5B. CATATAN WALI KELAS</p>
+        <div class="mb-6 avoid-break">
+          <p class="font-bold text-[10pt] mb-1">I. CATATAN WALI KELAS</p>
           <table class="rapor-table">
             <tbody>
               <tr>
@@ -3903,14 +3950,8 @@
               </tr>
             </tbody>
           </table>
-        `;
-      }
+        </div>
 
-      // bagian_6: Lembar Pengesahan / TTD
-      const header = buildRaporHeaderAndIdentitasHtml(siswa, periodeKey, "Bagian 6: Lembar Pengesahan");
-      return `
-        ${header}
-        <p class="font-bold text-[10pt] mb-3">6. PENGESAHAN HASIL PENILAIAN</p>
         <div class="grid grid-cols-3 gap-4 text-[9.5pt] text-center mt-6 avoid-break">
           <div>
             <p>Mengetahui,</p>
@@ -3940,7 +3981,6 @@
       const kelas = document.getElementById("cetakKelasSelect").value;
       const siswaId = document.getElementById("cetakSiswaSelect").value;
       const periodeKey = AppState.activePeriode || "ASTS_GANJIL";
-      const bagianKey = document.getElementById("cetakBagianSelect").value || "bagian_1";
 
       syncPeriodeControlsForPage("cetak_rapor", periodeKey);
       updateSidebarActiveState("cetak_rapor", periodeKey);
@@ -3959,7 +3999,7 @@
         targets = AppState.data.siswa.filter(s => s.kelas === kelas);
       } else {
         if (!siswaId) {
-          showAlert("warning", "Pilih Siswa", "Silakan pilih siswa terlebih dahulu.");
+          showAlert("warning", "Pilih Siswa", "Silakan pilih nama siswa terlebih dahulu.");
           return;
         }
         const st = AppState.data.siswa.find(s => String(s.id) === String(siswaId));
@@ -3974,7 +4014,7 @@
       document.getElementById("raporPrintArea").innerHTML = targets
         .map((st, idx) => {
           const breakClass = (allInClass && idx < targets.length - 1) ? "rapor-page-break pb-6 mb-6" : "";
-          return `<div class="${breakClass}">${buildRaporBagianHtml(st, bagianKey, periodeKey)}</div>`;
+          return `<div class="${breakClass}">${buildRaporUtuhHtml(st, periodeKey)}</div>`;
         })
         .join("");
     }
@@ -4061,7 +4101,7 @@
         if (!file) return;
         try {
           setLoading(true, "Memproses logo sekolah...");
-          const compressedDataUrl = await compressLogoFile(file, 160);
+          const compressedDataUrl = await compressLogoFile(file, 180);
           updateLogoSekolahPreview(compressedDataUrl);
         } catch (err) {
           showAlert("error", "Logo Gagal Diproses", err.message);
@@ -4088,6 +4128,7 @@
         const existingSek = AppState.data.sekolah || {};
         record.id = existingSek.id || "SEK-001";
         record.periode_aktif = pAktif;
+        record.logo_sekolah = document.getElementById("logoSekolahData")?.value ?? existingSek.logo_sekolah ?? "";
 
         if (pAktif === "ASTS_GANJIL" || pAktif === "ASAS_GANJIL") {
           record.semester = "Ganjil";
@@ -4106,10 +4147,10 @@
         }
 
         try {
-          setLoading(true, "Menyimpan data sekolah...");
+          setLoading(true, "Menyimpan data sekolah & logo...");
           await apiPost({ action: "upsert", sheet: "Sekolah", record, keyField: "id" });
           await syncAllData(false);
-          showAlert("success", "Tersimpan", "Identitas sekolah, periode aktif & tanggal rapor diperbarui.");
+          showAlert("success", "Tersimpan", "Logo, identitas sekolah, periode aktif & tanggal rapor diperbarui.");
         } catch (err) {
           showAlert("error", "Gagal Simpan", err.message);
         } finally {
