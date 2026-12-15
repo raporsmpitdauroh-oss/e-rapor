@@ -47,6 +47,11 @@
       font-weight: 600;
     }
 
+    .rapor-page-break {
+      page-break-after: always;
+      break-after: page;
+    }
+
     @media print {
       body {
         background: #ffffff !important;
@@ -194,7 +199,7 @@
         <button data-nav="rekap_kelas" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left hover:bg-slate-800 transition">
           <i class="fa-solid fa-table-cells w-4 text-teal-400"></i> Rekap Nilai Kelas
         </button>
-        <button data-nav="cetak_rapor" class="nav-btn admin-only w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left hover:bg-slate-800 transition">
+        <button data-nav="cetak_rapor" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left hover:bg-slate-800 transition">
           <i class="fa-solid fa-print w-4 text-rose-400"></i> Cetak Rapor (A4)
         </button>
       </nav>
@@ -476,16 +481,23 @@
           </div>
         </section>
 
-        <!-- 5. MANAJEMEN GURU -->
+        <!-- 5. MANAJEMEN GURU & WALI KELAS -->
         <section id="page-manajemen_guru" class="page-view hidden space-y-5">
           <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
-            <h3 class="font-bold text-slate-800 text-base mb-4">Form Tambah / Edit Akun Guru</h3>
+            <h3 class="font-bold text-slate-800 text-base mb-4">Form Tambah / Edit Akun Guru & Wali Kelas</h3>
             <form id="guruForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
               <input type="hidden" name="id" />
-              <input type="hidden" name="role" value="Guru" />
 
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap Guru</label>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Role Akun</label>
+                <select name="role" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                  <option value="Guru">Guru</option>
+                  <option value="Wali Kelas">Wali Kelas</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap</label>
                 <input name="nama_lengkap" type="text" required placeholder="Contoh: Siti Aminah, S.Pd."
                   class="w-full px-3 py-2 rounded-xl border border-slate-300" />
               </div>
@@ -498,7 +510,7 @@
 
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Username Login</label>
-                <input name="username" type="text" required placeholder="Contoh: guru_mtk"
+                <input name="username" type="text" required placeholder="Contoh: guru_mtk atau walas_7a"
                   class="w-full px-3 py-2 rounded-xl border border-slate-300" />
               </div>
 
@@ -513,15 +525,15 @@
                 <select id="guruMapelSelect" name="mapel_kode" required class="w-full px-3 py-2 rounded-xl border border-slate-300"></select>
               </div>
 
-              <div class="sm:col-span-2 lg:col-span-3">
+              <div class="sm:col-span-2 lg:col-span-2">
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Kelas Ampu (kelas_ampu — pisahkan dengan koma)</label>
-                <input name="kelas_ampu" type="text" required placeholder="Contoh: VII A, VII B, VIII A atau ALL"
+                <input name="kelas_ampu" type="text" required placeholder="Contoh: VII A, VII B atau VII A"
                   class="w-full px-3 py-2 rounded-xl border border-slate-300" />
               </div>
 
               <div class="sm:col-span-2 lg:col-span-4 flex gap-2 pt-1">
                 <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold cursor-pointer">
-                  <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Akun Guru
+                  <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Akun
                 </button>
                 <button id="resetGuruFormBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium cursor-pointer">
                   Reset
@@ -700,7 +712,6 @@
 
         <!-- 8. EKSKUL, FISIK, ABSENSI & KEPRIBADIAN + TEMPLATE & UPLOAD PER KELAS -->
         <section id="page-ekskul_absen" class="page-view hidden space-y-5">
-          <!-- BARIS BATCH TEMPLATE & UPLOAD PER KELAS -->
           <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 class="font-bold text-slate-800 text-sm">Template & Upload Excel per Kelas</h3>
@@ -922,7 +933,7 @@
         <!-- 10. CETAK RAPOR (PRINT-READY A4) -->
         <section id="page-cetak_rapor" class="page-view hidden space-y-5">
           <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs no-print">
-            <div class="grid grid-cols-1 md:grid-cols-5 gap-3 text-sm">
+            <div class="grid grid-cols-1 md:grid-cols-6 gap-3 text-sm">
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih Kelas</label>
                 <select id="cetakKelasSelect" class="w-full px-3 py-2 rounded-xl border border-slate-300"></select>
@@ -947,11 +958,16 @@
                   <option value="p5">Rapor Projek P5</option>
                 </select>
               </div>
-              <div class="flex items-end gap-2">
-                <button id="renderRaporBtn" type="button" class="flex-1 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold cursor-pointer">
-                  Pratinjau
+              <div class="flex items-end">
+                <button id="renderRaporBtn" type="button" class="w-full px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold cursor-pointer">
+                  Pratinjau Siswa
                 </button>
-                <button id="printRaporBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold cursor-pointer">
+              </div>
+              <div class="flex items-end gap-2">
+                <button id="renderAllKelasRaporBtn" type="button" class="flex-1 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold cursor-pointer" title="Pratinjau seluruh siswa di kelas terpilih">
+                  Satu Kelas
+                </button>
+                <button id="printRaporBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold cursor-pointer" title="Cetak">
                   <i class="fa-solid fa-print"></i>
                 </button>
               </div>
@@ -959,7 +975,7 @@
           </div>
 
           <div id="raporPrintArea" class="a4-sheet bg-white text-slate-900 mx-auto p-8 shadow-lg border border-slate-200">
-            <p class="text-center text-slate-400 text-sm py-12 no-print">Pilih kelas, siswa, dan periode rapor (ASTS Ganjil, ASAS Ganjil, ASTS Genap, atau ASAT Genap), lalu klik <b>Pratinjau</b>.</p>
+            <p class="text-center text-slate-400 text-sm py-12 no-print">Pilih kelas, siswa, dan periode rapor (ASTS Ganjil, ASAS Ganjil, ASTS Genap, atau ASAT Genap), lalu klik <b>Pratinjau Siswa</b> atau <b>Satu Kelas</b>.</p>
           </div>
         </section>
 
@@ -1027,6 +1043,11 @@
       return "ASAS_GANJIL";
     }
 
+    function isTeacherOrHomeroomRole(role) {
+      const r = String(role || "").trim().toLowerCase();
+      return r === "guru" || r.includes("wali");
+    }
+
     const AppState = {
       user: null,
       data: {
@@ -1067,7 +1088,7 @@
 
     function getAllowedClassesForUser() {
       const allClasses = [...new Set(AppState.data.siswa.map(s => String(s.kelas).trim()).filter(Boolean))].sort();
-      if (!AppState.user || String(AppState.user.role).toLowerCase() !== "guru") {
+      if (!AppState.user || !isTeacherOrHomeroomRole(AppState.user.role)) {
         return allClasses;
       }
       const raw = String(AppState.user.kelas_ampu || "").trim();
@@ -1075,6 +1096,79 @@
 
       const allowedSet = raw.split(",").map(k => k.trim().toLowerCase()).filter(Boolean);
       return allClasses.filter(cls => allowedSet.includes(cls.toLowerCase()));
+    }
+
+    function getRekapAccessScope() {
+      const allowedClasses = getAllowedClassesForUser();
+      const user = AppState.user || {};
+      const isRestrictedRole = isTeacherOrHomeroomRole(user.role);
+      const rawMapel = String(user.mapel_kode || "").trim();
+
+      let mapelList = [...AppState.data.mapel];
+      if (isRestrictedRole && rawMapel && rawMapel.toUpperCase() !== "ALL") {
+        const allowedMapelCodes = rawMapel
+          .split(",")
+          .map(code => code.trim().toLowerCase())
+          .filter(Boolean);
+        mapelList = mapelList.filter(m =>
+          allowedMapelCodes.includes(String(m.kode_mapel || "").trim().toLowerCase())
+        );
+      }
+
+      const mapelSorted = mapelList.sort((a, b) => (Number(a.urutan) || 99) - (Number(b.urutan) || 99));
+      return { allowedClasses, mapelSorted, isRestrictedRole };
+    }
+
+    function getWaliKelasForStudent(student) {
+      const targetClass = String((student && student.kelas) || "").trim().toLowerCase();
+      if (!targetClass) return { nama: "", nip: "" };
+
+      const waliList = Array.isArray(AppState.data.wali_kelas) ? AppState.data.wali_kelas : [];
+      const directMatch = waliList.find(w =>
+        String(w.kelas || w.kelas_ampu || "").trim().toLowerCase() === targetClass
+      );
+      if (directMatch) {
+        return {
+          nama: String(directMatch.nama_wali_kelas || directMatch.nama_lengkap || directMatch.nama || "").trim(),
+          nip: String(directMatch.nip || "").trim()
+        };
+      }
+
+      const users = Array.isArray(AppState.data.users) ? AppState.data.users : [];
+      const rolePriority = u => {
+        const r = String(u.role || "").trim().toLowerCase();
+        if (r.includes("wali")) return 1;
+        if (r === "guru") return 2;
+        return 9;
+      };
+
+      const matchingUsers = users
+        .filter(u => {
+          const roleLower = String(u.role || "").trim().toLowerCase();
+          if (roleLower === "admin") return false;
+          const rawAmpu = String(u.kelas_ampu || u.kelas || "").trim();
+          if (!rawAmpu || rawAmpu.toUpperCase() === "ALL") return false;
+          const classes = rawAmpu.split(",").map(c => c.trim().toLowerCase()).filter(Boolean);
+          return classes.includes(targetClass);
+        })
+        .sort((a, b) => rolePriority(a) - rolePriority(b));
+
+      if (matchingUsers.length > 0) {
+        return {
+          nama: String(matchingUsers[0].nama_lengkap || matchingUsers[0].nama || "").trim(),
+          nip: String(matchingUsers[0].nip || "").trim()
+        };
+      }
+
+      const sek = AppState.data.sekolah || {};
+      if (sek.wali_kelas && String(sek.wali_kelas).trim()) {
+        return {
+          nama: String(sek.wali_kelas).trim(),
+          nip: String(sek.nip_walas || sek.nip_wali_kelas || "").trim()
+        };
+      }
+
+      return { nama: "", nip: "" };
     }
 
     function findStudentInClass(row, kelas) {
@@ -1169,7 +1263,7 @@
         sekolah: "Sekolah & Pengaturan Rapor",
         siswa: "Data Siswa SMP",
         mapel_tp: "Mata Pelajaran & Tujuan Pembelajaran",
-        manajemen_guru: "Manajemen Guru & Hak Akses",
+        manajemen_guru: "Manajemen Guru & Wali Kelas",
         nilai_intra: "Input Nilai Intrakurikuler",
         nilai_p5: "Projek Penguatan Profil Pelajar Pancasila (P5)",
         ekskul_absen: "Ekstrakurikuler, Perkembangan Fisik, Absensi & Kepribadian",
@@ -1220,7 +1314,7 @@
           renderEkskulTable();
           prefillAbsensiForm();
           break;
-        case "rekap_kelas": populateKelasDropdowns(); break;
+        case "rekap_kelas": populateKelasDropdowns(); renderRekapKelas(false); break;
         case "cetak_rapor": populateKelasDropdowns(); break;
       }
     }
@@ -1341,8 +1435,9 @@
 
     function populateMapelDropdowns() {
       let mapelList = AppState.data.mapel;
-      if (AppState.user && String(AppState.user.role).toLowerCase() === "guru" && AppState.user.mapel_kode && AppState.user.mapel_kode !== "ALL") {
-        mapelList = mapelList.filter(m => m.kode_mapel === AppState.user.mapel_kode);
+      if (AppState.user && isTeacherOrHomeroomRole(AppState.user.role) && AppState.user.mapel_kode && AppState.user.mapel_kode.toUpperCase() !== "ALL") {
+        const codes = String(AppState.user.mapel_kode).split(",").map(x => x.trim().toLowerCase());
+        mapelList = mapelList.filter(m => codes.includes(String(m.kode_mapel).trim().toLowerCase()));
       }
       const tpSelect = document.getElementById("tpMapelSelect");
       if (tpSelect) {
@@ -1353,8 +1448,9 @@
     function populateNilaiFilters() {
       populateKelasDropdowns();
       let mapelList = AppState.data.mapel;
-      if (AppState.user && String(AppState.user.role).toLowerCase() === "guru" && AppState.user.mapel_kode && AppState.user.mapel_kode !== "ALL") {
-        mapelList = mapelList.filter(m => m.kode_mapel === AppState.user.mapel_kode);
+      if (AppState.user && isTeacherOrHomeroomRole(AppState.user.role) && AppState.user.mapel_kode && AppState.user.mapel_kode.toUpperCase() !== "ALL") {
+        const codes = String(AppState.user.mapel_kode).split(",").map(x => x.trim().toLowerCase());
+        mapelList = mapelList.filter(m => codes.includes(String(m.kode_mapel).trim().toLowerCase()));
       }
       document.getElementById("nilaiMapelSelect").innerHTML =
         `<option value="">-- Pilih Mapel --</option>` +
@@ -1395,6 +1491,15 @@
       sel.innerHTML = options.join("");
     }
 
+    function resetGuruFormState() {
+      const form = document.getElementById("guruForm");
+      if (!form) return;
+      form.reset();
+      form.elements.id.value = "";
+      form.elements.role.value = "Guru";
+      form.elements.password.placeholder = "Isi password (kosongkan jika edit & tidak diubah)";
+    }
+
     function renderGuruTable() {
       const tbody = document.getElementById("guruTableBody");
       if (!tbody) return;
@@ -1402,6 +1507,11 @@
 
       tbody.innerHTML = users.map((u, idx) => {
         const isMainAdmin = String(u.username || "").trim().toLowerCase() === "admin";
+        const roleLabel = u.role || "Guru";
+        const badgeClass = String(roleLabel).toLowerCase().includes("wali")
+          ? "bg-emerald-50 text-emerald-700"
+          : "bg-indigo-50 text-indigo-700";
+
         return `
           <tr>
             <td class="p-2.5">${idx + 1}</td>
@@ -1410,7 +1520,7 @@
               <div class="text-[11px] text-slate-500">NIP: ${u.nip || "-"}</div>
             </td>
             <td class="p-2.5 font-mono">${u.username}</td>
-            <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-semibold">${u.role}</span></td>
+            <td class="p-2.5"><span class="px-2 py-0.5 rounded ${badgeClass} font-semibold">${roleLabel}</span></td>
             <td class="p-2.5 font-semibold">${u.mapel_kode || "-"}</td>
             <td class="p-2.5">${u.kelas_ampu || "-"}</td>
             <td class="p-2.5 text-center space-x-1">
@@ -2154,15 +2264,22 @@
       const ta = sek.tahun_ajaran || "2026/2027";
       const periodeMeta = getPeriodeMeta(periodeKey);
       const sem = periodeMeta.semester;
+      const { allowedClasses, mapelSorted, isRestrictedRole } = getRekapAccessScope();
 
-      const isGuru = AppState.user && String(AppState.user.role).toLowerCase() === "guru";
-      const guruMapel = isGuru ? String(AppState.user.mapel_kode || "").trim() : "ALL";
-
-      let mapelList = [...AppState.data.mapel];
-      if (isGuru && guruMapel && guruMapel.toUpperCase() !== "ALL") {
-        mapelList = mapelList.filter(m => String(m.kode_mapel).trim() === guruMapel);
+      if (!allowedClasses.includes(String(kelas || "").trim())) {
+        return {
+          unauthorized: true,
+          kelas,
+          ta,
+          sem,
+          periodeKey,
+          periodeMeta,
+          mapelSorted,
+          isRestrictedRole,
+          rows: []
+        };
       }
-      const mapelSorted = mapelList.sort((a, b) => (Number(a.urutan) || 99) - (Number(b.urutan) || 99));
+
       const siswaKelas = AppState.data.siswa.filter(s => String(s.kelas).trim() === String(kelas).trim());
 
       const rows = siswaKelas.map((st, idx) => {
@@ -2196,29 +2313,46 @@
         };
       });
 
-      return { kelas, ta, sem, periodeKey, periodeMeta, mapelSorted, rows };
+      return { unauthorized: false, kelas, ta, sem, periodeKey, periodeMeta, mapelSorted, isRestrictedRole, rows };
     }
 
-    function renderRekapKelas() {
+    function renderRekapKelas(showValidationAlert = true) {
       const kelas = document.getElementById("rekapKelasSelect").value;
       const periodeKey = document.getElementById("rekapPeriodeSelect").value || "ASTS_GANJIL";
-      const allowedClasses = getAllowedClassesForUser();
-
-      if (!kelas) {
-        showAlert("warning", "Pilih Kelas", "Silakan pilih kelas terlebih dahulu.");
-        return;
-      }
-      if (!allowedClasses.includes(kelas)) {
-        showAlert("error", "Akses Ditolak", `Kelas ${kelas} tidak termasuk dalam daftar kelas ampu Anda.`);
-        return;
-      }
-
-      const { ta, sem, periodeMeta, mapelSorted, rows } = getRekapKelasData(kelas, periodeKey);
+      const { allowedClasses } = getRekapAccessScope();
       const exportBtn = document.getElementById("exportRekapExcelBtn");
       const infoEl = document.getElementById("rekapInfoText");
       const cardEl = document.getElementById("rekapTableCard");
 
-      infoEl.textContent = `Kelas ${kelas} • ${periodeMeta.label} • TA ${ta} • Semester ${sem} • Siswa: ${rows.length} • Mapel: ${mapelSorted.length}`;
+      if (!kelas) {
+        if (showValidationAlert) {
+          showAlert("warning", "Pilih Kelas", "Silakan pilih kelas terlebih dahulu.");
+        }
+        cardEl.classList.add("hidden");
+        exportBtn.disabled = true;
+        infoEl.textContent = allowedClasses.length
+          ? `Kelas ampu tersedia: ${allowedClasses.join(", ")}`
+          : "Tidak ada kelas ampu terdaftar untuk akun ini.";
+        return;
+      }
+
+      const result = getRekapKelasData(kelas, periodeKey);
+      if (result.unauthorized) {
+        if (showValidationAlert) {
+          showAlert("error", "Akses Ditolak", `Kelas ${kelas} tidak termasuk dalam daftar kelas ampu Anda.`);
+        }
+        cardEl.classList.add("hidden");
+        exportBtn.disabled = true;
+        return;
+      }
+
+      const { ta, sem, periodeMeta, mapelSorted, isRestrictedRole, rows } = result;
+      const mapelLabel = isRestrictedRole
+        ? (mapelSorted.map(m => m.kode_mapel).join(", ") || "Tidak ada mapel diampu")
+        : `Semua Mapel (${mapelSorted.length})`;
+
+      infoEl.textContent =
+        `Kelas ${kelas} • ${periodeMeta.label} • TA ${ta} • Semester ${sem} • Mapel: ${mapelLabel} • Siswa: ${rows.length}`;
 
       let headHtml = `
         <th class="p-2.5">No</th>
@@ -2253,18 +2387,18 @@
       }).join("") || `<tr><td colspan="${mapelSorted.length + 6}" class="p-4 text-center text-slate-400">Tidak ada siswa pada kelas ini.</td></tr>`;
 
       cardEl.classList.remove("hidden");
-      exportBtn.disabled = rows.length === 0;
+      exportBtn.disabled = rows.length === 0 || mapelSorted.length === 0;
     }
 
     function exportRekapKelasToExcel() {
       const kelas = document.getElementById("rekapKelasSelect").value;
       const periodeKey = document.getElementById("rekapPeriodeSelect").value || "ASTS_GANJIL";
-      const allowedClasses = getAllowedClassesForUser();
-      if (!kelas || !allowedClasses.includes(kelas)) return;
+      const result = getRekapKelasData(kelas, periodeKey);
+      if (result.unauthorized || !kelas) return;
 
-      const { periodeMeta, mapelSorted, rows } = getRekapKelasData(kelas, periodeKey);
-      if (!rows.length) {
-        showAlert("info", "Data Kosong", "Tidak ada data siswa untuk diekspor.");
+      const { periodeMeta, mapelSorted, rows } = result;
+      if (!rows.length || !mapelSorted.length) {
+        showAlert("info", "Data Kosong", "Tidak ada data siswa atau mata pelajaran untuk diekspor.");
         return;
       }
 
@@ -2315,16 +2449,7 @@
       }
     }
 
-    function renderRaporPrint() {
-      const siswaId = document.getElementById("cetakSiswaSelect").value;
-      const periodeKey = document.getElementById("cetakPeriodeSelect").value || "ASTS_GANJIL";
-      const jenis = document.getElementById("cetakJenisSelect").value;
-      const siswa = AppState.data.siswa.find(s => String(s.id) === String(siswaId));
-      if (!siswa) {
-        showAlert("warning", "Pilih Siswa", "Silakan pilih siswa terlebih dahulu.");
-        return;
-      }
-
+    function buildSingleStudentRaporHtml(siswa, periodeKey, jenis) {
       const sek = AppState.data.sekolah || {};
       const ta = sek.tahun_ajaran || "2026/2027";
       const periodeMeta = getPeriodeMeta(periodeKey);
@@ -2356,6 +2481,11 @@
         </table>
       `;
 
+      const waliKelas = getWaliKelasForStudent(siswa);
+      const waliKelasNamaHtml = waliKelas.nama
+        ? `<p class="font-bold underline">${waliKelas.nama}</p>${waliKelas.nip ? `<p>NIP. ${waliKelas.nip}</p>` : ""}`
+        : `<p class="font-bold underline">............................</p>`;
+
       const tandaTangan = `
         <div class="grid grid-cols-3 gap-4 text-xs mt-8 text-center">
           <div>
@@ -2368,7 +2498,7 @@
             <p>&nbsp;</p>
             <p>Wali Kelas</p>
             <div class="h-16"></div>
-            <p class="font-bold underline">............................</p>
+            ${waliKelasNamaHtml}
           </div>
           <div>
             <p>${sek.tempat_rapor || "Tempat"}, ${sek.tanggal_rapor || "Tanggal"}</p>
@@ -2526,7 +2656,53 @@
         `;
       }
 
-      document.getElementById("raporPrintArea").innerHTML = headerIdentitas + bodyHtml + tandaTangan;
+      return headerIdentitas + bodyHtml + tandaTangan;
+    }
+
+    function renderRaporPrint() {
+      const siswaId = document.getElementById("cetakSiswaSelect").value;
+      const periodeKey = document.getElementById("cetakPeriodeSelect").value || "ASTS_GANJIL";
+      const jenis = document.getElementById("cetakJenisSelect").value;
+      const siswa = AppState.data.siswa.find(s => String(s.id) === String(siswaId));
+      if (!siswa) {
+        showAlert("warning", "Pilih Siswa", "Silakan pilih siswa terlebih dahulu.");
+        return;
+      }
+
+      const allowedClasses = getAllowedClassesForUser();
+      if (!allowedClasses.includes(String(siswa.kelas || "").trim())) {
+        showAlert("error", "Akses Ditolak", `Kelas ${siswa.kelas} tidak termasuk dalam daftar kelas ampu Anda.`);
+        return;
+      }
+
+      document.getElementById("raporPrintArea").innerHTML = buildSingleStudentRaporHtml(siswa, periodeKey, jenis);
+    }
+
+    function renderAllKelasRaporPrint() {
+      const kelas = document.getElementById("cetakKelasSelect").value;
+      const periodeKey = document.getElementById("cetakPeriodeSelect").value || "ASTS_GANJIL";
+      const jenis = document.getElementById("cetakJenisSelect").value;
+      const allowedClasses = getAllowedClassesForUser();
+
+      if (!kelas) {
+        showAlert("warning", "Pilih Kelas", "Silakan pilih kelas terlebih dahulu.");
+        return;
+      }
+      if (!allowedClasses.includes(kelas)) {
+        showAlert("error", "Akses Ditolak", `Kelas ${kelas} tidak termasuk dalam daftar kelas ampu Anda.`);
+        return;
+      }
+
+      const list = AppState.data.siswa.filter(s => String(s.kelas || "").trim() === kelas);
+      if (!list.length) {
+        showAlert("info", "Data Kosong", `Tidak ada siswa pada kelas ${kelas}.`);
+        return;
+      }
+
+      document.getElementById("raporPrintArea").innerHTML = list.map((st, idx) => {
+        const breakClass = idx < list.length - 1 ? "rapor-page-break mb-10 pb-8 border-b-2 border-dashed border-slate-300" : "";
+        return `<div class="${breakClass}">${buildSingleStudentRaporHtml(st, periodeKey, jenis)}</div>`;
+      }).join("");
     }
 
     document.addEventListener("DOMContentLoaded", () => {
@@ -2703,19 +2879,16 @@
         record.kelas_ampu = String(record.kelas_ampu || "").trim();
 
         if (!record.id && !String(record.password || "").trim()) {
-          showAlert("warning", "Password Wajib", "Silakan isi password untuk akun guru baru.");
+          showAlert("warning", "Password Wajib", "Silakan isi password untuk akun baru.");
           return;
         }
 
         try {
-          setLoading(true, "Menyimpan akun guru...");
+          setLoading(true, "Menyimpan akun...");
           await apiPost({ action: "upsert", sheet: "Users", record, keyField: "id" });
-          form.reset();
-          form.elements.id.value = "";
-          form.elements.role.value = "Guru";
-          form.elements.password.placeholder = "Isi password (kosongkan jika edit & tidak diubah)";
+          resetGuruFormState();
           await syncAllData(false);
-          showAlert("success", "Berhasil", "Data akun guru & kelas ampu tersimpan.");
+          showAlert("success", "Berhasil", "Data akun & kelas ampu tersimpan.");
         } catch (err) {
           showAlert("error", "Gagal Simpan", err.message);
         } finally {
@@ -2723,13 +2896,7 @@
         }
       });
 
-      document.getElementById("resetGuruFormBtn").addEventListener("click", () => {
-        const form = document.getElementById("guruForm");
-        form.reset();
-        form.elements.id.value = "";
-        form.elements.role.value = "Guru";
-        form.elements.password.placeholder = "Isi password (kosongkan jika edit & tidak diubah)";
-      });
+      document.getElementById("resetGuruFormBtn").addEventListener("click", resetGuruFormState);
 
       document.getElementById("loadNilaiMatrixBtn").addEventListener("click", () => buildNilaiMatrix(null));
       document.getElementById("saveNilaiIntraBtn").addEventListener("click", saveNilaiMatrix);
@@ -2815,9 +2982,12 @@
         }
       });
 
-      document.getElementById("renderRekapKelasBtn").addEventListener("click", renderRekapKelas);
+      document.getElementById("rekapKelasSelect").addEventListener("change", () => renderRekapKelas(false));
+      document.getElementById("rekapPeriodeSelect").addEventListener("change", () => renderRekapKelas(false));
+      document.getElementById("renderRekapKelasBtn").addEventListener("click", () => renderRekapKelas(true));
       document.getElementById("exportRekapExcelBtn").addEventListener("click", exportRekapKelasToExcel);
       document.getElementById("renderRaporBtn").addEventListener("click", renderRaporPrint);
+      document.getElementById("renderAllKelasRaporBtn").addEventListener("click", renderAllKelasRaporPrint);
       document.getElementById("printRaporBtn").addEventListener("click", () => window.print());
     });
   </script>
