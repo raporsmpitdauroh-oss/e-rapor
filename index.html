@@ -3,166 +3,152 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rapor SMPIT Dauroh</title>
+  <title>E-Rapor SMP Kurikulum Merdeka (Fase D)</title>
 
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Font Awesome -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <!-- SweetAlert2 -->
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <!-- SheetJS (XLSX) for Excel Import/Export -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <!-- SweetAlert2 for Clean Alerts -->
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <!-- SheetJS (XLSX) -->
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
 
   <style>
+    @media print {
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .a4-sheet {
+        box-shadow: none !important;
+        margin: 0 !important;
+        width: 210mm !important;
+        min-height: 297mm !important;
+        padding: 12mm 14mm !important;
+        page-break-after: always;
+      }
+      .rapor-page-break {
+        page-break-after: always;
+        break-after: page;
+      }
+      .avoid-break {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+    }
+
     .a4-sheet {
       width: 210mm;
       min-height: 297mm;
-      font-family: Arial, Helvetica, sans-serif;
+      padding: 14mm 16mm;
+      background: #ffffff;
       color: #000000;
-      line-height: 1.32;
+      font-family: "Times New Roman", Times, serif;
+      line-height: 1.35;
     }
 
     .rapor-table {
       width: 100%;
       border-collapse: collapse;
       font-size: 9.5pt;
-      color: #000000;
     }
-
     .rapor-table th,
     .rapor-table td {
       border: 1px solid #000000;
       padding: 4px 6px;
       vertical-align: middle;
     }
-
-    .rapor-table th {
-      background-color: #f8fafc;
-      font-weight: 700;
-      text-align: center;
-    }
-
     .rapor-table td.top-align {
       vertical-align: top;
+    }
+    .rapor-table th {
+      background-color: #f3f4f6;
+      font-weight: 700;
+      text-align: center;
     }
 
     .nav-btn.active {
       background-color: #4f46e5;
       color: #ffffff;
+    }
+    .nav-sub-btn.active {
+      background-color: #4f46e5;
+      color: #ffffff;
       font-weight: 600;
     }
-
-    .rapor-page-break {
-      page-break-after: always;
-      break-after: page;
-    }
-
-    .avoid-break {
-      page-break-inside: avoid;
-      break-inside: avoid;
-    }
-
-    @media print {
-      body {
-        background: #ffffff !important;
-      }
-      .no-print {
-        display: none !important;
-      }
-      #appShell,
-      main,
-      #page-cetak_rapor {
-        padding: 0 !important;
-        margin: 0 !important;
-        width: 100% !important;
-        max-width: 100% !important;
-      }
-      .a4-sheet {
-        width: 100% !important;
-        min-height: auto !important;
-        box-shadow: none !important;
-        border: none !important;
-        padding: 0 !important;
-        margin: 0 !important;
-      }
-      .rapor-table th {
-        background-color: #f8fafc !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
-      @page {
-        size: A4 portrait;
-        margin: 12mm 14mm;
-      }
+    .nav-sub-btn.active span.w-1\.5 {
+      background-color: #ffffff;
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 antialiased">
+<body class="bg-slate-100 text-slate-800 antialiased selection:bg-indigo-600 selection:text-white">
 
   <!-- LOADING OVERLAY -->
-  <div id="loadingOverlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs">
-    <div class="bg-white rounded-2xl px-6 py-5 shadow-xl flex items-center gap-4 border border-slate-200">
-      <div class="w-7 h-7 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
-      <div>
-        <p id="loadingText" class="font-semibold text-slate-800 text-sm">Memproses data...</p>
-        <p class="text-xs text-slate-500">Menghubungkan ke Google Sheets</p>
-      </div>
+  <div id="loadingOverlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs no-print">
+    <div class="bg-white rounded-2xl px-6 py-5 shadow-xl flex items-center gap-3 border border-slate-200">
+      <i class="fa-solid fa-circle-notch fa-spin text-2xl text-indigo-600"></i>
+      <span id="loadingText" class="text-sm font-semibold text-slate-700">Memproses data...</span>
     </div>
   </div>
 
   <!-- LOGIN VIEW -->
-  <section id="loginView" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-indigo-900 via-blue-900 to-slate-900">
-    <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden border border-slate-100">
-      <div class="bg-indigo-700 px-6 py-6 text-white text-center">
-        <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-white/15 flex items-center justify-center text-2xl">
-          <i class="fa-solid fa-graduation-cap"></i>
+  <div id="loginView" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-indigo-950 via-slate-900 to-slate-800">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-7 border border-slate-200">
+      <div class="text-center mb-6">
+        <div class="w-14 h-14 rounded-2xl bg-indigo-600 text-white flex items-center justify-center mx-auto mb-3 shadow-lg shadow-indigo-600/30">
+          <i class="fa-solid fa-graduation-cap text-2xl"></i>
         </div>
-        <h1 class="text-xl font-bold tracking-tight">Rapor SMPIT Dauroh</h1>
-        <p class="text-indigo-200 text-xs mt-1">Kurikulum Merdeka • Fase D (Kelas VII, VIII, IX)</p>
+        <h1 class="text-xl font-bold text-slate-800">Rapor SMPIT Dauroh</h1>
+        <p class="text-xs text-slate-500 mt-1">Kurikulum Merdeka • Fase D (Kelas VII, VIII, IX)</p>
       </div>
 
-      <form id="loginForm" class="p-6 space-y-4">
+      <form id="loginForm" class="space-y-4">
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Username / NIP</label>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Username</label>
           <div class="relative">
-            <span class="absolute left-3.5 top-3 text-slate-400 text-sm"><i class="fa-solid fa-user"></i></span>
-            <input id="loginUsername" type="text" required placeholder="Masukkan username atau NIP"
-              class="w-full pl-10 pr-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <input id="loginUsername" type="text" required placeholder="Masukkan username"
+              class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400">
+              <i class="fa-solid fa-user"></i>
+            </span>
           </div>
         </div>
-
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Password</label>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
           <div class="relative">
-            <span class="absolute left-3.5 top-3 text-slate-400 text-sm"><i class="fa-solid fa-lock"></i></span>
             <input id="loginPassword" type="password" required placeholder="Masukkan password"
-              class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             <button type="button" onclick="togglePasswordVisibility('loginPassword', this)" title="Tampilkan / Sembunyikan Password"
-              class="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 text-sm cursor-pointer">
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer">
               <i class="fa-solid fa-eye"></i>
             </button>
           </div>
         </div>
-
-        <button type="submit"
-          class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
-          <i class="fa-solid fa-right-to-bracket"></i> Masuk ke Aplikasi
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md shadow-indigo-600/25 transition cursor-pointer">
+          <i class="fa-solid fa-right-to-bracket mr-1.5"></i> Masuk Aplikasi
         </button>
       </form>
     </div>
-  </section>
+  </div>
 
   <!-- MAIN APP SHELL -->
   <div id="appShell" class="hidden min-h-screen flex">
     <!-- MOBILE SIDEBAR BACKDROP -->
-    <div id="sidebarBackdrop" class="fixed inset-0 z-30 bg-slate-900/50 hidden lg:hidden no-print"></div>
+    <div id="sidebarBackdrop" class="fixed inset-0 z-30 bg-slate-900/40 hidden lg:hidden no-print"></div>
 
     <!-- SIDEBAR -->
-    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 bg-slate-900 text-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 no-print">
-      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold">
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-68 bg-slate-900 text-slate-200 flex flex-col transition-transform duration-200 -translate-x-full lg:translate-x-0 lg:static no-print">
+      <div class="h-16 px-4 flex items-center justify-between border-b border-slate-800">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white font-bold shadow">
             <i class="fa-solid fa-book-open-reader"></i>
           </div>
           <div>
@@ -170,55 +156,171 @@
             <p class="text-[11px] text-slate-400">Fase D Merdeka</p>
           </div>
         </div>
-        <button id="closeSidebarBtn" class="lg:hidden text-slate-400 hover:text-white">
+        <button id="closeSidebarBtn" class="lg:hidden text-slate-400 hover:text-white p-1">
           <i class="fa-solid fa-xmark text-lg"></i>
         </button>
       </div>
 
-      <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1 text-sm">
-        <button data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left hover:bg-slate-800 transition">
-          <i class="fa-solid fa-chart-pie w-4 text-indigo-400"></i> Dashboard
+      <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1 text-sm">
+        <button data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-slate-800 transition cursor-pointer">
+          <i class="fa-solid fa-gauge-high w-4 text-center"></i>
+          <span>Dashboard</span>
         </button>
 
-        <div class="pt-3 pb-1 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500 admin-only">Master Data</div>
-        <button data-nav="sekolah" class="nav-btn admin-only w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left hover:bg-slate-800 transition">
-          <i class="fa-solid fa-school w-4 text-emerald-400"></i> Sekolah & Rapor
+        <div class="pt-3 pb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 admin-only">
+          Master Data & Pengaturan
+        </div>
+        <button data-nav="sekolah" class="nav-btn admin-only w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-slate-800 transition cursor-pointer">
+          <i class="fa-solid fa-school w-4 text-center"></i>
+          <span>Sekolah & Rapor</span>
         </button>
-        <button data-nav="siswa" class="nav-btn admin-only w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left hover:bg-slate-800 transition">
-          <i class="fa-solid fa-users w-4 text-sky-400"></i> Data Siswa
+        <button data-nav="siswa" class="nav-btn admin-only w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-slate-800 transition cursor-pointer">
+          <i class="fa-solid fa-users w-4 text-center"></i>
+          <span>Data Siswa</span>
         </button>
-        <button data-nav="mapel_tp" class="nav-btn admin-only w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left hover:bg-slate-800 transition">
-          <i class="fa-solid fa-list-check w-4 text-amber-400"></i> Mapel & KKTP
+        <button data-nav="mapel_tp" class="nav-btn admin-only w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-slate-800 transition cursor-pointer">
+          <i class="fa-solid fa-list-check w-4 text-center"></i>
+          <span>Mapel & KKTP</span>
         </button>
-        <button data-nav="tp_deskripsi_admin" class="nav-btn admin-only w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left hover:bg-slate-800 transition">
-          <i class="fa-solid fa-file-lines w-4 text-lime-400"></i> TP & Deskripsi Rapor
+        <button data-nav="tp_deskripsi_admin" class="nav-btn admin-only w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-slate-800 transition cursor-pointer">
+          <i class="fa-solid fa-layer-group w-4 text-center"></i>
+          <span>TP ASAS/ASAT & Deskripsi</span>
         </button>
-        <button data-nav="manajemen_guru" class="nav-btn admin-only w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left hover:bg-slate-800 transition">
-          <i class="fa-solid fa-chalkboard-user w-4 text-cyan-400"></i> Manajemen Guru
+        <button data-nav="manajemen_guru" class="nav-btn admin-only w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-slate-800 transition cursor-pointer">
+          <i class="fa-solid fa-user-tie w-4 text-center"></i>
+          <span>Manajemen Guru</span>
         </button>
 
-        <div class="pt-3 pb-1 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">Pengisian Nilai & Rapor</div>
-        <button data-nav="nilai_intra" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left hover:bg-slate-800 transition">
-          <i class="fa-solid fa-pen-to-square w-4 text-indigo-400"></i> Nilai Intrakurikuler
-        </button>
-        <button data-nav="ekskul_absen" class="nav-btn walas-admin-only w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left hover:bg-slate-800 transition">
-          <i class="fa-solid fa-clipboard-check w-4 text-purple-400"></i> Administrasi Rapor
-        </button>
+        <div class="pt-3 pb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          PENGISIAN NILAI RAPOR
+        </div>
 
-        <div class="pt-3 pb-1 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500 walas-admin-only">Pelaporan</div>
-        <button data-nav="rekap_kelas" class="nav-btn walas-admin-only w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left hover:bg-slate-800 transition">
-          <i class="fa-solid fa-table-cells w-4 text-teal-400"></i> Leger Nilai Kelas
-        </button>
-        <button data-nav="cetak_rapor" class="nav-btn walas-admin-only w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left hover:bg-slate-800 transition">
-          <i class="fa-solid fa-print w-4 text-rose-400"></i> Cetak Rapor (A4)
-        </button>
+        <!-- GROUP 1: INPUT NILAI -->
+        <div class="space-y-0.5">
+          <button type="button" data-group-toggle="group-input-nilai" class="nav-group-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-slate-800 transition cursor-pointer text-left">
+            <span class="flex items-center gap-3">
+              <i class="fa-solid fa-pen-to-square w-4 text-center"></i>
+              <span>Input Nilai</span>
+            </span>
+            <i data-chevron="group-input-nilai" class="fa-solid fa-chevron-down text-[11px] text-slate-400 transition-transform"></i>
+          </button>
+          <div id="group-input-nilai" class="pl-7 pr-1 py-0.5 space-y-0.5">
+            <button type="button" data-nav="nilai_intra" data-periode="ASTS_GANJIL" class="nav-sub-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-slate-300 hover:bg-slate-800 hover:text-white transition cursor-pointer">
+              <span class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>
+              <span>Nilai ASTS Ganjil</span>
+            </button>
+            <button type="button" data-nav="nilai_intra" data-periode="ASAS_GANJIL" class="nav-sub-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-slate-300 hover:bg-slate-800 hover:text-white transition cursor-pointer">
+              <span class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>
+              <span>Nilai ASAS</span>
+            </button>
+            <button type="button" data-nav="nilai_intra" data-periode="ASTS_GENAP" class="nav-sub-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-slate-300 hover:bg-slate-800 hover:text-white transition cursor-pointer">
+              <span class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>
+              <span>Nilai ASTS Genap</span>
+            </button>
+            <button type="button" data-nav="nilai_intra" data-periode="ASAT_GENAP" class="nav-sub-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-slate-300 hover:bg-slate-800 hover:text-white transition cursor-pointer">
+              <span class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>
+              <span>Nilai ASAT</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- GROUP 2: ADMINISTRASI RAPOR -->
+        <div class="walas-admin-only space-y-0.5 pt-1">
+          <button type="button" data-group-toggle="group-adm-rapor" class="nav-group-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-slate-800 transition cursor-pointer text-left">
+            <span class="flex items-center gap-3">
+              <i class="fa-solid fa-clipboard-user w-4 text-center"></i>
+              <span>Administrasi Rapor</span>
+            </span>
+            <i data-chevron="group-adm-rapor" class="fa-solid fa-chevron-down text-[11px] text-slate-400 transition-transform"></i>
+          </button>
+          <div id="group-adm-rapor" class="pl-7 pr-1 py-0.5 space-y-0.5">
+            <button type="button" data-nav="ekskul_absen" data-periode="ASTS_GANJIL" class="nav-sub-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-slate-300 hover:bg-slate-800 hover:text-white transition cursor-pointer">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              <span>Adm ASTS Ganjil</span>
+            </button>
+            <button type="button" data-nav="ekskul_absen" data-periode="ASAS_GANJIL" class="nav-sub-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-slate-300 hover:bg-slate-800 hover:text-white transition cursor-pointer">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              <span>Adm ASAS</span>
+            </button>
+            <button type="button" data-nav="ekskul_absen" data-periode="ASTS_GENAP" class="nav-sub-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-slate-300 hover:bg-slate-800 hover:text-white transition cursor-pointer">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              <span>Adm ASTS Genap</span>
+            </button>
+            <button type="button" data-nav="ekskul_absen" data-periode="ASAT_GENAP" class="nav-sub-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-slate-300 hover:bg-slate-800 hover:text-white transition cursor-pointer">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              <span>Adm ASAT</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="walas-admin-only pt-3 pb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          PELAPORAN
+        </div>
+
+        <!-- GROUP 3: LEGER -->
+        <div class="walas-admin-only space-y-0.5">
+          <button type="button" data-group-toggle="group-leger" class="nav-group-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-slate-800 transition cursor-pointer text-left">
+            <span class="flex items-center gap-3">
+              <i class="fa-solid fa-table-cells w-4 text-center"></i>
+              <span>Leger</span>
+            </span>
+            <i data-chevron="group-leger" class="fa-solid fa-chevron-down text-[11px] text-slate-400 transition-transform"></i>
+          </button>
+          <div id="group-leger" class="pl-7 pr-1 py-0.5 space-y-0.5">
+            <button type="button" data-nav="rekap_kelas" data-periode="ASTS_GANJIL" class="nav-sub-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-slate-300 hover:bg-slate-800 hover:text-white transition cursor-pointer">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+              <span>Leger ASTS Ganjil</span>
+            </button>
+            <button type="button" data-nav="rekap_kelas" data-periode="ASAS_GANJIL" class="nav-sub-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-slate-300 hover:bg-slate-800 hover:text-white transition cursor-pointer">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+              <span>Leger ASAS</span>
+            </button>
+            <button type="button" data-nav="rekap_kelas" data-periode="ASTS_GENAP" class="nav-sub-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-slate-300 hover:bg-slate-800 hover:text-white transition cursor-pointer">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+              <span>Leger ASTS Genap</span>
+            </button>
+            <button type="button" data-nav="rekap_kelas" data-periode="ASAT_GENAP" class="nav-sub-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-slate-300 hover:bg-slate-800 hover:text-white transition cursor-pointer">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+              <span>Leger ASAT</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- GROUP 4: CETAK RAPOR -->
+        <div class="walas-admin-only space-y-0.5 pt-1">
+          <button type="button" data-group-toggle="group-cetak-rapor" class="nav-group-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-slate-800 transition cursor-pointer text-left">
+            <span class="flex items-center gap-3">
+              <i class="fa-solid fa-print w-4 text-center"></i>
+              <span>Cetak Rapor</span>
+            </span>
+            <i data-chevron="group-cetak-rapor" class="fa-solid fa-chevron-down text-[11px] text-slate-400 transition-transform"></i>
+          </button>
+          <div id="group-cetak-rapor" class="pl-7 pr-1 py-0.5 space-y-0.5">
+            <button type="button" data-nav="cetak_rapor" data-periode="ASTS_GANJIL" class="nav-sub-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-slate-300 hover:bg-slate-800 hover:text-white transition cursor-pointer">
+              <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
+              <span>Rapor ASTS Ganjil</span>
+            </button>
+            <button type="button" data-nav="cetak_rapor" data-periode="ASAS_GANJIL" class="nav-sub-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-slate-300 hover:bg-slate-800 hover:text-white transition cursor-pointer">
+              <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
+              <span>Rapor ASAS</span>
+            </button>
+            <button type="button" data-nav="cetak_rapor" data-periode="ASTS_GENAP" class="nav-sub-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-slate-300 hover:bg-slate-800 hover:text-white transition cursor-pointer">
+              <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
+              <span>Rapor ASTS Genap</span>
+            </button>
+            <button type="button" data-nav="cetak_rapor" data-periode="ASAT_GENAP" class="nav-sub-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-slate-300 hover:bg-slate-800 hover:text-white transition cursor-pointer">
+              <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
+              <span>Rapor ASAT</span>
+            </button>
+          </div>
+        </div>
       </nav>
 
-      <div class="p-4 border-t border-slate-800 bg-slate-950/50">
+      <div class="p-3 border-t border-slate-800 bg-slate-950/50">
         <div class="flex items-center justify-between gap-2">
           <div class="min-w-0">
-            <p id="currentUserName" class="text-xs font-semibold text-white truncate">-</p>
-            <p id="currentUserRole" class="text-[11px] text-indigo-400 truncate">-</p>
+            <p id="currentUserName" class="text-xs font-semibold text-white truncate">Pengguna</p>
+            <p id="currentUserRole" class="text-[11px] text-slate-400 truncate">Role</p>
           </div>
           <button id="logoutBtn" title="Keluar" class="px-2.5 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white text-xs transition cursor-pointer">
             <i class="fa-solid fa-right-from-bracket"></i>
@@ -227,71 +329,98 @@
       </div>
     </aside>
 
-    <!-- CONTENT AREA -->
+    <!-- CONTENT WRAPPER -->
     <div class="flex-1 flex flex-col min-w-0">
       <!-- TOPBAR -->
-      <header class="bg-white border-b border-slate-200 px-4 lg:px-6 py-3 flex items-center justify-between sticky top-0 z-20 no-print">
+      <header class="h-16 bg-white border-b border-slate-200 px-4 lg:px-6 flex items-center justify-between sticky top-0 z-20 no-print">
         <div class="flex items-center gap-3">
-          <button id="openSidebarBtn" class="lg:hidden p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50">
+          <button id="openSidebarBtn" class="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50">
             <i class="fa-solid fa-bars"></i>
           </button>
           <div>
             <h2 id="pageTitle" class="font-bold text-slate-800 text-base lg:text-lg">Dashboard</h2>
-            <p id="activePeriodBadge" class="text-xs text-slate-500">TP - • Semester -</p>
+            <p id="activePeriodBadge" class="text-[11px] text-slate-500">Memuat informasi periode...</p>
           </div>
         </div>
-        <button id="refreshDataBtn" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium flex items-center gap-2 transition cursor-pointer">
-          <i class="fa-solid fa-rotate"></i> <span class="hidden sm:inline">Sinkronkan</span>
-        </button>
+
+        <div class="flex items-center gap-2">
+          <button id="refreshDataBtn" class="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5 transition cursor-pointer">
+            <i class="fa-solid fa-rotate"></i>
+            <span class="hidden sm:inline">Sinkronkan</span>
+          </button>
+        </div>
       </header>
 
-      <!-- MAIN PAGES -->
-      <main class="flex-1 p-4 lg:p-6 max-w-7xl w-full mx-auto">
-
-        <!-- 1. DASHBOARD (SESUAI ROLE + IDENTITAS 1 KOLOM) -->
-        <section id="page-dashboard" class="page-view space-y-6">
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
+      <!-- PAGE CONTAINER -->
+      <main class="flex-1 p-4 lg:p-6 space-y-6">
+        <!-- 1. DASHBOARD -->
+        <section id="page-dashboard" class="page-view space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
               <p id="labelStatSiswa" class="text-xs font-medium text-slate-500">Total Siswa</p>
               <p id="statTotalSiswa" class="text-2xl font-bold text-slate-800 mt-1">0</p>
-              <p id="statSiswaSub" class="text-xs text-slate-400 mt-2">-</p>
+              <p id="statSiswaSub" class="text-[11px] text-slate-400 mt-1">Seluruh siswa terdaftar</p>
             </div>
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
-              <p class="text-xs font-medium text-slate-500">Jumlah Guru</p>
-              <p id="statTotalGuru" class="text-2xl font-bold text-indigo-600 mt-1">0</p>
-              <p class="text-xs text-slate-400 mt-2">Tenaga pendidik terdaftar</p>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+              <p class="text-xs font-medium text-slate-500">Jumlah Guru / Wali Kelas</p>
+              <p id="statTotalGuru" class="text-2xl font-bold text-slate-800 mt-1">0</p>
+              <p class="text-[11px] text-slate-400 mt-1">Akun pengajar aktif</p>
             </div>
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
-              <p class="text-xs font-medium text-slate-500">Jumlah Mapel</p>
-              <p id="statTotalMapel" class="text-2xl font-bold text-emerald-600 mt-1">0</p>
-              <p class="text-xs text-slate-400 mt-2">Mata pelajaran aktif</p>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+              <p class="text-xs font-medium text-slate-500">Mata Pelajaran</p>
+              <p id="statTotalMapel" class="text-2xl font-bold text-slate-800 mt-1">0</p>
+              <p class="text-[11px] text-slate-400 mt-1">Kurikulum Merdeka Fase D</p>
             </div>
           </div>
 
-          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs">
-            <h3 class="font-bold text-slate-800 text-base mb-4 flex items-center gap-2">
-              <i class="fa-solid fa-building-columns text-indigo-600"></i> Identitas Satuan Pendidikan
-            </h3>
-            <div id="dashboardSekolahInfo" class="grid grid-cols-1 gap-3 text-sm divide-y divide-slate-100"></div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-3">
+            <h3 class="font-bold text-slate-800 text-base">Informasi Sekolah & Tahun Ajaran Aktif</h3>
+            <div id="dashboardSekolahInfo" class="divide-y divide-slate-100 text-sm"></div>
           </div>
         </section>
 
-        <!-- 2. SEKOLAH & PENGATURAN RAPOR (1 KOLOM) -->
+        <!-- 2. IDENTITAS SEKOLAH & PENGATURAN RAPOR -->
         <section id="page-sekolah" class="page-view hidden space-y-5">
-          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs max-w-3xl">
-            <h3 class="font-bold text-slate-800 text-base mb-4">Pengaturan Sekolah & Titimangsa Rapor</h3>
-            <form id="sekolahForm" class="grid grid-cols-1 gap-4 text-sm">
+          <form id="sekolahForm" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-5">
+            <h3 class="font-bold text-slate-800 text-base">Identitas Sekolah & Pengaturan Titimangsa Rapor</h3>
+
+            <!-- LOGO SEKOLAH -->
+            <div class="border-b border-slate-100 pb-4">
+              <p class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-3">Logo Sekolah (Kop & Lembar Rapor)</p>
+              <div class="flex flex-wrap items-center gap-4">
+                <div class="w-20 h-20 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-center overflow-hidden shrink-0">
+                  <img id="logoSekolahPreview" src="" alt="Preview Logo Sekolah" class="w-full h-full object-contain hidden" />
+                  <span id="logoSekolahPlaceholder" class="text-[11px] text-slate-400 text-center px-1">Belum ada logo</span>
+                </div>
+                <div class="space-y-2 text-xs">
+                  <div class="flex flex-wrap gap-2">
+                    <label class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-semibold cursor-pointer">
+                      <i class="fa-solid fa-image mr-1"></i> Pilih Gambar Logo
+                      <input id="logoSekolahInput" type="file" accept="image/png,image/jpeg,image/jpg,image/webp" class="hidden" />
+                    </label>
+                    <button id="hapusLogoSekolahBtn" type="button" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold cursor-pointer">
+                      <i class="fa-solid fa-trash mr-1"></i> Hapus Logo
+                    </button>
+                  </div>
+                  <p class="text-[11px] text-slate-500">Format PNG/JPG/WEBP. Otomatis dikompresi agar ringan disimpan di Google Sheets.</p>
+                  <input id="logoSekolahData" name="logo_sekolah" type="hidden" />
+                </div>
+              </div>
+            </div>
+
+            <!-- IDENTITAS & ALAMAT SEKOLAH -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Sekolah</label>
                 <input name="nama_sekolah" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">NPSN</label>
-                <input name="npsn" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                <input name="npsn" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Alamat Lengkap Sekolah (Tampil di Kop Rapor ASAS/ASAT)</label>
-                <input name="alamat" type="text" placeholder="Jl. Raya Kukun-Daon Km. 01 Ds. Sukatani..." class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Alamat Jalan / Kampung</label>
+                <input name="alamat" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Kelurahan / Desa</label>
@@ -310,8 +439,8 @@
                 <input name="provinsi" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Kepala Sekolah</label>
-                <input name="kepala_sekolah" type="text" required placeholder="Herman Mulyana, S.Pd" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Kepala Sekolah</label>
+                <input name="kepala_sekolah" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">NIP Kepala Sekolah</label>
@@ -329,112 +458,106 @@
                 </select>
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Tempat Penetapan Rapor</label>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Tempat Cetak Rapor</label>
                 <input name="tempat_rapor" type="text" placeholder="Tangerang" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Rapor</label>
                 <input name="tanggal_rapor" type="text" placeholder="19 Desember 2026" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
               </div>
+            </div>
 
-              <!-- DAFTAR NAMA KELAS -->
-              <div class="border-t border-slate-100 pt-3">
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Daftar Nama Kelas (Pilihan Dropdown di Semua Form)</label>
-                <div class="flex flex-wrap gap-2 mb-2">
-                  <input id="newKelasInput" type="text" placeholder="Ketik nama kelas baru (cth: 7 Abu Bakar, 8 Umar, 9 RA Kartini)"
-                    class="flex-1 min-w-[220px] px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-                  <button id="addKelasMasterBtn" type="button"
-                    class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">
-                    <i class="fa-solid fa-plus mr-1"></i> Tambah Kelas
-                  </button>
-                </div>
-                <div id="masterKelasTags" class="flex flex-wrap gap-1.5 min-h-[34px] p-2.5 rounded-xl bg-slate-50 border border-slate-200"></div>
-                <input id="daftarKelasData" name="daftar_kelas" type="hidden" />
-              </div>
-
-              <!-- LOGO SEKOLAH -->
-              <div class="border-t border-slate-100 pt-3">
-                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Logo Sekolah (Kop Cetak Rapor ASTS, ASAS, ASAT)</label>
-                <div class="flex flex-wrap items-center gap-4">
-                  <div class="w-20 h-20 rounded-xl border border-dashed border-slate-300 bg-slate-50 flex items-center justify-center overflow-hidden">
-                    <img id="logoSekolahPreview" src="" alt="Logo Sekolah" class="w-full h-full object-contain hidden" />
-                    <span id="logoSekolahPlaceholder" class="text-[11px] text-slate-400 text-center px-1">Belum ada logo</span>
-                  </div>
-                  <div class="space-y-1.5">
-                    <div class="flex flex-wrap gap-2">
-                      <label class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold cursor-pointer">
-                        <i class="fa-solid fa-image mr-1"></i> Pilih Logo
-                        <input id="logoSekolahInput" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
-                      </label>
-                      <button id="hapusLogoSekolahBtn" type="button" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold cursor-pointer">
-                        <i class="fa-solid fa-trash mr-1"></i> Hapus Logo
-                      </button>
-                    </div>
-                    <p class="text-[11px] text-slate-500">Format PNG/JPG/WEBP, otomatis disesuaikan ukurannya untuk cetak rapor A4.</p>
-                  </div>
-                </div>
-                <input id="logoSekolahData" name="logo_sekolah" type="hidden" />
-              </div>
-
-              <div class="pt-2">
-                <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold cursor-pointer">
-                  <i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan Pengaturan Sekolah
+            <!-- MASTER DAFTAR NAMA KELAS -->
+            <div class="border-t border-slate-100 pt-4 space-y-2">
+              <label class="block text-xs font-bold uppercase tracking-wider text-indigo-600">Daftar Nama Kelas (Master Kelas Sekolah)</label>
+              <p class="text-xs text-slate-500">Tambahkan nama kelas (misal: <b>7 Cut Nyak Dien</b>, <b>8 Ki Hajar Dewantara</b>, <b>9 RA Kartini</b>) agar muncul sebagai pilihan dropdown di Data Siswa, Manajemen Guru, Input Nilai, Administrasi Rapor, Leger, dan Cetak Rapor.</p>
+              <div class="flex flex-wrap gap-2">
+                <input id="newKelasInput" type="text" placeholder="Contoh: 7 Cut Nyak Dien" class="flex-1 min-w-52 px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                <button id="addKelasMasterBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold cursor-pointer">
+                  <i class="fa-solid fa-plus mr-1"></i> Tambah Kelas
                 </button>
               </div>
-            </form>
-          </div>
+              <div id="masterKelasTags" class="flex flex-wrap gap-2 pt-1"></div>
+              <input id="daftarKelasData" name="daftar_kelas" type="hidden" />
+            </div>
+
+            <div class="flex justify-end">
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold cursor-pointer">
+                <i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan Pengaturan
+              </button>
+            </div>
+          </form>
         </section>
 
-        <!-- 3. DATA SISWA -->
+        <!-- 3. DATA SISWA + IMPORT EXCEL -->
         <section id="page-siswa" class="page-view hidden space-y-5">
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
-            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-              <h3 class="font-bold text-slate-800 text-base">Form Data Siswa SMP (Fase D)</h3>
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <h3 class="font-bold text-slate-800 text-base">Form Tambah / Edit Siswa</h3>
               <div class="flex flex-wrap gap-2">
                 <button id="downloadTemplateSiswaBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold cursor-pointer">
-                  <i class="fa-solid fa-file-excel mr-1"></i> Template Excel
+                  <i class="fa-solid fa-file-excel mr-1"></i> Download Template Excel
                 </button>
-                <label class="px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-semibold cursor-pointer">
-                  <i class="fa-solid fa-upload mr-1"></i> Import Excel
+                <label class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold cursor-pointer">
+                  <i class="fa-solid fa-upload mr-1"></i> Import Excel (.xlsx/.csv)
                   <input id="importExcelSiswaInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
                 </label>
               </div>
             </div>
 
-            <form id="siswaForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+            <form id="siswaForm" class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-3 text-sm">
               <input type="hidden" name="id" />
-              <input name="nis" type="text" placeholder="NIS" required class="px-3 py-2 rounded-xl border border-slate-300" />
-              <input name="nisn" type="text" placeholder="NISN (cth: 3113951409)" required class="px-3 py-2 rounded-xl border border-slate-300" />
-              <input name="nama_lengkap" type="text" placeholder="Nama Lengkap Siswa" required class="px-3 py-2 rounded-xl border border-slate-300 sm:col-span-2" />
-              <select name="jk" class="px-3 py-2 rounded-xl border border-slate-300">
-                <option value="L">Laki-laki (L)</option>
-                <option value="P">Perempuan (P)</option>
-              </select>
-              <select id="siswaKelasSelect" name="kelas" required class="px-3 py-2 rounded-xl border border-slate-300">
-                <option value="">-- Pilih Kelas --</option>
-              </select>
-              <input name="fase" type="text" value="Fase D" readonly class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-500 sm:col-span-2" />
-              <div class="sm:col-span-2 lg:col-span-4 flex gap-2">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">NIS</label>
+                <input name="nis" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">NISN</label>
+                <input name="nisn" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
+              <div class="lg:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap</label>
+                <input name="nama_lengkap" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Kelamin</label>
+                <select name="jk" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                  <option value="L">L</option>
+                  <option value="P">P</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Kelas</label>
+                <select id="siswaKelasSelect" name="kelas" required class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                  <option value="">-- Pilih Kelas --</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Fase</label>
+                <input name="fase" type="text" value="Fase D" readonly class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-600" />
+              </div>
+              <div class="lg:col-span-5 flex items-end gap-2">
                 <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold cursor-pointer">
-                  <i class="fa-solid fa-plus mr-1"></i> Simpan Siswa
+                  Simpan Siswa
                 </button>
-                <button id="resetSiswaFormBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium cursor-pointer">
+                <button id="resetSiswaFormBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer">
                   Reset
                 </button>
               </div>
             </form>
           </div>
 
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
-            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-              <h4 class="font-bold text-slate-800 text-sm">Daftar Siswa</h4>
-              <div class="flex gap-2">
-                <select id="filterKelasSiswa" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <h3 class="font-bold text-slate-800 text-base">Daftar Siswa</h3>
+              <div class="flex flex-wrap gap-2">
+                <select id="filterKelasSiswa" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs">
                   <option value="">Semua Kelas</option>
                 </select>
-                <input id="searchSiswa" type="text" placeholder="Cari nama / NISN..." class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                <input id="searchSiswa" type="text" placeholder="Cari nama / NIS / NISN..." class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs" />
               </div>
             </div>
+
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse text-xs">
                 <thead>
@@ -453,27 +576,39 @@
           </div>
         </section>
 
-        <!-- 4. MAPEL & KKTP -->
+        <!-- 4. MATA PELAJARAN & KKTP -->
         <section id="page-mapel_tp" class="page-view hidden space-y-5">
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4 max-w-4xl">
-            <h3 class="font-bold text-slate-800 text-base">Mata Pelajaran & KKTP (Rapor ASTS)</h3>
-            <form id="mapelForm" class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
+            <h3 class="font-bold text-slate-800 text-base">Tambah / Edit Mata Pelajaran & KKTP</h3>
+            <form id="mapelForm" class="grid grid-cols-1 md:grid-cols-5 gap-3 text-sm">
               <input type="hidden" name="id" />
-              <input name="kode_mapel" type="text" placeholder="Kode (cth: PAI)" required class="px-3 py-2 rounded-lg border border-slate-300" />
-              <input name="nama_mapel" type="text" placeholder="Nama Mata Pelajaran" required class="px-3 py-2 rounded-lg border border-slate-300 sm:col-span-3" />
-              <select name="kelompok" class="px-3 py-2 rounded-lg border border-slate-300">
-                <option value="Umum">Umum</option>
-                <option value="Pilihan">Pilihan</option>
-                <option value="Muatan Lokal">Muatan Lokal</option>
-              </select>
-              <input name="kktp" type="number" min="0" max="100" placeholder="KKTP (cth: 82)" value="80" required class="px-3 py-2 rounded-lg border border-slate-300" />
-              <input name="urutan" type="number" placeholder="Urutan" value="1" class="px-3 py-2 rounded-lg border border-slate-300" />
-              <button type="submit" class="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold cursor-pointer">
-                Simpan Mapel
-              </button>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">No. Urut Rapor</label>
+                <input name="urutan" type="number" min="1" placeholder="1" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Kode Mapel</label>
+                <input name="kode_mapel" type="text" placeholder="PAI / IPA / MTK" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Mata Pelajaran</label>
+                <input name="nama_mapel" type="text" placeholder="Ilmu Pengetahuan Alam" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">KKTP</label>
+                <input name="kktp" type="number" min="0" max="100" value="80" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
+              <div class="flex items-end">
+                <button type="submit" class="w-full px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold cursor-pointer">
+                  Simpan Mapel
+                </button>
+              </div>
             </form>
+          </div>
 
-            <div class="overflow-x-auto max-h-96">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+            <h3 class="font-bold text-slate-800 text-base mb-3">Daftar Mata Pelajaran & KKTP</h3>
+            <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr class="bg-slate-50 border-b text-slate-600">
@@ -490,43 +625,31 @@
           </div>
         </section>
 
-        <!-- 5. MENU ADMIN: INPUT / UPLOAD TP ASAS, TP ASAT & DESKRIPSI KOKURIKULER / EKSKUL GANJIL & GENAP PER KELAS -->
+        <!-- 5. MENU ADMIN: TP ASAS, TP ASAT & DESKRIPSI KOKURIKULER / EKSKUL PER KELAS -->
         <section id="page-tp_deskripsi_admin" class="page-view hidden space-y-5">
           <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 class="font-bold text-slate-800 text-base">Input & Upload TP ASAS, TP ASAT & Deskripsi Kokurikuler / Ekskul (Per Kelas)</h3>
-                <p class="text-xs text-slate-500">Pilih jenis data dan kelas, lalu input langsung atau download & upload template Excel per kelas.</p>
+                <h3 class="font-bold text-slate-800 text-base">Pengaturan TP ASAS, TP ASAT & Deskripsi Kokurikuler / Ekskul per Kelas</h3>
+                <p class="text-xs text-slate-500">Kelola data referensi per kelas serta unduh/upload template Excel per kelas.</p>
               </div>
-              <div class="flex flex-wrap items-center gap-2">
-                <select id="adminRefJenisSelect" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold">
-                  <option value="TP_ASAS">TP ASAS</option>
-                  <option value="TP_ASAT">TP ASAT</option>
-                  <option value="KOKURIKULER_GANJIL">Deskripsi Kokurikuler Ganjil</option>
-                  <option value="KOKURIKULER_GENAP">Deskripsi Kokurikuler Genap</option>
-                  <option value="EKSKUL_GANJIL">Deskripsi Ekskul Ganjil</option>
-                  <option value="EKSKUL_GENAP">Deskripsi Ekskul Genap</option>
-                </select>
-                <select id="adminRefKelasSelect" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold">
-                  <option value="">-- Pilih Kelas --</option>
-                </select>
+              <div class="flex flex-wrap gap-2">
                 <button id="downloadTemplateAdminRefBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold cursor-pointer">
                   <i class="fa-solid fa-file-excel mr-1"></i> Template Kelas (.xlsx)
                 </button>
                 <label class="px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-semibold cursor-pointer">
-                  <i class="fa-solid fa-upload mr-1"></i> Upload Kelas
+                  <i class="fa-solid fa-upload mr-1"></i> Upload Excel Kelas
                   <input id="importExcelAdminRefInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
                 </label>
               </div>
             </div>
 
-            <form id="adminRefForm" class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs border-t border-slate-100 pt-4">
-              <input type="hidden" name="id" />
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
               <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Jenis Data</label>
-                <select id="adminRefFormJenis" name="jenis_data" class="w-full px-3 py-2 rounded-xl border border-slate-300">
-                  <option value="TP_ASAS">TP ASAS</option>
-                  <option value="TP_ASAT">TP ASAT</option>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori Data (TP ASAS / TP ASAT / Kokurikuler / Ekskul)</label>
+                <select id="adminRefJenisSelect" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                  <option value="TP_ASAS">TP ASAS (Ganjil)</option>
+                  <option value="TP_ASAT">TP ASAT (Genap)</option>
                   <option value="KOKURIKULER_GANJIL">Deskripsi Kokurikuler Ganjil</option>
                   <option value="KOKURIKULER_GENAP">Deskripsi Kokurikuler Genap</option>
                   <option value="EKSKUL_GANJIL">Deskripsi Ekskul Ganjil</option>
@@ -534,61 +657,87 @@
                 </select>
               </div>
               <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Kelas</label>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Filter / Pilih Kelas</label>
+                <select id="adminRefKelasSelect" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                  <option value="">-- Semua Kelas --</option>
+                </select>
+              </div>
+            </div>
+
+            <form id="adminRefForm" class="border-t border-slate-100 pt-4 grid grid-cols-1 md:grid-cols-4 gap-3 text-sm">
+              <input type="hidden" name="id" />
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Data</label>
+                <select id="adminRefFormJenis" name="jenis_data" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                  <option value="TP_ASAS">TP ASAS (Ganjil)</option>
+                  <option value="TP_ASAT">TP ASAT (Genap)</option>
+                  <option value="KOKURIKULER_GANJIL">Deskripsi Kokurikuler Ganjil</option>
+                  <option value="KOKURIKULER_GENAP">Deskripsi Kokurikuler Genap</option>
+                  <option value="EKSKUL_GANJIL">Deskripsi Ekskul Ganjil</option>
+                  <option value="EKSKUL_GENAP">Deskripsi Ekskul Genap</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Kelas</label>
                 <select id="adminRefFormKelas" name="kelas" required class="w-full px-3 py-2 rounded-xl border border-slate-300">
                   <option value="">-- Pilih Kelas --</option>
                 </select>
               </div>
               <div id="adminRefMapelWrap">
-                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Mata Pelajaran (Khusus TP ASAS / TP ASAT)</label>
-                <select id="adminRefMapelSelect" name="kode_mapel" class="w-full px-3 py-2 rounded-xl border border-slate-300"></select>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Mata Pelajaran (Khusus TP)</label>
+                <select id="adminRefMapelSelect" name="kode_mapel" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                  <option value="">-- Pilih Mapel --</option>
+                </select>
               </div>
               <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Kode / Judul / Nama (TP / Kokurikuler / Ekskul)</label>
-                <input name="judul_kode" type="text" placeholder="cth: LM-1 / Pramuka / Gaya Hidup Berkelanjutan" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Kode TP / Judul / Nama Ekskul</label>
+                <input name="judul_kode" type="text" required placeholder="cth: TP-ASAS-1 / Pramuka" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
               </div>
-              <div class="md:col-span-4">
-                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Deskripsi / Isi Capaian</label>
-                <input name="deskripsi" type="text" placeholder="Tuliskan deskripsi TP ASAS/ASAT atau deskripsi Kokurikuler/Ekskul..." required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              <div class="md:col-span-3">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Deskripsi / Capaian / Keterangan</label>
+                <input name="deskripsi" type="text" required placeholder="Masukkan deskripsi TP atau deskripsi kokurikuler / ekskul..." class="w-full px-3 py-2 rounded-xl border border-slate-300" />
               </div>
-              <div class="md:col-span-4 flex gap-2">
-                <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold cursor-pointer">
-                  <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Data Referensi
+              <div class="flex items-end gap-2">
+                <button type="submit" class="flex-1 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold cursor-pointer">
+                  Simpan Data
                 </button>
-                <button id="resetAdminRefFormBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium cursor-pointer">
+                <button id="resetAdminRefFormBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer">
                   Reset
                 </button>
               </div>
             </form>
           </div>
 
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs overflow-x-auto">
-            <div class="flex items-center justify-between mb-3">
-              <h4 id="adminRefTableTitle" class="font-bold text-slate-800 text-sm">Daftar Data Referensi per Kelas</h4>
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-3">
+            <h4 id="adminRefTableTitle" class="font-bold text-slate-800 text-sm">Daftar Data Referensi per Kelas</h4>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-50 border-b text-slate-600">
+                    <th class="p-2.5">No</th>
+                    <th class="p-2.5">Kelas</th>
+                    <th class="p-2.5">Mapel</th>
+                    <th class="p-2.5">Kode / Judul</th>
+                    <th class="p-2.5">Deskripsi</th>
+                    <th class="p-2.5 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="adminRefTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
             </div>
-            <table class="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr class="bg-slate-50 border-b text-slate-600">
-                  <th class="p-2.5">No</th>
-                  <th class="p-2.5">Kelas</th>
-                  <th class="p-2.5">Mapel</th>
-                  <th class="p-2.5">Kode / Judul</th>
-                  <th class="p-2.5">Deskripsi</th>
-                  <th class="p-2.5 text-center">Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="adminRefTableBody" class="divide-y divide-slate-100"></tbody>
-            </table>
           </div>
         </section>
 
         <!-- 6. MANAJEMEN GURU & WALI KELAS -->
         <section id="page-manajemen_guru" class="page-view hidden space-y-5">
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
-            <h3 class="font-bold text-slate-800 text-base mb-4">Form Tambah / Edit Akun Guru & Wali Kelas</h3>
-            <form id="guruForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
-              <input type="hidden" name="id" />
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
+            <div>
+              <h3 class="font-bold text-slate-800 text-base">Tambah / Edit Akun Guru & Wali Kelas</h3>
+              <p class="text-xs text-slate-500">Atur role (<b>Guru</b> atau <b>Wali Kelas</b>), mata pelajaran, dan daftar <b>Kelas Ampu</b>. Wali Kelas otomatis tampil di tanda tangan rapor sesuai kelas ampunya.</p>
+            </div>
 
+            <form id="guruForm" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+              <input type="hidden" name="id" />
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Role Akun</label>
                 <select name="role" class="w-full px-3 py-2 rounded-xl border border-slate-300">
@@ -596,82 +745,76 @@
                   <option value="Wali Kelas">Wali Kelas</option>
                 </select>
               </div>
-
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap</label>
-                <input name="nama_lengkap" type="text" required placeholder="Contoh: Iyah Supiah, S.Hum"
-                  class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                <input name="nama_lengkap" type="text" required placeholder="Nama guru / wali kelas" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
               </div>
-
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">NIP / NIY (Opsional)</label>
-                <input name="nip" type="text" placeholder="199201012018012001"
-                  class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                <label class="block text-xs font-semibold text-slate-600 mb-1">NIP (Opsional)</label>
+                <input name="nip" type="text" placeholder="NIP" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
               </div>
-
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Username Login</label>
-                <input name="username" type="text" required placeholder="Contoh: walas_9kartini"
-                  class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Username</label>
+                <input name="username" type="text" required placeholder="cth: walas_7a" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
               </div>
-
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
                 <div class="relative">
-                  <input id="guruPasswordInput" name="password" type="password" placeholder="Isi password"
-                    class="w-full pl-3 pr-10 py-2 rounded-xl border border-slate-300" />
+                  <input id="guruPasswordInput" name="password" type="password" placeholder="Isi password" class="w-full pl-3 pr-9 py-2 rounded-xl border border-slate-300" />
                   <button type="button" onclick="togglePasswordVisibility('guruPasswordInput', this)" title="Tampilkan / Sembunyikan Password"
-                    class="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 text-sm cursor-pointer">
+                    class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer">
                     <i class="fa-solid fa-eye"></i>
                   </button>
                 </div>
               </div>
-
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Mata Pelajaran (mapel_kode)</label>
-                <select id="guruMapelSelect" name="mapel_kode" required class="w-full px-3 py-2 rounded-xl border border-slate-300"></select>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Mata Pelajaran</label>
+                <select id="guruMapelSelect" name="mapel_kode" class="w-full px-3 py-2 rounded-xl border border-slate-300"></select>
               </div>
-
-              <div class="sm:col-span-2 lg:col-span-2">
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Kelas Ampu (Pilih dari daftar kelas)</label>
-                <div id="guruKelasAmpuPicker" class="flex flex-wrap gap-1.5 p-2 rounded-xl border border-slate-300 bg-slate-50 min-h-[42px]"></div>
+              <div class="lg:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Kelas Ampu (Pilih Kelas)</label>
+                <div id="guruKelasAmpuPicker" class="flex flex-wrap gap-1.5 p-2 rounded-xl border border-slate-300 bg-slate-50/60 min-h-10"></div>
                 <input id="guruKelasAmpuInput" name="kelas_ampu" type="hidden" />
               </div>
-
-              <div class="sm:col-span-2 lg:col-span-4 flex gap-2 pt-1">
+              <div class="lg:col-span-4 flex items-center gap-2 pt-1">
                 <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold cursor-pointer">
-                  <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Akun
+                  <i class="fa-solid fa-user-plus mr-1"></i> Simpan Akun
                 </button>
-                <button id="resetGuruFormBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium cursor-pointer">
-                  Reset
+                <button id="resetGuruFormBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer">
+                  Reset Form
                 </button>
               </div>
             </form>
           </div>
 
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs overflow-x-auto">
-            <h4 class="font-bold text-slate-800 text-sm mb-3">Daftar Akun Pengguna & Hak Akses</h4>
-            <table class="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600">
-                  <th class="p-2.5">No</th>
-                  <th class="p-2.5">Nama & NIP</th>
-                  <th class="p-2.5">Username</th>
-                  <th class="p-2.5">Role</th>
-                  <th class="p-2.5">Mapel Kode</th>
-                  <th class="p-2.5">Kelas Ampu</th>
-                  <th class="p-2.5 text-center">Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="guruTableBody" class="divide-y divide-slate-100"></tbody>
-            </table>
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-3">
+            <h3 class="font-bold text-slate-800 text-base">Daftar Akun Guru & Wali Kelas</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-50 border-b text-slate-600">
+                    <th class="p-2.5">No</th>
+                    <th class="p-2.5">Nama Lengkap & NIP</th>
+                    <th class="p-2.5">Username</th>
+                    <th class="p-2.5">Role</th>
+                    <th class="p-2.5">Mapel</th>
+                    <th class="p-2.5">Kelas Ampu</th>
+                    <th class="p-2.5 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="guruTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
           </div>
         </section>
         <!-- 7. INPUT NILAI INTRAKURIKULER + TEMPLATE & UPLOAD PER KELAS -->
         <section id="page-nilai_intra" class="page-view hidden space-y-5">
           <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="font-bold text-slate-800 text-base">Input Nilai Intrakurikuler</h3>
+              <div class="flex items-center gap-2">
+                <h3 id="nilaiHeadingTitle" class="font-bold text-slate-800 text-base">Input Nilai</h3>
+                <span id="nilaiPeriodeBadge" class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold">Nilai ASTS Ganjil</span>
+              </div>
               <div class="flex flex-wrap gap-2">
                 <button id="downloadTemplateIntraBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold cursor-pointer">
                   <i class="fa-solid fa-file-excel mr-1"></i> Template Kelas (.xlsx)
@@ -695,10 +838,10 @@
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Periode Asesmen / Rapor</label>
                 <select id="nilaiPeriodeSelect" class="w-full px-3 py-2 rounded-xl border border-slate-300">
-                  <option value="ASTS_GANJIL">Rapor ASTS Ganjil (Harian, Tugas, ASTS)</option>
-                  <option value="ASAS_GANJIL">Rapor ASAS Ganjil (LM & SAS)</option>
-                  <option value="ASTS_GENAP">Rapor ASTS Genap (Harian, Tugas, ASTS)</option>
-                  <option value="ASAT_GENAP">Rapor ASAT Genap (LM & ASAT)</option>
+                  <option value="ASTS_GANJIL">Nilai ASTS Ganjil</option>
+                  <option value="ASAS_GANJIL">Nilai ASAS</option>
+                  <option value="ASTS_GENAP">Nilai ASTS Genap</option>
+                  <option value="ASAT_GENAP">Nilai ASAT</option>
                 </select>
               </div>
               <div class="flex items-end">
@@ -732,7 +875,10 @@
         <section id="page-ekskul_absen" class="page-view hidden space-y-5">
           <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 class="font-bold text-slate-800 text-sm">Template & Upload Excel per Kelas (Administrasi Rapor)</h3>
+              <div class="flex items-center gap-2">
+                <h3 id="admHeadingTitle" class="font-bold text-slate-800 text-sm">Administrasi Rapor</h3>
+                <span id="admPeriodeBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold">Adm ASTS Ganjil</span>
+              </div>
               <p class="text-xs text-slate-500">Unduh template terisi daftar siswa per kelas, lalu upload kembali untuk simpan massal.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -740,10 +886,10 @@
                 <option value="">-- Pilih Kelas --</option>
               </select>
               <select id="batchPeriodeSelect" class="px-3 py-1.5 rounded-lg border border-slate-300">
-                <option value="ASTS_GANJIL">Rapor ASTS Ganjil</option>
-                <option value="ASAS_GANJIL">Rapor ASAS Ganjil</option>
-                <option value="ASTS_GENAP">Rapor ASTS Genap</option>
-                <option value="ASAT_GENAP">Rapor ASAT Genap</option>
+                <option value="ASTS_GANJIL">Adm ASTS Ganjil</option>
+                <option value="ASAS_GANJIL">Adm ASAS</option>
+                <option value="ASTS_GENAP">Adm ASTS Genap</option>
+                <option value="ASAT_GENAP">Adm ASAT</option>
               </select>
 
               <button id="downloadTemplateKokurikulerBtn" type="button" class="px-3 py-1.5 rounded-lg bg-lime-50 hover:bg-lime-100 text-lime-800 border border-lime-200 font-semibold cursor-pointer">
@@ -790,8 +936,8 @@
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <select id="kokurikulerSiswaSelect" name="siswa_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300"></select>
                     <select name="periode_rapor" class="w-full px-3 py-2 rounded-xl border border-slate-300">
-                      <option value="ASAS_GANJIL">Rapor ASAS Ganjil</option>
-                      <option value="ASAT_GENAP">Rapor ASAT Genap</option>
+                      <option value="ASAS_GANJIL">Adm ASAS</option>
+                      <option value="ASAT_GENAP">Adm ASAT</option>
                     </select>
                   </div>
                   <input name="dimensi" type="text" placeholder="Dimensi Profil / Kegiatan Kokurikuler (cth: Bernalar Kritis)" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
@@ -825,10 +971,10 @@
                     <div>
                       <label class="block text-[11px] text-slate-500">Periode Rapor</label>
                       <select name="periode_rapor" class="w-full px-3 py-2 rounded-xl border border-slate-300">
-                        <option value="ASAS_GANJIL">Rapor ASAS Ganjil</option>
-                        <option value="ASAT_GENAP">Rapor ASAT Genap</option>
-                        <option value="ASTS_GANJIL">Rapor ASTS Ganjil</option>
-                        <option value="ASTS_GENAP">Rapor ASTS Genap</option>
+                        <option value="ASAS_GANJIL">Adm ASAS</option>
+                        <option value="ASAT_GENAP">Adm ASAT</option>
+                        <option value="ASTS_GANJIL">Adm ASTS Ganjil</option>
+                        <option value="ASTS_GENAP">Adm ASTS Genap</option>
                       </select>
                     </div>
                     <div>
@@ -865,13 +1011,13 @@
 
               <!-- PRESTASI -->
               <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
-                <h3 class="font-bold text-slate-800 text-base">Prestasi (Rapor ASAS & ASAT)</h3>
+                <h3 class="font-bold text-slate-800 text-base">Prestasi (Adm ASAS & Adm ASAT)</h3>
                 <form id="prestasiForm" class="space-y-3 text-sm">
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <select id="prestasiSiswaSelect" name="siswa_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300"></select>
                     <select name="periode_rapor" class="w-full px-3 py-2 rounded-xl border border-slate-300">
-                      <option value="ASAS_GANJIL">Rapor ASAS Ganjil</option>
-                      <option value="ASAT_GENAP">Rapor ASAT Genap</option>
+                      <option value="ASAS_GANJIL">Adm ASAS</option>
+                      <option value="ASAT_GENAP">Adm ASAT</option>
                     </select>
                   </div>
                   <input name="nama_prestasi" type="text" placeholder="Jenis / Nama Prestasi (cth: Juara 1 Lomba Tahfidz)" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
@@ -909,10 +1055,10 @@
                   <div>
                     <label class="block text-[11px] text-slate-500">Periode Rapor</label>
                     <select id="absenPeriodeSelect" name="periode_rapor" class="w-full px-3 py-2 rounded-xl border border-slate-300">
-                      <option value="ASTS_GANJIL">Rapor ASTS Ganjil</option>
-                      <option value="ASAS_GANJIL">Rapor ASAS Ganjil</option>
-                      <option value="ASTS_GENAP">Rapor ASTS Genap</option>
-                      <option value="ASAT_GENAP">Rapor ASAT Genap</option>
+                      <option value="ASTS_GANJIL">Adm ASTS Ganjil</option>
+                      <option value="ASAS_GANJIL">Adm ASAS</option>
+                      <option value="ASTS_GENAP">Adm ASTS Genap</option>
+                      <option value="ASAT_GENAP">Adm ASAT</option>
                     </select>
                   </div>
                 </div>
@@ -936,7 +1082,7 @@
                 </div>
 
                 <div class="border-t border-slate-100 pt-2">
-                  <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Tinggi dan Berat Badan (Rapor ASAS & ASAT)</p>
+                  <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Tinggi dan Berat Badan (Adm ASAS & Adm ASAT)</p>
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <div>
                       <label class="block text-[11px] text-slate-500">Tinggi Badan (cm)</label>
@@ -950,7 +1096,7 @@
                 </div>
 
                 <div class="border-t border-slate-100 pt-2">
-                  <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Kondisi Kesehatan (Rapor ASAS & ASAT)</p>
+                  <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Kondisi Kesehatan (Adm ASAS & Adm ASAT)</p>
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <div>
                       <label class="block text-[11px] text-slate-500">Pendengaran</label>
@@ -1028,7 +1174,10 @@
         <!-- 9. LEGER NILAI KELAS & UNDUH EXCEL -->
         <section id="page-rekap_kelas" class="page-view hidden space-y-5">
           <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs no-print">
-            <h3 class="font-bold text-slate-800 text-base mb-3">Leger Nilai Kelas per Periode Rapor</h3>
+            <div class="flex items-center gap-2 mb-3">
+              <h3 id="legerHeadingTitle" class="font-bold text-slate-800 text-base">Leger</h3>
+              <span id="legerPeriodeBadge" class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 text-xs font-semibold">Leger ASTS Ganjil</span>
+            </div>
             <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-sm">
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih Kelas</label>
@@ -1037,10 +1186,10 @@
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Periode Rapor</label>
                 <select id="rekapPeriodeSelect" class="w-full px-3 py-2 rounded-xl border border-slate-300">
-                  <option value="ASTS_GANJIL">Rapor ASTS Ganjil</option>
-                  <option value="ASAS_GANJIL">Rapor ASAS Ganjil</option>
-                  <option value="ASTS_GENAP">Rapor ASTS Genap</option>
-                  <option value="ASAT_GENAP">Rapor ASAT Genap</option>
+                  <option value="ASTS_GANJIL">Leger ASTS Ganjil</option>
+                  <option value="ASAS_GANJIL">Leger ASAS</option>
+                  <option value="ASTS_GENAP">Leger ASTS Genap</option>
+                  <option value="ASAT_GENAP">Leger ASAT</option>
                 </select>
               </div>
               <div class="flex items-end">
@@ -1070,6 +1219,10 @@
         <!-- 10. CETAK RAPOR (PRINT-READY A4) -->
         <section id="page-cetak_rapor" class="page-view hidden space-y-5">
           <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs no-print">
+            <div class="flex items-center gap-2 mb-3">
+              <h3 id="cetakHeadingTitle" class="font-bold text-slate-800 text-base">Cetak Rapor</h3>
+              <span id="cetakPeriodeBadge" class="px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 text-xs font-semibold">Rapor ASTS Ganjil</span>
+            </div>
             <div class="grid grid-cols-1 md:grid-cols-6 gap-3 text-sm">
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih Kelas</label>
@@ -1082,10 +1235,10 @@
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Periode Rapor</label>
                 <select id="cetakPeriodeSelect" class="w-full px-3 py-2 rounded-xl border border-slate-300">
-                  <option value="ASTS_GANJIL">Lembar ASTS Ganjil</option>
-                  <option value="ASAS_GANJIL">Rapor ASAS Ganjil</option>
-                  <option value="ASTS_GENAP">Lembar ASTS Genap</option>
-                  <option value="ASAT_GENAP">Rapor ASAT Genap</option>
+                  <option value="ASTS_GANJIL">Rapor ASTS Ganjil</option>
+                  <option value="ASAS_GANJIL">Rapor ASAS</option>
+                  <option value="ASTS_GENAP">Rapor ASTS Genap</option>
+                  <option value="ASAT_GENAP">Rapor ASAT</option>
                 </select>
               </div>
               <div>
@@ -1112,26 +1265,29 @@
           </div>
 
           <div id="raporPrintArea" class="a4-sheet bg-white mx-auto p-6 shadow-lg border border-slate-200">
-            <p class="text-center text-slate-400 text-sm py-12 no-print">Pilih kelas, siswa, dan periode rapor (ASTS Ganjil, ASAS Ganjil, ASTS Genap, atau ASAT Genap), lalu klik <b>Pratinjau Siswa</b> atau <b>Satu Kelas</b>.</p>
+            <p class="text-center text-slate-400 text-sm py-12 no-print">Pilih kelas, siswa, dan periode rapor (Rapor ASTS Ganjil, Rapor ASAS, Rapor ASTS Genap, atau Rapor ASAT), lalu klik <b>Pratinjau Siswa</b> atau <b>Satu Kelas</b>.</p>
           </div>
         </section>
 
       </main>
     </div>
   </div>
-
   <script>
     /**
      * FRONTEND RAPOR SMPIT DAUROH
      * Ganti SCRIPT_URL dengan URL Web App Google Apps Script hasil deploy Anda.
      */
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxpy1Nmbn42DSwiIhIyzk0y45gDQRcsHmiIS2jMVEYBw2m7MLJ_R4TQer2l6zGZv_9a/exec";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxkXZ8vtSByf3kY2eS5MiKkfUvZEp1Giqf6Z0H5orOJ4w3RfwLaWtksYVOVXtcduoA1/exec";
 
     const PERIODE_CONFIG = {
       ASTS_GANJIL: {
         key: "ASTS_GANJIL",
         label: "Asesmen Sumatif Tengah Semester (ASTS) Ganjil",
         shortLabel: "ASTS Ganjil",
+        navInputLabel: "Nilai ASTS Ganjil",
+        navAdmLabel: "Adm ASTS Ganjil",
+        navLegerLabel: "Leger ASTS Ganjil",
+        navRaporLabel: "Rapor ASTS Ganjil",
         semester: "Ganjil",
         mode: "ASTS",
         examColumnLabel: "ASTS",
@@ -1142,6 +1298,10 @@
         key: "ASAS_GANJIL",
         label: "Asesmen Sumatif Akhir Semester (ASAS) Ganjil",
         shortLabel: "ASAS Ganjil",
+        navInputLabel: "Nilai ASAS",
+        navAdmLabel: "Adm ASAS",
+        navLegerLabel: "Leger ASAS",
+        navRaporLabel: "Rapor ASAS",
         semester: "Ganjil",
         mode: "SEMESTER",
         examColumnLabel: "SAS",
@@ -1152,6 +1312,10 @@
         key: "ASTS_GENAP",
         label: "Asesmen Sumatif Tengah Semester (ASTS) Genap",
         shortLabel: "ASTS Genap",
+        navInputLabel: "Nilai ASTS Genap",
+        navAdmLabel: "Adm ASTS Genap",
+        navLegerLabel: "Leger ASTS Genap",
+        navRaporLabel: "Rapor ASTS Genap",
         semester: "Genap",
         mode: "ASTS",
         examColumnLabel: "ASTS",
@@ -1162,6 +1326,10 @@
         key: "ASAT_GENAP",
         label: "Asesmen Sumatif Akhir Tahun (ASAT) Genap",
         shortLabel: "ASAT Genap",
+        navInputLabel: "Nilai ASAT",
+        navAdmLabel: "Adm ASAT",
+        navLegerLabel: "Leger ASAT",
+        navRaporLabel: "Rapor ASAT",
         semester: "Genap",
         mode: "SEMESTER",
         examColumnLabel: "ASAT",
@@ -1239,6 +1407,26 @@
       }
     }
 
+    function toggleNavGroup(groupId) {
+      const groupEl = document.getElementById(groupId);
+      const chevronEl = document.querySelector(`[data-chevron="${groupId}"]`);
+      if (!groupEl) return;
+      const isHidden = groupEl.classList.toggle("hidden");
+      if (chevronEl) {
+        chevronEl.style.transform = isHidden ? "rotate(-90deg)" : "rotate(0deg)";
+      }
+    }
+
+    function ensureNavGroupOpen(groupId) {
+      const groupEl = document.getElementById(groupId);
+      const chevronEl = document.querySelector(`[data-chevron="${groupId}"]`);
+      if (!groupEl) return;
+      groupEl.classList.remove("hidden");
+      if (chevronEl) {
+        chevronEl.style.transform = "rotate(0deg)";
+      }
+    }
+
     function getPeriodeMeta(periodeKey) {
       return PERIODE_CONFIG[periodeKey] || PERIODE_CONFIG.ASAS_GANJIL;
     }
@@ -1290,6 +1478,7 @@
       },
       masterKelasDraft: [],
       activePage: "dashboard",
+      activePeriode: "ASTS_GANJIL",
       currentMatrix: {
         kelas: "",
         mapelKode: "",
@@ -1461,7 +1650,6 @@
       const allMapel = [...AppState.data.mapel].sort((a, b) => (Number(a.urutan) || 99) - (Number(b.urutan) || 99));
       if (isAdminRole(user.role)) return allMapel;
 
-      // Role Wali Kelas dapat menginput semua mapel di kelas ampunya, atau mapel spesifik jika dibatasi
       if (isWalasRole(user.role)) {
         const rawWalasMapel = String(user.mapel_kode || "").trim();
         if (!rawWalasMapel || rawWalasMapel.toUpperCase() === "ALL" || rawWalasMapel === "-") {
@@ -1471,7 +1659,6 @@
         return allMapel.filter(m => codes.includes(String(m.kode_mapel || "").trim().toLowerCase()));
       }
 
-      // Role Guru hanya bisa input nilai sesuai mata pelajarannya
       const rawGuruMapel = String(user.mapel_kode || "").trim();
       if (!rawGuruMapel || rawGuruMapel.toUpperCase() === "ALL") return [];
       const codes = rawGuruMapel.split(",").map(x => x.trim().toLowerCase()).filter(Boolean);
@@ -1602,6 +1789,56 @@
       document.getElementById("currentUserRole").textContent = `${role} • Mapel: ${AppState.user.mapel_kode || "-"} (${ampuText})`;
     }
 
+    function syncPeriodeControlsForPage(pageKey, periodeKey) {
+      const pMeta = getPeriodeMeta(periodeKey || AppState.activePeriode || "ASTS_GANJIL");
+      AppState.activePeriode = pMeta.key;
+
+      if (pageKey === "nilai_intra") {
+        const sel = document.getElementById("nilaiPeriodeSelect");
+        if (sel) sel.value = pMeta.key;
+        const badge = document.getElementById("nilaiPeriodeBadge");
+        if (badge) badge.textContent = pMeta.navInputLabel;
+      } else if (pageKey === "ekskul_absen") {
+        const batchSel = document.getElementById("batchPeriodeSelect");
+        if (batchSel) batchSel.value = pMeta.key;
+        const absenSel = document.getElementById("absenPeriodeSelect");
+        if (absenSel) absenSel.value = pMeta.key;
+        const badge = document.getElementById("admPeriodeBadge");
+        if (badge) badge.textContent = pMeta.navAdmLabel;
+      } else if (pageKey === "rekap_kelas") {
+        const sel = document.getElementById("rekapPeriodeSelect");
+        if (sel) sel.value = pMeta.key;
+        const badge = document.getElementById("legerPeriodeBadge");
+        if (badge) badge.textContent = pMeta.navLegerLabel;
+      } else if (pageKey === "cetak_rapor") {
+        const sel = document.getElementById("cetakPeriodeSelect");
+        if (sel) sel.value = pMeta.key;
+        const badge = document.getElementById("cetakPeriodeBadge");
+        if (badge) badge.textContent = pMeta.navRaporLabel;
+      }
+    }
+
+    function updateSidebarActiveState(pageKey, periodeKey) {
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.nav === pageKey);
+      });
+
+      document.querySelectorAll(".nav-sub-btn").forEach(btn => {
+        const isMatch = btn.dataset.nav === pageKey && btn.dataset.periode === periodeKey;
+        btn.classList.toggle("active", isMatch);
+      });
+
+      const groupByPage = {
+        nilai_intra: "group-input-nilai",
+        ekskul_absen: "group-adm-rapor",
+        rekap_kelas: "group-leger",
+        cetak_rapor: "group-cetak-rapor"
+      };
+      if (groupByPage[pageKey]) {
+        ensureNavGroupOpen(groupByPage[pageKey]);
+      }
+    }
+
     function enterApp() {
       document.getElementById("loginView").classList.add("hidden");
       document.getElementById("appShell").classList.remove("hidden");
@@ -1609,7 +1846,7 @@
       navigateTo("dashboard");
     }
 
-    function navigateTo(pageKey) {
+    function navigateTo(pageKey, periodeKey = null) {
       const role = AppState.user ? AppState.user.role : "";
       const adminOnlyPages = ["sekolah", "siswa", "mapel_tp", "tp_deskripsi_admin", "manajemen_guru"];
       const walasAdminPages = ["ekskul_absen", "rekap_kelas", "cetak_rapor"];
@@ -1624,14 +1861,16 @@
       }
 
       AppState.activePage = pageKey;
+      const targetPeriode = periodeKey || AppState.activePeriode || "ASTS_GANJIL";
+      syncPeriodeControlsForPage(pageKey, targetPeriode);
+
       document.querySelectorAll(".page-view").forEach(sec => sec.classList.add("hidden"));
       const target = document.getElementById(`page-${pageKey}`);
       if (target) target.classList.remove("hidden");
 
-      document.querySelectorAll(".nav-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.nav === pageKey);
-      });
+      updateSidebarActiveState(pageKey, AppState.activePeriode);
 
+      const pMeta = getPeriodeMeta(AppState.activePeriode);
       const titles = {
         dashboard: "Dashboard",
         sekolah: "Sekolah & Pengaturan Rapor",
@@ -1639,10 +1878,10 @@
         mapel_tp: "Mata Pelajaran & KKTP",
         tp_deskripsi_admin: "TP ASAS, TP ASAT & Deskripsi Kokurikuler / Ekskul",
         manajemen_guru: "Manajemen Guru & Wali Kelas",
-        nilai_intra: "Input Nilai Intrakurikuler",
-        ekskul_absen: "Administrasi Rapor",
-        rekap_kelas: "Leger Nilai Kelas",
-        cetak_rapor: "Cetak Rapor (Format A4)"
+        nilai_intra: `Input Nilai • ${pMeta.navInputLabel}`,
+        ekskul_absen: `Administrasi Rapor • ${pMeta.navAdmLabel}`,
+        rekap_kelas: `Leger • ${pMeta.navLegerLabel}`,
+        cetak_rapor: `Cetak Rapor • ${pMeta.navRaporLabel}`
       };
       document.getElementById("pageTitle").textContent = titles[pageKey] || "Rapor SMPIT Dauroh";
 
@@ -1684,20 +1923,31 @@
         case "mapel_tp": renderMapelTable(); break;
         case "tp_deskripsi_admin": populateAdminRefControls(); renderAdminRefTable(); break;
         case "manajemen_guru": populateGuruMapelDropdown(); renderGuruKelasAmpuPicker(document.getElementById("guruKelasAmpuInput")?.value || ""); renderGuruTable(); break;
-        case "nilai_intra": populateNilaiFilters(); break;
+        case "nilai_intra":
+          populateNilaiFilters();
+          syncPeriodeControlsForPage("nilai_intra", AppState.activePeriode);
+          break;
         case "ekskul_absen":
           populateKelasDropdowns();
           populateSiswaSelect("kokurikulerSiswaSelect");
           populateSiswaSelect("ekskulSiswaSelect");
           populateSiswaSelect("prestasiSiswaSelect");
           populateSiswaSelect("absenSiswaSelect");
+          syncPeriodeControlsForPage("ekskul_absen", AppState.activePeriode);
           renderKokurikulerTable();
           renderEkskulTable();
           renderPrestasiTable();
           prefillAbsensiForm();
           break;
-        case "rekap_kelas": populateKelasDropdowns(); renderRekapKelas(false); break;
-        case "cetak_rapor": populateKelasDropdowns(); break;
+        case "rekap_kelas":
+          populateKelasDropdowns();
+          syncPeriodeControlsForPage("rekap_kelas", AppState.activePeriode);
+          renderRekapKelas(false);
+          break;
+        case "cetak_rapor":
+          populateKelasDropdowns();
+          syncPeriodeControlsForPage("cetak_rapor", AppState.activePeriode);
+          break;
       }
     }
 
@@ -2186,7 +2436,10 @@
     function buildNilaiMatrix(prefilledByStudent = null) {
       const kelas = document.getElementById("nilaiKelasSelect").value;
       const mapelKode = document.getElementById("nilaiMapelSelect").value;
-      const periodeKey = document.getElementById("nilaiPeriodeSelect").value || "ASTS_GANJIL";
+      const periodeKey = document.getElementById("nilaiPeriodeSelect").value || AppState.activePeriode || "ASTS_GANJIL";
+      syncPeriodeControlsForPage("nilai_intra", periodeKey);
+      updateSidebarActiveState("nilai_intra", periodeKey);
+
       const allowedClasses = getAllowedClassesForUser();
 
       if (!kelas || !mapelKode) {
@@ -2221,7 +2474,7 @@
       const students = AppState.data.siswa.filter(s => s.kelas === kelas);
 
       document.getElementById("nilaiMatrixTitle").textContent =
-        `Lembar Penilaian (${periodeMeta.shortLabel} • ${mapelKode}) & Capaian Kompetensi Otomatis`;
+        `Lembar Penilaian (${periodeMeta.navInputLabel} • ${mapelKode}) & Capaian Kompetensi Otomatis`;
 
       if (periodeMeta.mode === "ASTS") {
         document.getElementById("tpSummaryInfo").textContent =
@@ -2301,8 +2554,8 @@
       } else {
         document.getElementById("tpSummaryInfo").textContent =
           `${periodeMeta.label} • ${tps.length > 0
-            ? `Ditemukan ${tps.length} TP untuk ${mapelKode} Kelas ${kelas} (${periodeMeta.shortLabel}). Jumlah kolom LM: ${lmCount}.`
-            : `Belum ada TP spesifik untuk ${mapelKode} Kelas ${kelas} (${periodeMeta.shortLabel}). Menggunakan ${lmCount} kolom LM default.`}`;
+            ? `Ditemukan ${tps.length} TP untuk ${mapelKode} Kelas ${kelas} (${periodeMeta.navInputLabel}). Jumlah kolom LM: ${lmCount}.`
+            : `Belum ada TP spesifik untuk ${mapelKode} Kelas ${kelas} (${periodeMeta.navInputLabel}). Menggunakan ${lmCount} kolom LM default.`}`;
 
         let headHtml = `<th class="p-2">No</th><th class="p-2">Nama Siswa</th>`;
         for (let i = 1; i <= lmCount; i++) headHtml += `<th class="p-2 text-center">LM ${i}</th>`;
@@ -2498,7 +2751,7 @@
         await apiPost({ action: "bulkUpsert", sheet: "Nilai_Intra", records, keyField: "id" });
         await syncAllData(false);
         buildNilaiMatrix();
-        showAlert("success", "Berhasil", `${records.length} data nilai (${getPeriodeMeta(periode).shortLabel}) tersimpan.`);
+        showAlert("success", "Berhasil", `${records.length} data nilai (${getPeriodeMeta(periode).navInputLabel}) tersimpan.`);
       } catch (err) {
         showAlert("error", "Gagal Simpan", err.message);
       } finally {
@@ -2509,7 +2762,7 @@
     function downloadTemplateIntraPerKelas() {
       const kelas = document.getElementById("nilaiKelasSelect").value;
       const mapelKode = document.getElementById("nilaiMapelSelect").value;
-      const periodeKey = document.getElementById("nilaiPeriodeSelect").value || "ASTS_GANJIL";
+      const periodeKey = document.getElementById("nilaiPeriodeSelect").value || AppState.activePeriode || "ASTS_GANJIL";
       const allowedClasses = getAllowedClassesForUser();
 
       if (!kelas || !mapelKode) {
@@ -2558,7 +2811,7 @@
       if (!file) return;
       const kelas = document.getElementById("nilaiKelasSelect").value;
       const mapelKode = document.getElementById("nilaiMapelSelect").value;
-      const periodeKey = document.getElementById("nilaiPeriodeSelect").value || "ASTS_GANJIL";
+      const periodeKey = document.getElementById("nilaiPeriodeSelect").value || AppState.activePeriode || "ASTS_GANJIL";
       const allowedClasses = getAllowedClassesForUser();
 
       try {
@@ -2655,7 +2908,7 @@
         return `
           <tr>
             <td class="p-2 font-medium">${getSiswaName(e.siswa_id)}</td>
-            <td class="p-2"><span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-semibold">${pMeta.shortLabel}</span></td>
+            <td class="p-2"><span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-semibold">${pMeta.navAdmLabel}</span></td>
             <td class="p-2">${e.nama_ekskul}</td>
             <td class="p-2">${e.predikat}</td>
             <td class="p-2 text-center">
@@ -2685,7 +2938,7 @@
 
     function downloadTemplateKokurikulerPerKelas() {
       const kelas = document.getElementById("batchKelasSelect").value;
-      const periodeKey = document.getElementById("batchPeriodeSelect").value || "ASAS_GANJIL";
+      const periodeKey = document.getElementById("batchPeriodeSelect").value || AppState.activePeriode || "ASAS_GANJIL";
       if (!kelas || !getAllowedClassesForUser().includes(kelas)) {
         showAlert("warning", "Pilih Kelas", "Pilih kelas yang diampu terlebih dahulu.");
         return;
@@ -2709,7 +2962,7 @@
       const file = e.target.files[0];
       if (!file) return;
       const kelas = document.getElementById("batchKelasSelect").value;
-      const defaultPeriode = document.getElementById("batchPeriodeSelect").value || "ASAS_GANJIL";
+      const defaultPeriode = document.getElementById("batchPeriodeSelect").value || AppState.activePeriode || "ASAS_GANJIL";
       try {
         if (!kelas || !getAllowedClassesForUser().includes(kelas)) throw new Error("Pilih kelas yang diampu terlebih dahulu.");
         setLoading(true, "Membaca file Excel Kokurikuler...");
@@ -2751,7 +3004,7 @@
 
     function downloadTemplateEkskulPerKelas() {
       const kelas = document.getElementById("batchKelasSelect").value;
-      const periodeKey = document.getElementById("batchPeriodeSelect").value || "ASAS_GANJIL";
+      const periodeKey = document.getElementById("batchPeriodeSelect").value || AppState.activePeriode || "ASAS_GANJIL";
       if (!kelas || !getAllowedClassesForUser().includes(kelas)) {
         showAlert("warning", "Pilih Kelas", "Pilih kelas yang diampu terlebih dahulu.");
         return;
@@ -2776,7 +3029,7 @@
       const file = e.target.files[0];
       if (!file) return;
       const kelas = document.getElementById("batchKelasSelect").value;
-      const defaultPeriode = document.getElementById("batchPeriodeSelect").value || "ASAS_GANJIL";
+      const defaultPeriode = document.getElementById("batchPeriodeSelect").value || AppState.activePeriode || "ASAS_GANJIL";
       try {
         if (!kelas || !getAllowedClassesForUser().includes(kelas)) throw new Error("Pilih kelas yang diampu terlebih dahulu.");
         setLoading(true, "Membaca file Excel Ekskul...");
@@ -2818,7 +3071,7 @@
 
     function downloadTemplatePrestasiPerKelas() {
       const kelas = document.getElementById("batchKelasSelect").value;
-      const periodeKey = document.getElementById("batchPeriodeSelect").value || "ASAS_GANJIL";
+      const periodeKey = document.getElementById("batchPeriodeSelect").value || AppState.activePeriode || "ASAS_GANJIL";
       if (!kelas || !getAllowedClassesForUser().includes(kelas)) {
         showAlert("warning", "Pilih Kelas", "Pilih kelas yang diampu terlebih dahulu.");
         return;
@@ -2842,7 +3095,7 @@
       const file = e.target.files[0];
       if (!file) return;
       const kelas = document.getElementById("batchKelasSelect").value;
-      const defaultPeriode = document.getElementById("batchPeriodeSelect").value || "ASAS_GANJIL";
+      const defaultPeriode = document.getElementById("batchPeriodeSelect").value || AppState.activePeriode || "ASAS_GANJIL";
       try {
         if (!kelas || !getAllowedClassesForUser().includes(kelas)) throw new Error("Pilih kelas yang diampu terlebih dahulu.");
         setLoading(true, "Membaca file Excel Prestasi...");
@@ -2883,7 +3136,7 @@
 
     function downloadTemplateAbsenPerKelas() {
       const kelas = document.getElementById("batchKelasSelect").value;
-      const periodeKey = document.getElementById("batchPeriodeSelect").value || "ASTS_GANJIL";
+      const periodeKey = document.getElementById("batchPeriodeSelect").value || AppState.activePeriode || "ASTS_GANJIL";
       if (!kelas || !getAllowedClassesForUser().includes(kelas)) {
         showAlert("warning", "Pilih Kelas", "Pilih kelas yang diampu terlebih dahulu.");
         return;
@@ -2930,7 +3183,7 @@
       const file = e.target.files[0];
       if (!file) return;
       const kelas = document.getElementById("batchKelasSelect").value;
-      const defaultPeriode = document.getElementById("batchPeriodeSelect").value || "ASTS_GANJIL";
+      const defaultPeriode = document.getElementById("batchPeriodeSelect").value || AppState.activePeriode || "ASTS_GANJIL";
       try {
         if (!kelas || !getAllowedClassesForUser().includes(kelas)) throw new Error("Pilih kelas yang diampu terlebih dahulu.");
         setLoading(true, "Membaca file Excel...");
@@ -2990,7 +3243,7 @@
       const form = document.getElementById("absenForm");
       if (!form) return;
       const siswaId = form.elements.siswa_id.value;
-      const periodeKey = form.elements.periode_rapor.value || "ASTS_GANJIL";
+      const periodeKey = form.elements.periode_rapor.value || AppState.activePeriode || "ASTS_GANJIL";
       const ta = (AppState.data.sekolah && AppState.data.sekolah.tahun_ajaran) || "2026/2027";
 
       const found = (AppState.data.absensi || []).find(a =>
@@ -3065,7 +3318,10 @@
 
     function renderRekapKelas(showValidationAlert = true) {
       const kelas = document.getElementById("rekapKelasSelect").value;
-      const periodeKey = document.getElementById("rekapPeriodeSelect").value || "ASTS_GANJIL";
+      const periodeKey = document.getElementById("rekapPeriodeSelect").value || AppState.activePeriode || "ASTS_GANJIL";
+      syncPeriodeControlsForPage("rekap_kelas", periodeKey);
+      updateSidebarActiveState("rekap_kelas", periodeKey);
+
       const { allowedClasses } = getLegerAccessScope();
       const exportBtn = document.getElementById("exportRekapExcelBtn");
       const infoEl = document.getElementById("rekapInfoText");
@@ -3091,7 +3347,7 @@
 
       const { ta, sem, periodeMeta, mapelSorted, rows } = result;
       infoEl.textContent =
-        `Leger Kelas ${kelas} • ${periodeMeta.label} • TA ${ta} • Semester ${sem} • Semua Mapel (${mapelSorted.length}) • Siswa: ${rows.length}`;
+        `${periodeMeta.navLegerLabel} • Kelas ${kelas} • ${periodeMeta.label} • TA ${ta} • Semester ${sem} • Semua Mapel (${mapelSorted.length}) • Siswa: ${rows.length}`;
 
       let headHtml = `
         <th class="p-2.5">No</th>
@@ -3131,7 +3387,7 @@
 
     function exportRekapKelasToExcel() {
       const kelas = document.getElementById("rekapKelasSelect").value;
-      const periodeKey = document.getElementById("rekapPeriodeSelect").value || "ASTS_GANJIL";
+      const periodeKey = document.getElementById("rekapPeriodeSelect").value || AppState.activePeriode || "ASTS_GANJIL";
       const result = getRekapKelasData(kelas, periodeKey);
       if (result.unauthorized || !kelas) return;
 
@@ -3158,10 +3414,10 @@
 
       const ws = XLSX.utils.json_to_sheet(excelRows);
       const wb = XLSX.utils.book_new();
-      const safeSheetName = `Leger_${periodeMeta.shortLabel}_${kelas}`.replace(/[\\/?*[\]:]/g, "_").slice(0, 31);
+      const safeSheetName = `${periodeMeta.navLegerLabel}_${kelas}`.replace(/[\\/?*[\]:]/g, "_").slice(0, 31);
       XLSX.utils.book_append_sheet(wb, ws, safeSheetName);
 
-      const safeFileName = `Leger_Nilai_${periodeMeta.shortLabel}_Kelas_${kelas}.xlsx`.replace(/\s+/g, "_");
+      const safeFileName = `${periodeMeta.navLegerLabel}_Kelas_${kelas}.xlsx`.replace(/\s+/g, "_");
       XLSX.writeFile(wb, safeFileName);
     }
 
@@ -3671,7 +3927,7 @@
         return `
           <div class="text-center border-b-2 border-black pb-2 mb-3">
             ${logoHtml}
-            <div class="text-sm font-bold uppercase">LEMBAR KOKURIKULER (${periodeMeta.shortLabel})</div>
+            <div class="text-sm font-bold uppercase">LEMBAR KOKURIKULER (${periodeMeta.navRaporLabel})</div>
             <div class="text-xs font-semibold uppercase">${sek.nama_sekolah || "SMPIT DAUROH"} • TAHUN AJARAN ${ta}</div>
           </div>
           <table class="w-full text-xs mb-3">
@@ -3716,7 +3972,10 @@
 
     function renderRaporPrint() {
       const siswaId = document.getElementById("cetakSiswaSelect").value;
-      const periodeKey = document.getElementById("cetakPeriodeSelect").value || "ASTS_GANJIL";
+      const periodeKey = document.getElementById("cetakPeriodeSelect").value || AppState.activePeriode || "ASTS_GANJIL";
+      syncPeriodeControlsForPage("cetak_rapor", periodeKey);
+      updateSidebarActiveState("cetak_rapor", periodeKey);
+
       const jenis = document.getElementById("cetakJenisSelect").value;
       const siswa = AppState.data.siswa.find(s => String(s.id) === String(siswaId));
       if (!siswa) {
@@ -3735,7 +3994,10 @@
 
     function renderAllKelasRaporPrint() {
       const kelas = document.getElementById("cetakKelasSelect").value;
-      const periodeKey = document.getElementById("cetakPeriodeSelect").value || "ASTS_GANJIL";
+      const periodeKey = document.getElementById("cetakPeriodeSelect").value || AppState.activePeriode || "ASTS_GANJIL";
+      syncPeriodeControlsForPage("cetak_rapor", periodeKey);
+      updateSidebarActiveState("cetak_rapor", periodeKey);
+
       const jenis = document.getElementById("cetakJenisSelect").value;
       const allowedClasses = getAllowedClassesForUser();
 
@@ -3803,8 +4065,37 @@
         document.getElementById("sidebarBackdrop").classList.add("hidden");
       });
 
+      document.querySelectorAll(".nav-group-btn").forEach(btn => {
+        btn.addEventListener("click", () => toggleNavGroup(btn.dataset.groupToggle));
+      });
+
       document.querySelectorAll(".nav-btn").forEach(btn => {
         btn.addEventListener("click", () => navigateTo(btn.dataset.nav));
+      });
+
+      document.querySelectorAll(".nav-sub-btn").forEach(btn => {
+        btn.addEventListener("click", () => navigateTo(btn.dataset.nav, btn.dataset.periode));
+      });
+
+      document.getElementById("nilaiPeriodeSelect").addEventListener("change", (e) => {
+        syncPeriodeControlsForPage("nilai_intra", e.target.value);
+        updateSidebarActiveState("nilai_intra", e.target.value);
+      });
+
+      document.getElementById("batchPeriodeSelect").addEventListener("change", (e) => {
+        syncPeriodeControlsForPage("ekskul_absen", e.target.value);
+        updateSidebarActiveState("ekskul_absen", e.target.value);
+      });
+
+      document.getElementById("rekapPeriodeSelect").addEventListener("change", (e) => {
+        syncPeriodeControlsForPage("rekap_kelas", e.target.value);
+        updateSidebarActiveState("rekap_kelas", e.target.value);
+        renderRekapKelas(false);
+      });
+
+      document.getElementById("cetakPeriodeSelect").addEventListener("change", (e) => {
+        syncPeriodeControlsForPage("cetak_rapor", e.target.value);
+        updateSidebarActiveState("cetak_rapor", e.target.value);
       });
 
       document.getElementById("refreshDataBtn").addEventListener("click", () => syncAllData(true));
@@ -4067,7 +4358,7 @@
       document.getElementById("kokurikulerForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         const record = Object.fromEntries(new FormData(e.target).entries());
-        const periodeKey = record.periode_rapor || "ASAS_GANJIL";
+        const periodeKey = record.periode_rapor || AppState.activePeriode || "ASAS_GANJIL";
         const periodeMeta = getPeriodeMeta(periodeKey);
         record.periode_rapor = periodeKey;
         record.tahun_ajaran = (AppState.data.sekolah && AppState.data.sekolah.tahun_ajaran) || "2026/2027";
@@ -4088,7 +4379,7 @@
       document.getElementById("ekskulForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         const record = Object.fromEntries(new FormData(e.target).entries());
-        const periodeKey = record.periode_rapor || "ASAS_GANJIL";
+        const periodeKey = record.periode_rapor || AppState.activePeriode || "ASAS_GANJIL";
         const periodeMeta = getPeriodeMeta(periodeKey);
         record.periode_rapor = periodeKey;
         record.tahun_ajaran = (AppState.data.sekolah && AppState.data.sekolah.tahun_ajaran) || "2026/2027";
@@ -4099,7 +4390,7 @@
           await apiPost({ action: "upsert", sheet: "Ekskul", record, keyField: "id" });
           e.target.reset();
           await syncAllData(false);
-          showAlert("success", "Berhasil", `Ekstrakurikuler (${periodeMeta.shortLabel}) disimpan.`);
+          showAlert("success", "Berhasil", `Ekstrakurikuler (${periodeMeta.navAdmLabel}) disimpan.`);
         } catch (err) {
           showAlert("error", "Gagal Simpan", err.message);
         } finally {
@@ -4110,7 +4401,7 @@
       document.getElementById("prestasiForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         const record = Object.fromEntries(new FormData(e.target).entries());
-        const periodeKey = record.periode_rapor || "ASAS_GANJIL";
+        const periodeKey = record.periode_rapor || AppState.activePeriode || "ASAS_GANJIL";
         const periodeMeta = getPeriodeMeta(periodeKey);
         record.periode_rapor = periodeKey;
         record.tahun_ajaran = (AppState.data.sekolah && AppState.data.sekolah.tahun_ajaran) || "2026/2027";
@@ -4135,7 +4426,7 @@
       document.getElementById("absenForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         const record = Object.fromEntries(new FormData(e.target).entries());
-        const periodeKey = record.periode_rapor || "ASTS_GANJIL";
+        const periodeKey = record.periode_rapor || AppState.activePeriode || "ASTS_GANJIL";
         const periodeMeta = getPeriodeMeta(periodeKey);
         record.periode_rapor = periodeKey;
         record.tahun_ajaran = (AppState.data.sekolah && AppState.data.sekolah.tahun_ajaran) || "2026/2027";
@@ -4152,7 +4443,7 @@
           setLoading(true, "Menyimpan absensi, fisik, kesehatan, kepribadian & catatan...");
           await apiPost({ action: "upsert", sheet: "Absensi_Catatan", record, keyField: "id" });
           await syncAllData(false);
-          showAlert("success", "Berhasil", `Data (${periodeMeta.shortLabel}) tersimpan.`);
+          showAlert("success", "Berhasil", `Data (${periodeMeta.navAdmLabel}) tersimpan.`);
         } catch (err) {
           showAlert("error", "Gagal Simpan", err.message);
         } finally {
@@ -4161,7 +4452,6 @@
       });
 
       document.getElementById("rekapKelasSelect").addEventListener("change", () => renderRekapKelas(false));
-      document.getElementById("rekapPeriodeSelect").addEventListener("change", () => renderRekapKelas(false));
       document.getElementById("renderRekapKelasBtn").addEventListener("click", () => renderRekapKelas(true));
       document.getElementById("exportRekapExcelBtn").addEventListener("click", exportRekapKelasToExcel);
       document.getElementById("renderRaporBtn").addEventListener("click", renderRaporPrint);
