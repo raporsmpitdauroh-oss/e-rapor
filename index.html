@@ -333,6 +333,30 @@
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Rapor</label>
                 <input name="tanggal_rapor" type="text" placeholder="18 Desember 2026" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
               </div>
+
+              <div class="md:col-span-2 border-t border-slate-100 pt-3">
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Logo Sekolah (Kop Cetak Rapor)</label>
+                <div class="flex flex-wrap items-center gap-4">
+                  <div class="w-20 h-20 rounded-xl border border-dashed border-slate-300 bg-slate-50 flex items-center justify-center overflow-hidden">
+                    <img id="logoSekolahPreview" src="" alt="Logo Sekolah" class="w-full h-full object-contain hidden" />
+                    <span id="logoSekolahPlaceholder" class="text-[11px] text-slate-400 text-center px-1">Belum ada logo</span>
+                  </div>
+                  <div class="space-y-1.5">
+                    <div class="flex flex-wrap gap-2">
+                      <label class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold cursor-pointer">
+                        <i class="fa-solid fa-image mr-1"></i> Pilih Logo
+                        <input id="logoSekolahInput" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+                      </label>
+                      <button id="hapusLogoSekolahBtn" type="button" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold cursor-pointer">
+                        <i class="fa-solid fa-trash mr-1"></i> Hapus Logo
+                      </button>
+                    </div>
+                    <p class="text-[11px] text-slate-500">Format PNG/JPG/WEBP, otomatis disesuaikan ukurannya untuk cetak rapor A4.</p>
+                  </div>
+                </div>
+                <input id="logoSekolahData" name="logo_sekolah" type="hidden" />
+              </div>
+
               <div class="md:col-span-2 pt-2">
                 <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold cursor-pointer">
                   <i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan Pengaturan Sekolah
@@ -1086,6 +1110,54 @@
       return Swal.fire({ icon, title, text, confirmButtonColor: "#4f46e5" });
     }
 
+    function updateLogoSekolahPreview(dataUrl) {
+      const cleanUrl = String(dataUrl || "").trim();
+      const hiddenInput = document.getElementById("logoSekolahData");
+      const imgEl = document.getElementById("logoSekolahPreview");
+      const placeholderEl = document.getElementById("logoSekolahPlaceholder");
+
+      if (hiddenInput) hiddenInput.value = cleanUrl;
+      if (imgEl && placeholderEl) {
+        if (cleanUrl) {
+          imgEl.src = cleanUrl;
+          imgEl.classList.remove("hidden");
+          placeholderEl.classList.add("hidden");
+        } else {
+          imgEl.removeAttribute("src");
+          imgEl.classList.add("hidden");
+          placeholderEl.classList.remove("hidden");
+        }
+      }
+    }
+
+    function compressLogoFile(file, maxSize = 240) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Gagal membaca file gambar logo."));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("File bukan gambar yang valid."));
+          img.onload = () => {
+            const ratio = Math.min(maxSize / img.width, maxSize / img.height, 1);
+            const targetW = Math.max(1, Math.round(img.width * ratio));
+            const targetH = Math.max(1, Math.round(img.height * ratio));
+
+            const canvas = document.createElement("canvas");
+            canvas.width = targetW;
+            canvas.height = targetH;
+            const ctx = canvas.getContext("2d");
+            ctx.clearRect(0, 0, targetW, targetH);
+            ctx.drawImage(img, 0, 0, targetW, targetH);
+
+            const outType = file.type === "image/jpeg" ? "image/jpeg" : "image/png";
+            resolve(canvas.toDataURL(outType, 0.88));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
     function getAllowedClassesForUser() {
       const allClasses = [...new Set(AppState.data.siswa.map(s => String(s.kelas).trim()).filter(Boolean))].sort();
       if (!AppState.user || !isTeacherOrHomeroomRole(AppState.user.role)) {
@@ -1354,6 +1426,7 @@
       Array.from(form.elements).forEach(el => {
         if (el.name && s[el.name] !== undefined) el.value = s[el.name];
       });
+      updateLogoSekolahPreview(s.logo_sekolah || "");
     }
 
     function populateKelasDropdowns() {
@@ -2459,11 +2532,19 @@
         ? `Laporan Hasil Belajar (${periodeMeta.shortLabel})`
         : `Rapor Projek P5 (${periodeMeta.shortLabel})`;
 
+      const logoHtml = sek.logo_sekolah
+        ? `<img src="${sek.logo_sekolah}" alt="Logo Sekolah" class="w-16 h-16 object-contain shrink-0" />`
+        : `<div class="w-16 h-16 shrink-0"></div>`;
+
       const headerIdentitas = `
-        <div class="text-center border-b-2 border-slate-900 pb-3 mb-4">
-          <h1 class="text-lg font-bold uppercase">${judulRapor}</h1>
-          <p class="text-xs font-semibold uppercase tracking-wide text-slate-700">${periodeMeta.label}</p>
-          <p class="text-sm font-semibold mt-0.5">${sek.nama_sekolah || "SMP"} • KURIKULUM MERDEKA (FASE D)</p>
+        <div class="flex items-center justify-between gap-3 border-b-2 border-slate-900 pb-3 mb-4">
+          ${logoHtml}
+          <div class="text-center flex-1">
+            <h1 class="text-lg font-bold uppercase">${judulRapor}</h1>
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-700">${periodeMeta.label}</p>
+            <p class="text-sm font-semibold mt-0.5">${sek.nama_sekolah || "SMP"} • KURIKULUM MERDEKA (FASE D)</p>
+          </div>
+          <div class="w-16 shrink-0 hidden sm:block"></div>
         </div>
         <table class="w-full text-xs mb-4">
           <tr>
@@ -2749,6 +2830,23 @@
       });
 
       document.getElementById("refreshDataBtn").addEventListener("click", () => syncAllData(true));
+
+      document.getElementById("logoSekolahInput").addEventListener("change", async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          const compressed = await compressLogoFile(file, 240);
+          updateLogoSekolahPreview(compressed);
+        } catch (err) {
+          showAlert("error", "Logo Gagal Dimuat", err.message);
+        } finally {
+          e.target.value = "";
+        }
+      });
+
+      document.getElementById("hapusLogoSekolahBtn").addEventListener("click", () => {
+        updateLogoSekolahPreview("");
+      });
 
       document.getElementById("sekolahForm").addEventListener("submit", async (e) => {
         e.preventDefault();
