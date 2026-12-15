@@ -549,10 +549,22 @@
           </div>
         </section>
 
-        <!-- 6. INPUT NILAI INTRAKURIKULER (ASTS GANJIL/GENAP: NH, NT, ASTS | ASAS & ASAT) -->
+        <!-- 6. INPUT NILAI INTRAKURIKULER + TEMPLATE & UPLOAD PER KELAS -->
         <section id="page-nilai_intra" class="page-view hidden space-y-5">
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
-            <h3 class="font-bold text-slate-800 text-base mb-3">Input Nilai Intrakurikuler</h3>
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-slate-800 text-base">Input Nilai Intrakurikuler</h3>
+              <div class="flex flex-wrap gap-2">
+                <button id="downloadTemplateIntraBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold cursor-pointer">
+                  <i class="fa-solid fa-file-excel mr-1"></i> Template Kelas (.xlsx)
+                </button>
+                <label class="px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-semibold cursor-pointer">
+                  <i class="fa-solid fa-upload mr-1"></i> Upload Nilai Kelas
+                  <input id="importExcelIntraInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+                </label>
+              </div>
+            </div>
+
             <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-sm">
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih Kelas</label>
@@ -577,7 +589,7 @@
                 </button>
               </div>
             </div>
-            <p id="tpSummaryInfo" class="text-xs text-slate-500 mt-3"></p>
+            <p id="tpSummaryInfo" class="text-xs text-slate-500"></p>
           </div>
 
           <div id="nilaiMatrixContainer" class="hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
@@ -598,10 +610,25 @@
           </div>
         </section>
 
-        <!-- 7. PROJEK P5 -->
+        <!-- 7. PROJEK P5 + TEMPLATE & UPLOAD PER KELAS -->
         <section id="page-nilai_p5" class="page-view hidden space-y-5">
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
-            <h3 class="font-bold text-slate-800 text-base mb-4">Input Capaian Projek Penguatan Profil Pelajar Pancasila (P5)</h3>
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <h3 class="font-bold text-slate-800 text-base">Input Capaian Projek Penguatan Profil Pelajar Pancasila (P5)</h3>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="p5TemplateKelasSelect" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs">
+                  <option value="">-- Kelas Template / Upload --</option>
+                </select>
+                <button id="downloadTemplateP5Btn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold cursor-pointer">
+                  <i class="fa-solid fa-file-excel mr-1"></i> Template Kelas (.xlsx)
+                </button>
+                <label class="px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-semibold cursor-pointer">
+                  <i class="fa-solid fa-upload mr-1"></i> Upload P5 Kelas
+                  <input id="importExcelP5Input" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+                </label>
+              </div>
+            </div>
+
             <form id="p5Form" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Siswa</label>
@@ -671,8 +698,41 @@
           </div>
         </section>
 
-        <!-- 8. EKSKUL, FISIK, ABSENSI & KEPRIBADIAN PER PERIODE RAPOR -->
+        <!-- 8. EKSKUL, FISIK, ABSENSI & KEPRIBADIAN + TEMPLATE & UPLOAD PER KELAS -->
         <section id="page-ekskul_absen" class="page-view hidden space-y-5">
+          <!-- BARIS BATCH TEMPLATE & UPLOAD PER KELAS -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-slate-800 text-sm">Template & Upload Excel per Kelas</h3>
+              <p class="text-xs text-slate-500">Unduh template terisi daftar siswa per kelas, lalu upload kembali untuk simpan massal.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <select id="batchKelasSelect" class="px-3 py-1.5 rounded-lg border border-slate-300">
+                <option value="">-- Pilih Kelas --</option>
+              </select>
+              <select id="batchPeriodeSelect" class="px-3 py-1.5 rounded-lg border border-slate-300">
+                <option value="ASTS_GANJIL">Rapor ASTS Ganjil</option>
+                <option value="ASAS_GANJIL">Rapor ASAS Ganjil</option>
+                <option value="ASTS_GENAP">Rapor ASTS Genap</option>
+                <option value="ASAT_GENAP">Rapor ASAT Genap</option>
+              </select>
+              <button id="downloadTemplateEkskulBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-semibold cursor-pointer">
+                <i class="fa-solid fa-file-excel mr-1"></i> Template Ekskul
+              </button>
+              <label class="px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 font-semibold cursor-pointer">
+                <i class="fa-solid fa-upload mr-1"></i> Upload Ekskul
+                <input id="importExcelEkskulInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+              </label>
+              <button id="downloadTemplateAbsenBtn" type="button" class="px-3 py-1.5 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 font-semibold cursor-pointer">
+                <i class="fa-solid fa-file-excel mr-1"></i> Template Absen/Fisik/Kepribadian
+              </button>
+              <label class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-semibold cursor-pointer">
+                <i class="fa-solid fa-upload mr-1"></i> Upload Absen/Fisik/Kepribadian
+                <input id="importExcelAbsenInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+              </label>
+            </div>
+          </div>
+
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <!-- KOLOM KIRI: EKSTRAKURIKULER PER PERIODE -->
             <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
@@ -1017,6 +1077,34 @@
       return allClasses.filter(cls => allowedSet.includes(cls.toLowerCase()));
     }
 
+    function findStudentInClass(row, kelas) {
+      const studentsInClass = AppState.data.siswa.filter(s => String(s.kelas).trim() === String(kelas).trim());
+      const nisnVal = String(row.nisn || row.NISN || "").trim();
+      const nisVal = String(row.nis || row.NIS || "").trim();
+      const nameVal = String(row.nama_siswa || row.nama_lengkap || row.Nama || "").trim().toLowerCase();
+
+      if (nisnVal) {
+        const byNisn = studentsInClass.find(s => String(s.nisn || "").trim() === nisnVal);
+        if (byNisn) return byNisn;
+      }
+      if (nisVal) {
+        const byNis = studentsInClass.find(s => String(s.nis || "").trim() === nisVal);
+        if (byNis) return byNis;
+      }
+      if (nameVal) {
+        const byName = studentsInClass.find(s => String(s.nama_lengkap || "").trim().toLowerCase() === nameVal);
+        if (byName) return byName;
+      }
+      return null;
+    }
+
+    async function readExcelRows(file) {
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf, { type: "array" });
+      const sheet = wb.Sheets[wb.SheetNames[0]];
+      return XLSX.utils.sheet_to_json(sheet, { defval: "" });
+    }
+
     async function apiGet(action = "getAllData") {
       if (!SCRIPT_URL || SCRIPT_URL === "URL_WEB_APP_ANDA") {
         throw new Error("SCRIPT_URL belum diatur di dalam index.html.");
@@ -1124,8 +1212,9 @@
         case "mapel_tp": populateMapelDropdowns(); renderMapelTable(); renderTPTable(); break;
         case "manajemen_guru": populateGuruMapelDropdown(); renderGuruTable(); break;
         case "nilai_intra": populateNilaiFilters(); break;
-        case "nilai_p5": populateSiswaSelect("p5SiswaSelect"); renderP5Table(); break;
+        case "nilai_p5": populateKelasDropdowns(); populateSiswaSelect("p5SiswaSelect"); renderP5Table(); break;
         case "ekskul_absen":
+          populateKelasDropdowns();
           populateSiswaSelect("ekskulSiswaSelect");
           populateSiswaSelect("absenSiswaSelect");
           renderEkskulTable();
@@ -1175,28 +1264,34 @@
 
     function populateKelasDropdowns() {
       const classes = getAllowedClassesForUser();
-      const filterEl = document.getElementById("filterKelasSiswa");
-      const nilaiKelasEl = document.getElementById("nilaiKelasSelect");
-      const cetakKelasEl = document.getElementById("cetakKelasSelect");
-      const rekapKelasEl = document.getElementById("rekapKelasSelect");
+      const selectIds = [
+        { id: "filterKelasSiswa", includeAll: true },
+        { id: "nilaiKelasSelect", includeAll: false },
+        { id: "p5TemplateKelasSelect", includeAll: false },
+        { id: "batchKelasSelect", includeAll: false },
+        { id: "rekapKelasSelect", includeAll: false },
+        { id: "cetakKelasSelect", includeAll: false }
+      ];
 
-      if (filterEl) {
-        filterEl.innerHTML = `<option value="">Semua Kelas</option>` + classes.map(c => `<option value="${c}">${c}</option>`).join("");
-      }
-      if (nilaiKelasEl) {
-        nilaiKelasEl.innerHTML = `<option value="">-- Pilih Kelas --</option>` + classes.map(c => `<option value="${c}">${c}</option>`).join("");
-      }
+      selectIds.forEach(({ id, includeAll }) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const prev = el.value;
+        const firstOpt = includeAll
+          ? `<option value="">Semua Kelas</option>`
+          : `<option value="">-- Pilih Kelas --</option>`;
+        el.innerHTML = firstOpt + classes.map(c => `<option value="${c}">${c}</option>`).join("");
+        if (prev && classes.includes(prev)) el.value = prev;
+      });
+
+      const cetakKelasEl = document.getElementById("cetakKelasSelect");
       if (cetakKelasEl) {
-        cetakKelasEl.innerHTML = `<option value="">-- Pilih Kelas --</option>` + classes.map(c => `<option value="${c}">${c}</option>`).join("");
         cetakKelasEl.onchange = () => {
           const list = AppState.data.siswa.filter(s => s.kelas === cetakKelasEl.value);
           document.getElementById("cetakSiswaSelect").innerHTML =
             `<option value="">-- Pilih Siswa --</option>` +
             list.map(s => `<option value="${s.id}">${s.nis} - ${s.nama_lengkap}</option>`).join("");
         };
-      }
-      if (rekapKelasEl) {
-        rekapKelasEl.innerHTML = `<option value="">-- Pilih Kelas --</option>` + classes.map(c => `<option value="${c}">${c}</option>`).join("");
       }
     }
 
@@ -1348,19 +1443,7 @@
       form.elements.kelas_ampu.value = found.kelas_ampu || "";
     }
 
-    /**
-     * Mode ASTS (ASTS_GANJIL / ASTS_GENAP):
-     * - Nilai Harian (NH)
-     * - Nilai Tugas (NT)
-     * - Nilai ASTS
-     * - NA otomatis dihitung dari NH, NT, dan ASTS
-     *
-     * Mode SEMESTER (ASAS_GANJIL / ASAT_GENAP):
-     * - Lingkup Materi (LM 1..n)
-     * - SAS / ASAT
-     * - NA otomatis dihitung dari rata-rata LM (60%) + SAS/ASAT (40%)
-     */
-    function buildNilaiMatrix() {
+    function buildNilaiMatrix(prefilledByStudent = null) {
       const kelas = document.getElementById("nilaiKelasSelect").value;
       const mapelKode = document.getElementById("nilaiMapelSelect").value;
       const periodeKey = document.getElementById("nilaiPeriodeSelect").value || "ASTS_GANJIL";
@@ -1430,7 +1513,12 @@
             }
           } catch (_) {}
 
-          const naVal = existing.nilai_akhir !== undefined && existing.nilai_akhir !== "" ? existing.nilai_akhir : "-";
+          if (prefilledByStudent && prefilledByStudent[st.id]) {
+            const p = prefilledByStudent[st.id];
+            if (p.nh !== undefined) comp.nh = p.nh;
+            if (p.nt !== undefined) comp.nt = p.nt;
+            if (p.asts !== undefined) comp.asts = p.asts;
+          }
 
           return `
             <tr id="row-nilai-${st.id}" data-student-id="${st.id}" data-record-id="${existing.id || ""}">
@@ -1448,7 +1536,7 @@
                 <input type="number" min="0" max="100" data-student="${st.id}" data-comp="asts" value="${comp.asts}"
                   oninput="recalcStudentRow('${st.id}')" class="w-16 px-2 py-1 border rounded text-center" />
               </td>
-              <td class="p-2 text-center font-bold text-indigo-700" id="na-${st.id}">${naVal}</td>
+              <td class="p-2 text-center font-bold text-indigo-700" id="na-${st.id}">-</td>
               <td class="p-2 text-[11px] space-y-1">
                 <div id="desc-tinggi-${st.id}" class="text-emerald-700">${existing.deskripsi_tinggi || "-"}</div>
                 <div id="desc-rendah-${st.id}" class="text-amber-700">${existing.deskripsi_rendah || "-"}</div>
@@ -1483,14 +1571,19 @@
             lmScores = [];
           }
 
+          let sasVal = existing.nilai_sas !== undefined ? existing.nilai_sas : "";
+
+          if (prefilledByStudent && prefilledByStudent[st.id]) {
+            const p = prefilledByStudent[st.id];
+            if (Array.isArray(p.lm)) lmScores = p.lm;
+            if (p.sas !== undefined) sasVal = p.sas;
+          }
+
           let lmInputs = "";
           for (let i = 0; i < lmCount; i++) {
             const val = lmScores[i] !== undefined ? lmScores[i] : "";
             lmInputs += `<td class="p-1.5 text-center"><input type="number" min="0" max="100" data-student="${st.id}" data-lm="${i}" value="${val}" oninput="recalcStudentRow('${st.id}')" class="w-16 px-2 py-1 border rounded text-center" /></td>`;
           }
-
-          const sasVal = existing.nilai_sas !== undefined ? existing.nilai_sas : "";
-          const naVal = existing.nilai_akhir !== undefined && existing.nilai_akhir !== "" ? existing.nilai_akhir : "-";
 
           return `
             <tr id="row-nilai-${st.id}" data-student-id="${st.id}" data-record-id="${existing.id || ""}">
@@ -1498,7 +1591,7 @@
               <td class="p-2 font-medium">${st.nama_lengkap}</td>
               ${lmInputs}
               <td class="p-1.5 text-center"><input type="number" min="0" max="100" data-student="${st.id}" data-sas="1" value="${sasVal}" oninput="recalcStudentRow('${st.id}')" class="w-16 px-2 py-1 border rounded text-center" /></td>
-              <td class="p-2 text-center font-bold text-indigo-700" id="na-${st.id}">${naVal}</td>
+              <td class="p-2 text-center font-bold text-indigo-700" id="na-${st.id}">-</td>
               <td class="p-2 text-[11px] space-y-1">
                 <div id="desc-tinggi-${st.id}" class="text-emerald-700">${existing.deskripsi_tinggi || "-"}</div>
                 <div id="desc-rendah-${st.id}" class="text-amber-700">${existing.deskripsi_rendah || "-"}</div>
@@ -1520,6 +1613,8 @@
         studentIds: students.map(s => s.id)
       };
       document.getElementById("nilaiMatrixContainer").classList.remove("hidden");
+
+      students.forEach(st => recalcStudentRow(st.id));
     }
 
     function recalcStudentRow(studentId) {
@@ -1653,6 +1748,115 @@
       }
     }
 
+    function downloadTemplateIntraPerKelas() {
+      const kelas = document.getElementById("nilaiKelasSelect").value;
+      const mapelKode = document.getElementById("nilaiMapelSelect").value;
+      const periodeKey = document.getElementById("nilaiPeriodeSelect").value || "ASTS_GANJIL";
+      const allowedClasses = getAllowedClassesForUser();
+
+      if (!kelas || !mapelKode) {
+        showAlert("warning", "Pilih Kelas & Mapel", "Pilih kelas dan mata pelajaran terlebih dahulu sebelum mengunduh template.");
+        return;
+      }
+      if (!allowedClasses.includes(kelas)) {
+        showAlert("error", "Akses Ditolak", `Kelas ${kelas} tidak termasuk dalam daftar kelas ampu Anda.`);
+        return;
+      }
+
+      const periodeMeta = getPeriodeMeta(periodeKey);
+      const tingkat = kelas.split(" ")[0];
+      const tps = AppState.data.tp.filter(t => t.kode_mapel === mapelKode && t.kelas_tingkat === tingkat && t.semester === periodeMeta.semester);
+      const lmCount = Math.max(tps.length, 2);
+      const students = AppState.data.siswa.filter(s => s.kelas === kelas);
+
+      const rows = students.map(st => {
+        const base = {
+          nis: String(st.nis || ""),
+          nisn: String(st.nisn || ""),
+          nama_siswa: st.nama_lengkap
+        };
+        if (periodeMeta.mode === "ASTS") {
+          base.nilai_harian = "";
+          base.nilai_tugas = "";
+          base.nilai_asts = "";
+        } else {
+          for (let i = 1; i <= lmCount; i++) {
+            base[`lm_${i}`] = "";
+          }
+          base.nilai_sas = "";
+        }
+        return base;
+      });
+
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Template_Nilai");
+      const fileName = `Template_Nilai_${mapelKode}_${periodeMeta.key}_Kelas_${kelas}.xlsx`.replace(/\s+/g, "_");
+      XLSX.writeFile(wb, fileName);
+    }
+
+    async function handleImportExcelIntra(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const kelas = document.getElementById("nilaiKelasSelect").value;
+      const mapelKode = document.getElementById("nilaiMapelSelect").value;
+      const periodeKey = document.getElementById("nilaiPeriodeSelect").value || "ASTS_GANJIL";
+      const allowedClasses = getAllowedClassesForUser();
+
+      try {
+        if (!kelas || !mapelKode) throw new Error("Pilih kelas dan mata pelajaran terlebih dahulu.");
+        if (!allowedClasses.includes(kelas)) throw new Error(`Kelas ${kelas} tidak diizinkan untuk akun Anda.`);
+
+        setLoading(true, "Membaca file Excel nilai...");
+        const rawRows = await readExcelRows(file);
+        const periodeMeta = getPeriodeMeta(periodeKey);
+        const prefilled = {};
+        let matched = 0;
+
+        rawRows.forEach(r => {
+          const st = findStudentInClass(r, kelas);
+          if (!st) return;
+          matched++;
+
+          if (periodeMeta.mode === "ASTS") {
+            const nhRaw = r.nilai_harian ?? r.nh ?? r.NH ?? r["Nilai Harian"] ?? "";
+            const ntRaw = r.nilai_tugas ?? r.nt ?? r.NT ?? r["Nilai Tugas"] ?? "";
+            const astsRaw = r.nilai_asts ?? r.asts ?? r.ASTS ?? r["Nilai ASTS"] ?? "";
+            prefilled[st.id] = {
+              nh: nhRaw === "" ? "" : Number(nhRaw),
+              nt: ntRaw === "" ? "" : Number(ntRaw),
+              asts: astsRaw === "" ? "" : Number(astsRaw)
+            };
+          } else {
+            const lmArr = [];
+            Object.keys(r).forEach(k => {
+              const m = String(k).trim().toLowerCase().match(/^lm[_ ]?(\d+)$/);
+              if (m) {
+                const idx = Number(m[1]) - 1;
+                const v = r[k];
+                lmArr[idx] = v === "" ? "" : Number(v);
+              }
+            });
+            const sasRaw = r.nilai_sas ?? r.sas ?? r.SAS ?? r.nilai_asat ?? r.asat ?? "";
+            prefilled[st.id] = {
+              lm: lmArr,
+              sas: sasRaw === "" ? "" : Number(sasRaw)
+            };
+          }
+        });
+
+        if (matched === 0) throw new Error(`Tidak ada data siswa yang cocok untuk Kelas ${kelas}.`);
+
+        buildNilaiMatrix(prefilled);
+        showAlert("success", "Berhasil Dimuat", `${matched} baris nilai kelas ${kelas} dimuat ke tabel. Klik "Simpan Semua Nilai" untuk menyimpan ke Google Sheets.`);
+      } catch (err) {
+        showAlert("error", "Upload Gagal", err.message);
+      } finally {
+        e.target.value = "";
+        setLoading(false);
+      }
+    }
+
     function getSiswaName(id) {
       const s = AppState.data.siswa.find(x => String(x.id) === String(id));
       return s ? `${s.nama_lengkap} (${s.kelas})` : id;
@@ -1673,6 +1877,69 @@
       `).join("");
     }
 
+    function downloadTemplateP5PerKelas() {
+      const kelas = document.getElementById("p5TemplateKelasSelect").value;
+      if (!kelas) {
+        showAlert("warning", "Pilih Kelas", "Pilih kelas terlebih dahulu untuk mengunduh template P5.");
+        return;
+      }
+      const students = AppState.data.siswa.filter(s => s.kelas === kelas);
+      const rows = students.map(st => ({
+        nis: String(st.nis || ""),
+        nisn: String(st.nisn || ""),
+        nama_siswa: st.nama_lengkap,
+        tema: "Gaya Hidup Berkelanjutan",
+        dimensi: "Bergotong Royong",
+        elemen: "Kolaborasi",
+        predikat: "BSH",
+        catatan_proses: ""
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Template_P5");
+      XLSX.writeFile(wb, `Template_P5_Kelas_${kelas}.xlsx`.replace(/\s+/g, "_"));
+    }
+
+    async function handleImportExcelP5(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const kelas = document.getElementById("p5TemplateKelasSelect").value;
+      try {
+        if (!kelas) throw new Error("Pilih kelas terlebih dahulu sebelum upload P5.");
+        setLoading(true, "Membaca file Excel P5...");
+        const rawRows = await readExcelRows(file);
+        const ta = (AppState.data.sekolah && AppState.data.sekolah.tahun_ajaran) || "2026/2027";
+        const sem = (AppState.data.sekolah && AppState.data.sekolah.semester) || "Ganjil";
+        const records = [];
+
+        rawRows.forEach(r => {
+          const st = findStudentInClass(r, kelas);
+          if (!st) return;
+          records.push({
+            siswa_id: st.id,
+            tahun_ajaran: ta,
+            semester: sem,
+            tema: String(r.tema || "Gaya Hidup Berkelanjutan").trim(),
+            dimensi: String(r.dimensi || "Bergotong Royong").trim(),
+            elemen: String(r.elemen || "-").trim(),
+            predikat: String(r.predikat || "BSH").trim().toUpperCase(),
+            catatan_proses: String(r.catatan_proses || "").trim()
+          });
+        });
+
+        if (!records.length) throw new Error(`Tidak ada siswa cocok untuk Kelas ${kelas}.`);
+        setLoading(true, `Mengimpor ${records.length} data P5...`);
+        await apiPost({ action: "bulkUpsert", sheet: "Nilai_P5", records, keyField: "id" });
+        await syncAllData(false);
+        showAlert("success", "Import Berhasil", `${records.length} data P5 kelas ${kelas} tersimpan.`);
+      } catch (err) {
+        showAlert("error", "Import Gagal", err.message);
+      } finally {
+        e.target.value = "";
+        setLoading(false);
+      }
+    }
+
     function renderEkskulTable() {
       document.getElementById("ekskulTableBody").innerHTML = AppState.data.ekskul.map(e => {
         const pMeta = getPeriodeMeta(resolveRecordPeriode(e));
@@ -1688,6 +1955,172 @@
           </tr>
         `;
       }).join("");
+    }
+
+    function downloadTemplateEkskulPerKelas() {
+      const kelas = document.getElementById("batchKelasSelect").value;
+      const periodeKey = document.getElementById("batchPeriodeSelect").value || "ASAS_GANJIL";
+      if (!kelas) {
+        showAlert("warning", "Pilih Kelas", "Pilih kelas pada panel atas terlebih dahulu.");
+        return;
+      }
+      const students = AppState.data.siswa.filter(s => s.kelas === kelas);
+      const rows = students.map(st => ({
+        nis: String(st.nis || ""),
+        nisn: String(st.nisn || ""),
+        nama_siswa: st.nama_lengkap,
+        periode_rapor: periodeKey,
+        nama_ekskul: "Pramuka",
+        predikat: "Baik",
+        keterangan: ""
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Template_Ekskul");
+      XLSX.writeFile(wb, `Template_Ekskul_${periodeKey}_Kelas_${kelas}.xlsx`.replace(/\s+/g, "_"));
+    }
+
+    async function handleImportExcelEkskul(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const kelas = document.getElementById("batchKelasSelect").value;
+      const defaultPeriode = document.getElementById("batchPeriodeSelect").value || "ASAS_GANJIL";
+      try {
+        if (!kelas) throw new Error("Pilih kelas pada panel atas terlebih dahulu.");
+        setLoading(true, "Membaca file Excel Ekskul...");
+        const rawRows = await readExcelRows(file);
+        const ta = (AppState.data.sekolah && AppState.data.sekolah.tahun_ajaran) || "2026/2027";
+        const records = [];
+
+        rawRows.forEach(r => {
+          const st = findStudentInClass(r, kelas);
+          if (!st) return;
+          const pKey = String(r.periode_rapor || defaultPeriode).trim();
+          const pMeta = getPeriodeMeta(pKey);
+          const namaEkskul = String(r.nama_ekskul || "").trim();
+          if (!namaEkskul) return;
+
+          records.push({
+            siswa_id: st.id,
+            tahun_ajaran: ta,
+            semester: pMeta.semester,
+            periode_rapor: pKey,
+            nama_ekskul: namaEkskul,
+            predikat: String(r.predikat || "Baik").trim(),
+            keterangan: String(r.keterangan || "").trim()
+          });
+        });
+
+        if (!records.length) throw new Error(`Tidak ada data ekskul valid untuk Kelas ${kelas}.`);
+        setLoading(true, `Mengimpor ${records.length} data ekskul...`);
+        await apiPost({ action: "bulkUpsert", sheet: "Ekskul", records, keyField: "id" });
+        await syncAllData(false);
+        showAlert("success", "Import Berhasil", `${records.length} data ekskul kelas ${kelas} tersimpan.`);
+      } catch (err) {
+        showAlert("error", "Import Gagal", err.message);
+      } finally {
+        e.target.value = "";
+        setLoading(false);
+      }
+    }
+
+    function downloadTemplateAbsenPerKelas() {
+      const kelas = document.getElementById("batchKelasSelect").value;
+      const periodeKey = document.getElementById("batchPeriodeSelect").value || "ASTS_GANJIL";
+      if (!kelas) {
+        showAlert("warning", "Pilih Kelas", "Pilih kelas pada panel atas terlebih dahulu.");
+        return;
+      }
+      const ta = (AppState.data.sekolah && AppState.data.sekolah.tahun_ajaran) || "2026/2027";
+      const students = AppState.data.siswa.filter(s => s.kelas === kelas);
+
+      const rows = students.map(st => {
+        const existing = (AppState.data.absensi || []).find(a =>
+          String(a.siswa_id) === String(st.id) &&
+          String(a.tahun_ajaran) === String(ta) &&
+          resolveRecordPeriode(a) === periodeKey
+        ) || {};
+
+        return {
+          nis: String(st.nis || ""),
+          nisn: String(st.nisn || ""),
+          nama_siswa: st.nama_lengkap,
+          periode_rapor: periodeKey,
+          sakit: existing.sakit ?? 0,
+          izin: existing.izin ?? 0,
+          alpa: existing.alpa ?? 0,
+          tinggi_badan: existing.tinggi_badan || "",
+          berat_badan: existing.berat_badan || "",
+          kondisi_fisik: existing.kondisi_fisik || "",
+          kepribadian_sikap: existing.kepribadian_sikap || "Sangat Baik",
+          kepribadian_kerapian: existing.kepribadian_kerapian || "Sangat Baik",
+          kepribadian_akhlak: existing.kepribadian_akhlak || "Sangat Baik",
+          catatan_walas: existing.catatan_walas || "",
+          status_naik: existing.status_naik || ""
+        };
+      });
+
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Template_Absen_Fisik");
+      XLSX.writeFile(wb, `Template_Absensi_Fisik_Kepribadian_${periodeKey}_Kelas_${kelas}.xlsx`.replace(/\s+/g, "_"));
+    }
+
+    async function handleImportExcelAbsen(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const kelas = document.getElementById("batchKelasSelect").value;
+      const defaultPeriode = document.getElementById("batchPeriodeSelect").value || "ASTS_GANJIL";
+      try {
+        if (!kelas) throw new Error("Pilih kelas pada panel atas terlebih dahulu.");
+        setLoading(true, "Membaca file Excel absensi, fisik & kepribadian...");
+        const rawRows = await readExcelRows(file);
+        const ta = (AppState.data.sekolah && AppState.data.sekolah.tahun_ajaran) || "2026/2027";
+        const records = [];
+
+        rawRows.forEach(r => {
+          const st = findStudentInClass(r, kelas);
+          if (!st) return;
+          const pKey = String(r.periode_rapor || defaultPeriode).trim();
+          const pMeta = getPeriodeMeta(pKey);
+
+          const existing = (AppState.data.absensi || []).find(a =>
+            String(a.siswa_id) === String(st.id) &&
+            String(a.tahun_ajaran) === String(ta) &&
+            resolveRecordPeriode(a) === pKey
+          );
+
+          records.push({
+            id: existing ? existing.id : undefined,
+            siswa_id: st.id,
+            tahun_ajaran: ta,
+            semester: pMeta.semester,
+            periode_rapor: pKey,
+            sakit: Number(r.sakit ?? 0) || 0,
+            izin: Number(r.izin ?? 0) || 0,
+            alpa: Number(r.alpa ?? 0) || 0,
+            tinggi_badan: String(r.tinggi_badan || "").trim(),
+            berat_badan: String(r.berat_badan || "").trim(),
+            kondisi_fisik: String(r.kondisi_fisik || "").trim(),
+            kepribadian_sikap: String(r.kepribadian_sikap || "Sangat Baik").trim(),
+            kepribadian_kerapian: String(r.kepribadian_kerapian || "Sangat Baik").trim(),
+            kepribadian_akhlak: String(r.kepribadian_akhlak || "Sangat Baik").trim(),
+            catatan_walas: String(r.catatan_walas || "").trim(),
+            status_naik: String(r.status_naik || "").trim()
+          });
+        });
+
+        if (!records.length) throw new Error(`Tidak ada data siswa cocok untuk Kelas ${kelas}.`);
+        setLoading(true, `Mengimpor ${records.length} data ke Google Sheets...`);
+        await apiPost({ action: "bulkUpsert", sheet: "Absensi_Catatan", records, keyField: "id" });
+        await syncAllData(false);
+        showAlert("success", "Import Berhasil", `${records.length} data absensi, fisik & kepribadian kelas ${kelas} tersimpan.`);
+      } catch (err) {
+        showAlert("error", "Import Gagal", err.message);
+      } finally {
+        e.target.value = "";
+        setLoading(false);
+      }
     }
 
     function prefillAbsensiForm() {
@@ -2206,10 +2639,7 @@
         if (!file) return;
         try {
           setLoading(true, "Membaca file Excel...");
-          const buf = await file.arrayBuffer();
-          const wb = XLSX.read(buf, { type: "array" });
-          const sheet = wb.Sheets[wb.SheetNames[0]];
-          const rows = XLSX.utils.sheet_to_json(sheet, { defval: "" });
+          const rows = await readExcelRows(file);
           const records = rows.filter(r => r.nama_lengkap).map(r => ({
             nis: String(r.nis || ""),
             nisn: String(r.nisn || ""),
@@ -2301,8 +2731,18 @@
         form.elements.password.placeholder = "Isi password (kosongkan jika edit & tidak diubah)";
       });
 
-      document.getElementById("loadNilaiMatrixBtn").addEventListener("click", buildNilaiMatrix);
+      document.getElementById("loadNilaiMatrixBtn").addEventListener("click", () => buildNilaiMatrix(null));
       document.getElementById("saveNilaiIntraBtn").addEventListener("click", saveNilaiMatrix);
+      document.getElementById("downloadTemplateIntraBtn").addEventListener("click", downloadTemplateIntraPerKelas);
+      document.getElementById("importExcelIntraInput").addEventListener("change", handleImportExcelIntra);
+
+      document.getElementById("downloadTemplateP5Btn").addEventListener("click", downloadTemplateP5PerKelas);
+      document.getElementById("importExcelP5Input").addEventListener("change", handleImportExcelP5);
+
+      document.getElementById("downloadTemplateEkskulBtn").addEventListener("click", downloadTemplateEkskulPerKelas);
+      document.getElementById("importExcelEkskulInput").addEventListener("change", handleImportExcelEkskul);
+      document.getElementById("downloadTemplateAbsenBtn").addEventListener("click", downloadTemplateAbsenPerKelas);
+      document.getElementById("importExcelAbsenInput").addEventListener("change", handleImportExcelAbsen);
 
       document.getElementById("p5Form").addEventListener("submit", async (e) => {
         e.preventDefault();
