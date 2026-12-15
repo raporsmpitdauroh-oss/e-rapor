@@ -1,3 +1,1098 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rapor SMPIT Dauroh - Kurikulum Merdeka</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+
+    .nav-btn.active {
+      background-color: #eef2ff;
+      color: #4338ca;
+      font-weight: 600;
+    }
+
+    .nav-sub-btn.active {
+      background-color: #e0e7ff;
+      color: #3730a3;
+      font-weight: 600;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm 14mm 14mm 14mm;
+      }
+
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 10pt;
+      }
+
+      .no-print, #sidebar, #topbar, #loginView, #loadingOverlay {
+        display: none !important;
+      }
+
+      #appShell, #mainContent, #page-cetak_rapor {
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+
+      .rapor-sheet {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+
+      .rapor-page-break {
+        page-break-after: always;
+        break-after: page;
+      }
+
+      .avoid-break {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      table { page-break-inside: auto; }
+      tr { page-break-inside: avoid; page-break-after: auto; }
+      thead { display: table-header-group; }
+    }
+
+    .rapor-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9.5pt;
+    }
+    .rapor-table th, .rapor-table td {
+      border: 1px solid #1e293b;
+      padding: 5px 7px;
+      vertical-align: middle;
+    }
+    .rapor-table td.top-align {
+      vertical-align: top;
+    }
+    .rapor-table th {
+      background-color: #f1f5f9;
+      font-weight: 700;
+      text-align: center;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased">
+
+  <!-- OVERLAY LOADING -->
+  <div id="loadingOverlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl px-6 py-5 shadow-xl flex items-center gap-3">
+      <i class="fa-solid fa-circle-notch fa-spin text-2xl text-indigo-600"></i>
+      <span id="loadingText" class="text-sm font-medium text-slate-700">Memproses data...</span>
+    </div>
+  </div>
+
+  <!-- HALAMAN LOGIN -->
+  <div id="loginView" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-indigo-900 via-indigo-800 to-slate-900">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl p-8">
+      <div class="text-center mb-6">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-indigo-100 text-indigo-700 text-2xl mb-3">
+          <i class="fa-solid fa-graduation-cap"></i>
+        </div>
+        <h1 class="text-xl font-bold text-slate-800">Rapor SMPIT Dauroh</h1>
+        <p class="text-xs text-slate-500 mt-1">Kurikulum Merdeka • Fase D (Kelas VII–IX)</p>
+      </div>
+
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Username</label>
+          <input type="text" id="loginUsername" required placeholder="Masukkan username"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+          <div class="relative">
+            <input type="password" id="loginPassword" required placeholder="••••••••"
+              class="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button type="button" onclick="togglePasswordVisibility('loginPassword', this)"
+              class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-indigo-600 cursor-pointer" title="Tampilkan / Sembunyikan Password">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+        </div>
+        <button type="submit"
+          class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md transition cursor-pointer">
+          <i class="fa-solid fa-right-to-bracket mr-1.5"></i> Masuk Aplikasi
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- SHELL APLIKASI UTAMA -->
+  <div id="appShell" class="hidden min-h-screen flex">
+    <div id="sidebarBackdrop" class="fixed inset-0 z-30 bg-slate-900/50 hidden lg:hidden"></div>
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 no-print">
+      <div class="h-16 px-5 border-b border-slate-200 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold">
+            <i class="fa-solid fa-book-open"></i>
+          </div>
+          <div>
+            <p class="text-sm font-bold text-slate-800 leading-tight">Rapor SMPIT Dauroh</p>
+            <p class="text-[11px] text-slate-400">SMP Merdeka</p>
+          </div>
+        </div>
+        <button id="closeSidebarBtn" class="lg:hidden text-slate-500 hover:text-slate-700">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <nav class="flex-1 overflow-y-auto p-3 space-y-1 text-sm">
+        <button data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 cursor-pointer">
+          <i class="fa-solid fa-chart-pie w-4 text-center"></i> Dashboard
+        </button>
+
+        <div class="pt-2 pb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 admin-only">
+          Master Data & Akses
+        </div>
+        <button data-nav="sekolah" class="nav-btn admin-only w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 cursor-pointer">
+          <i class="fa-solid fa-school w-4 text-center"></i> Sekolah & Rapor
+        </button>
+        <button data-nav="siswa" class="nav-btn admin-only w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 cursor-pointer">
+          <i class="fa-solid fa-users w-4 text-center"></i> Data Siswa SMP
+        </button>
+        <button data-nav="mapel_tp" class="nav-btn admin-only w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 cursor-pointer">
+          <i class="fa-solid fa-list-check w-4 text-center"></i> Mapel & KKTP
+        </button>
+        <button data-nav="tp_deskripsi_admin" data-ref-jenis="TP_ASAS_DESC" class="nav-sub-btn admin-only w-full flex items-center gap-3 px-3 py-2 rounded-xl text-slate-600 hover:bg-slate-50 cursor-pointer text-xs">
+          <i class="fa-solid fa-file-lines w-4 text-center"></i> TP ASAS & Deskripsi
+        </button>
+        <button data-nav="tp_deskripsi_admin" data-ref-jenis="TP_ASAT_DESC" class="nav-sub-btn admin-only w-full flex items-center gap-3 px-3 py-2 rounded-xl text-slate-600 hover:bg-slate-50 cursor-pointer text-xs">
+          <i class="fa-solid fa-file-circle-check w-4 text-center"></i> TP ASAT & Deskripsi
+        </button>
+        <button data-nav="manajemen_guru" class="nav-btn admin-only w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 cursor-pointer">
+          <i class="fa-solid fa-user-gear w-4 text-center"></i> Manajemen Guru
+        </button>
+
+        <div class="pt-2 pb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          Penilaian & Rapor
+        </div>
+
+        <!-- GROUP: NILAI (TANPA BULLET) -->
+        <div>
+          <button type="button" data-group-toggle="group-input-nilai"
+            class="nav-group-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-slate-700 hover:bg-slate-50 font-medium cursor-pointer">
+            <span class="flex items-center gap-3">
+              <i class="fa-solid fa-pen-to-square w-4 text-center text-indigo-600"></i> Nilai
+            </span>
+            <i class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform" data-chevron="group-input-nilai"></i>
+          </button>
+          <div id="group-input-nilai" class="mt-0.5 space-y-0.5">
+            <button data-nav="nilai_intra" data-periode="ASTS_GANJIL" data-periode-menu="ASTS_GANJIL"
+              class="nav-sub-btn periode-menu-item w-full flex items-center gap-2.5 pl-9 pr-3 py-1.5 rounded-lg text-xs text-slate-600 hover:bg-slate-50 cursor-pointer text-left">
+              <span>Nilai ASTS Ganjil</span>
+            </button>
+            <button data-nav="nilai_intra" data-periode="ASAS_GANJIL" data-periode-menu="ASAS_GANJIL"
+              class="nav-sub-btn periode-menu-item w-full flex items-center gap-2.5 pl-9 pr-3 py-1.5 rounded-lg text-xs text-slate-600 hover:bg-slate-50 cursor-pointer text-left">
+              <span>Nilai ASAS</span>
+            </button>
+            <button data-nav="nilai_intra" data-periode="ASTS_GENAP" data-periode-menu="ASTS_GENAP"
+              class="nav-sub-btn periode-menu-item w-full flex items-center gap-2.5 pl-9 pr-3 py-1.5 rounded-lg text-xs text-slate-600 hover:bg-slate-50 cursor-pointer text-left">
+              <span>Nilai ASTS Genap</span>
+            </button>
+            <button data-nav="nilai_intra" data-periode="ASAT_GENAP" data-periode-menu="ASAT_GENAP"
+              class="nav-sub-btn periode-menu-item w-full flex items-center gap-2.5 pl-9 pr-3 py-1.5 rounded-lg text-xs text-slate-600 hover:bg-slate-50 cursor-pointer text-left">
+              <span>Nilai ASAT</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- GROUP: ADM (WALI KELAS & ADMIN, TANPA BULLET) -->
+        <div class="walas-admin-only">
+          <button type="button" data-group-toggle="group-adm-rapor"
+            class="nav-group-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-slate-700 hover:bg-slate-50 font-medium cursor-pointer">
+            <span class="flex items-center gap-3">
+              <i class="fa-solid fa-clipboard-check w-4 text-center text-indigo-600"></i> Adm
+            </span>
+            <i class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform" data-chevron="group-adm-rapor"></i>
+          </button>
+          <div id="group-adm-rapor" class="mt-0.5 space-y-0.5">
+            <button data-nav="ekskul_absen" data-periode="ASTS_GANJIL" data-periode-menu="ASTS_GANJIL"
+              class="nav-sub-btn periode-menu-item w-full flex items-center gap-2.5 pl-9 pr-3 py-1.5 rounded-lg text-xs text-slate-600 hover:bg-slate-50 cursor-pointer text-left">
+              <span>Adm ASTS Ganjil</span>
+            </button>
+            <button data-nav="ekskul_absen" data-periode="ASAS_GANJIL" data-periode-menu="ASAS_GANJIL"
+              class="nav-sub-btn periode-menu-item w-full flex items-center gap-2.5 pl-9 pr-3 py-1.5 rounded-lg text-xs text-slate-600 hover:bg-slate-50 cursor-pointer text-left">
+              <span>Adm ASAS</span>
+            </button>
+            <button data-nav="ekskul_absen" data-periode="ASTS_GENAP" data-periode-menu="ASTS_GENAP"
+              class="nav-sub-btn periode-menu-item w-full flex items-center gap-2.5 pl-9 pr-3 py-1.5 rounded-lg text-xs text-slate-600 hover:bg-slate-50 cursor-pointer text-left">
+              <span>Adm ASTS Genap</span>
+            </button>
+            <button data-nav="ekskul_absen" data-periode="ASAT_GENAP" data-periode-menu="ASAT_GENAP"
+              class="nav-sub-btn periode-menu-item w-full flex items-center gap-2.5 pl-9 pr-3 py-1.5 rounded-lg text-xs text-slate-600 hover:bg-slate-50 cursor-pointer text-left">
+              <span>Adm ASAT</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- GROUP: LEGER (WALI KELAS & ADMIN, TANPA BULLET) -->
+        <div class="walas-admin-only">
+          <button type="button" data-group-toggle="group-leger"
+            class="nav-group-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-slate-700 hover:bg-slate-50 font-medium cursor-pointer">
+            <span class="flex items-center gap-3">
+              <i class="fa-solid fa-table-cells w-4 text-center text-indigo-600"></i> Leger
+            </span>
+            <i class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform" data-chevron="group-leger"></i>
+          </button>
+          <div id="group-leger" class="mt-0.5 space-y-0.5">
+            <button data-nav="rekap_kelas" data-periode="ASTS_GANJIL" data-periode-menu="ASTS_GANJIL"
+              class="nav-sub-btn periode-menu-item w-full flex items-center gap-2.5 pl-9 pr-3 py-1.5 rounded-lg text-xs text-slate-600 hover:bg-slate-50 cursor-pointer text-left">
+              <span>Leger ASTS Ganjil</span>
+            </button>
+            <button data-nav="rekap_kelas" data-periode="ASAS_GANJIL" data-periode-menu="ASAS_GANJIL"
+              class="nav-sub-btn periode-menu-item w-full flex items-center gap-2.5 pl-9 pr-3 py-1.5 rounded-lg text-xs text-slate-600 hover:bg-slate-50 cursor-pointer text-left">
+              <span>Leger ASAS</span>
+            </button>
+            <button data-nav="rekap_kelas" data-periode="ASTS_GENAP" data-periode-menu="ASTS_GENAP"
+              class="nav-sub-btn periode-menu-item w-full flex items-center gap-2.5 pl-9 pr-3 py-1.5 rounded-lg text-xs text-slate-600 hover:bg-slate-50 cursor-pointer text-left">
+              <span>Leger ASTS Genap</span>
+            </button>
+            <button data-nav="rekap_kelas" data-periode="ASAT_GENAP" data-periode-menu="ASAT_GENAP"
+              class="nav-sub-btn periode-menu-item w-full flex items-center gap-2.5 pl-9 pr-3 py-1.5 rounded-lg text-xs text-slate-600 hover:bg-slate-50 cursor-pointer text-left">
+              <span>Leger ASAT</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- GROUP: RAPOR (WALI KELAS & ADMIN, TANPA BULLET) -->
+        <div class="walas-admin-only">
+          <button type="button" data-group-toggle="group-cetak-rapor"
+            class="nav-group-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-slate-700 hover:bg-slate-50 font-medium cursor-pointer">
+            <span class="flex items-center gap-3">
+              <i class="fa-solid fa-print w-4 text-center text-indigo-600"></i> Rapor
+            </span>
+            <i class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform" data-chevron="group-cetak-rapor"></i>
+          </button>
+          <div id="group-cetak-rapor" class="mt-0.5 space-y-0.5">
+            <button data-nav="cetak_rapor" data-periode="ASTS_GANJIL" data-periode-menu="ASTS_GANJIL"
+              class="nav-sub-btn periode-menu-item w-full flex items-center gap-2.5 pl-9 pr-3 py-1.5 rounded-lg text-xs text-slate-600 hover:bg-slate-50 cursor-pointer text-left">
+              <span>Rapor ASTS Ganjil</span>
+            </button>
+            <button data-nav="cetak_rapor" data-periode="ASAS_GANJIL" data-periode-menu="ASAS_GANJIL"
+              class="nav-sub-btn periode-menu-item w-full flex items-center gap-2.5 pl-9 pr-3 py-1.5 rounded-lg text-xs text-slate-600 hover:bg-slate-50 cursor-pointer text-left">
+              <span>Rapor ASAS</span>
+            </button>
+            <button data-nav="cetak_rapor" data-periode="ASTS_GENAP" data-periode-menu="ASTS_GENAP"
+              class="nav-sub-btn periode-menu-item w-full flex items-center gap-2.5 pl-9 pr-3 py-1.5 rounded-lg text-xs text-slate-600 hover:bg-slate-50 cursor-pointer text-left">
+              <span>Rapor ASTS Genap</span>
+            </button>
+            <button data-nav="cetak_rapor" data-periode="ASAT_GENAP" data-periode-menu="ASAT_GENAP"
+              class="nav-sub-btn periode-menu-item w-full flex items-center gap-2.5 pl-9 pr-3 py-1.5 rounded-lg text-xs text-slate-600 hover:bg-slate-50 cursor-pointer text-left">
+              <span>Rapor ASAT</span>
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      <div class="p-3 border-t border-slate-200">
+        <div class="px-3 py-2 mb-2 rounded-xl bg-slate-50">
+          <p id="currentUserName" class="text-xs font-bold text-slate-800 truncate">-</p>
+          <p id="currentUserRole" class="text-[11px] text-slate-500">-</p>
+        </div>
+        <button id="logoutBtn" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 cursor-pointer">
+          <i class="fa-solid fa-right-from-bracket"></i> Keluar
+        </button>
+      </div>
+    </aside>
+
+    <!-- KONTEN UTAMA -->
+    <div id="mainContent" class="flex-1 flex flex-col min-w-0">
+      <header id="topbar" class="h-16 bg-white border-b border-slate-200 px-4 lg:px-6 flex items-center justify-between sticky top-0 z-20 no-print">
+        <div class="flex items-center gap-3">
+          <button id="openSidebarBtn" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100">
+            <i class="fa-solid fa-bars text-lg"></i>
+          </button>
+          <h2 id="pageTitle" class="text-base lg:text-lg font-bold text-slate-800">Dashboard</h2>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span id="activePeriodBadge" class="hidden sm:inline-block px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold">
+            Memuat...
+          </span>
+          <button id="refreshDataBtn" class="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer">
+            <i class="fa-solid fa-rotate mr-1"></i> Sync
+          </button>
+        </div>
+      </header>
+
+      <main class="p-4 lg:p-6 space-y-6 max-w-7xl w-full mx-auto">
+
+        <!-- 1. DASHBOARD -->
+        <section id="page-dashboard" class="page-view space-y-6">
+          <div id="dashboardStatsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+          <div id="dashboardPerKelasCard" class="hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+            <h3 class="text-sm font-bold text-slate-800 mb-3">Ringkasan Siswa per Kelas</h3>
+            <div id="dashboardPerKelasGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs">
+            <h3 class="text-base font-bold text-slate-800 mb-3">Identitas Satuan Pendidikan</h3>
+            <div id="dashboardSekolahInfo" class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2 text-sm divide-y md:divide-y-0 divide-slate-100"></div>
+          </div>
+        </section>
+
+        <!-- 2. IDENTITAS SEKOLAH & PENGATURAN TITIMANGSA RAPOR -->
+        <section id="page-sekolah" class="page-view hidden space-y-6">
+          <form id="sekolahForm" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-4">
+              <div>
+                <h3 class="text-base font-bold text-slate-800">Identitas Sekolah & Pengaturan Titimangsa Rapor</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Atur identitas sekolah, periode rapor aktif, daftar kelas, dan tanggal rapor per periode.</p>
+              </div>
+            </div>
+
+            <!-- Identitas Sekolah -->
+            <div class="space-y-4">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-700">Identitas Sekolah</h4>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Sekolah</label>
+                  <input type="text" name="nama_sekolah" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">NPSN</label>
+                  <input type="text" name="npsn" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                </div>
+                <div class="md:col-span-2">
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Alamat</label>
+                  <input type="text" name="alamat" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Kelurahan / Desa</label>
+                  <input type="text" name="kelurahan" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Kecamatan</label>
+                  <input type="text" name="kecamatan" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Kabupaten / Kota</label>
+                  <input type="text" name="kabupaten" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Provinsi</label>
+                  <input type="text" name="provinsi" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Kepala Sekolah</label>
+                  <input type="text" name="kepala_sekolah" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">NIP Kepala Sekolah</label>
+                  <input type="text" name="nip_kepsek" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Tahun Ajaran</label>
+                  <input type="text" name="tahun_ajaran" placeholder="2026/2027" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Pilihan Semester / Periode Aktif</label>
+                  <select id="periodeAktifSelect" name="periode_aktif" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold text-indigo-700">
+                    <option value="ASTS_GANJIL">ASTS Ganjil</option>
+                    <option value="ASAS">ASAS</option>
+                    <option value="ASTS_GENAP">ASTS Genap</option>
+                    <option value="ASAT">ASAT</option>
+                  </select>
+                </div>
+                <div class="md:col-span-2">
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Logo Sekolah (Tampil di Header Rapor)</label>
+                  <div class="flex flex-col sm:flex-row sm:items-center gap-4 p-3 rounded-xl border border-slate-200 bg-slate-50/70">
+                    <div class="w-20 h-20 rounded-xl border border-dashed border-slate-300 bg-white flex items-center justify-center overflow-hidden shrink-0">
+                      <img id="logoSekolahPreview" alt="Preview Logo Sekolah" class="hidden w-full h-full object-contain" />
+                      <span id="logoSekolahPlaceholder" class="text-[11px] text-slate-400 text-center px-1">Belum ada logo</span>
+                    </div>
+                    <div class="flex-1 space-y-2">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <label class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-semibold cursor-pointer">
+                          <i class="fa-solid fa-image mr-1"></i> Pilih Logo
+                          <input type="file" id="logoSekolahInput" accept="image/png,image/jpeg,image/webp" class="hidden" />
+                        </label>
+                        <button type="button" id="hapusLogoSekolahBtn" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-rose-50 hover:text-rose-700 text-xs font-semibold text-slate-600 cursor-pointer">
+                          <i class="fa-solid fa-trash mr-1"></i> Hapus Logo
+                        </button>
+                      </div>
+                      <p class="text-[11px] text-slate-500">Format PNG/JPG/WEBP. Otomatis dikompresi agar ringan disimpan di spreadsheet.</p>
+                      <input type="hidden" id="logoSekolahData" name="logo_sekolah" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Master Daftar Kelas -->
+            <div class="space-y-3 pt-2 border-t border-slate-100">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-700">Master Daftar Kelas</h4>
+              <p class="text-xs text-slate-500">Tambahkan atau hapus nama kelas yang digunakan pada Data Siswa, Manajemen Guru, Nilai, Administrasi, Leger, dan Cetak Rapor.</p>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input type="text" id="newKelasInput" placeholder="Contoh: 7A, 7B, 8A, 9 RA Kartini"
+                  class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                <button type="button" id="addKelasMasterBtn"
+                  class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold cursor-pointer">
+                  <i class="fa-solid fa-plus mr-1"></i> Tambah Kelas
+                </button>
+              </div>
+              <div id="masterKelasTags" class="flex flex-wrap gap-2 min-h-8"></div>
+              <input type="hidden" id="daftarKelasData" name="daftar_kelas" />
+            </div>
+
+            <!-- Pengaturan Titimangsa Rapor -->
+            <div class="space-y-4 pt-2 border-t border-slate-100">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-700">Pengaturan Titimangsa Rapor</h4>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Tempat Penetapan Rapor</label>
+                  <input type="text" name="tempat_rapor" placeholder="Tangerang" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Rapor ASTS Ganjil</label>
+                  <input type="date" name="tanggal_rapor_asts_ganjil" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Rapor ASAS</label>
+                  <input type="date" name="tanggal_rapor_asas" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Rapor ASTS Genap</label>
+                  <input type="date" name="tanggal_rapor_asts_genap" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Rapor ASAT</label>
+                  <input type="date" name="tanggal_rapor_asat" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                </div>
+              </div>
+            </div>
+
+            <div class="flex justify-end pt-2">
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold cursor-pointer">
+                <i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan Pengaturan
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- 3. DATA SISWA SMP -->
+        <section id="page-siswa" class="page-view hidden space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-base font-bold text-slate-800">Input & Import Data Siswa SMP</h3>
+                <p class="text-xs text-slate-500">Fase D (Kelas VII–IX) • Mendukung input manual dan bulk upload Excel (.xlsx/.csv)</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="downloadTemplateSiswaBtn" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer">
+                  <i class="fa-solid fa-download mr-1"></i> Template Excel
+                </button>
+                <label class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">
+                  <i class="fa-solid fa-file-excel mr-1"></i> Import Excel
+                  <input type="file" id="importExcelSiswaInput" accept=".xlsx,.xls,.csv" class="hidden" />
+                </label>
+              </div>
+            </div>
+
+            <form id="siswaForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 text-sm pt-2 border-t border-slate-100">
+              <input type="hidden" name="id" />
+              <input type="text" name="nis" placeholder="NIS" required class="px-3 py-2 rounded-xl border border-slate-300" />
+              <input type="text" name="nisn" placeholder="NISN" required class="px-3 py-2 rounded-xl border border-slate-300" />
+              <input type="text" name="nama_lengkap" placeholder="Nama Lengkap Siswa" required class="px-3 py-2 rounded-xl border border-slate-300 sm:col-span-2" />
+              <select name="jk" class="px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                <option value="L">Laki-laki (L)</option>
+                <option value="P">Perempuan (P)</option>
+              </select>
+              <select id="siswaKelasSelect" name="kelas" required class="px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                <option value="">-- Pilih Kelas --</option>
+              </select>
+              <input type="hidden" name="fase" value="Fase D" />
+              <div class="sm:col-span-2 lg:col-span-6 flex justify-end gap-2">
+                <button type="button" id="resetSiswaFormBtn" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 cursor-pointer">Reset</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer">
+                  <i class="fa-solid fa-plus mr-1"></i> Simpan Siswa
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2">
+                <select id="filterKelasSiswa" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+                  <option value="">Semua Kelas</option>
+                </select>
+                <input type="text" id="searchSiswa" placeholder="Cari nama / NIS / NISN..." class="px-3 py-2 rounded-xl border border-slate-300 text-xs w-56" />
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                    <th class="p-2.5">No</th>
+                    <th class="p-2.5">NIS / NISN</th>
+                    <th class="p-2.5">Nama Siswa</th>
+                    <th class="p-2.5">L/P</th>
+                    <th class="p-2.5">Kelas</th>
+                    <th class="p-2.5 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="siswaTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. MATA PELAJARAN & KKTP -->
+        <section id="page-mapel_tp" class="page-view hidden space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
+            <h3 class="text-base font-bold text-slate-800">Mata Pelajaran & KKTP</h3>
+            <form id="mapelForm" class="grid grid-cols-1 sm:grid-cols-5 gap-3 text-sm">
+              <input type="hidden" name="id" />
+              <input type="text" name="kode_mapel" placeholder="Kode (cth: INFOR)" required class="px-3 py-2 rounded-xl border border-slate-300" />
+              <input type="text" name="nama_mapel" placeholder="Nama Mata Pelajaran" required class="px-3 py-2 rounded-xl border border-slate-300 sm:col-span-2" />
+              <input type="number" name="kktp" min="1" max="100" value="80" placeholder="KKTP (cth: 80)" required class="px-3 py-2 rounded-xl border border-slate-300" />
+              <input type="number" name="urutan" placeholder="No. Urut" required class="px-3 py-2 rounded-xl border border-slate-300" />
+              <div class="sm:col-span-5 flex justify-end">
+                <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer">
+                  Simpan Mapel
+                </button>
+              </div>
+            </form>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                    <th class="p-2">Urut</th>
+                    <th class="p-2">Kode</th>
+                    <th class="p-2">Mata Pelajaran</th>
+                    <th class="p-2 text-center">KKTP</th>
+                    <th class="p-2 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="mapelTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. ADMIN: TP ASAS & DESKRIPSI / TP ASAT & DESKRIPSI -->
+        <section id="page-tp_deskripsi_admin" class="page-view hidden space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 id="adminRefPageTitle" class="text-base font-bold text-slate-800">TP ASAS & Deskripsi</h3>
+                <p class="text-xs text-slate-500">Input manual atau upload template Excel per kelas untuk TP Tugas 1–10, Kokurikuler, dan Ekstrakurikuler.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="adminRefJenisSelect" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+                  <option value="TP_ASAS_DESC">TP ASAS & Deskripsi</option>
+                  <option value="TP_ASAT_DESC">TP ASAT & Deskripsi</option>
+                </select>
+                <select id="adminRefKelasSelect" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+                  <option value="">-- Pilih Kelas --</option>
+                </select>
+                <button type="button" id="downloadTemplateAdminRefBtn" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer">
+                  <i class="fa-solid fa-download mr-1"></i> Template Excel
+                </button>
+                <label class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">
+                  <i class="fa-solid fa-file-excel mr-1"></i> Upload Excel
+                  <input type="file" id="importExcelAdminRefInput" accept=".xlsx,.xls,.csv" class="hidden" />
+                </label>
+              </div>
+            </div>
+
+            <form id="adminRefForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-sm pt-2 border-t border-slate-100">
+              <input type="hidden" name="id" />
+              <select id="adminRefFormJenis" name="jenis_data" class="px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                <option value="TP_ASAS_DESC">TP ASAS & Deskripsi</option>
+                <option value="TP_ASAT_DESC">TP ASAT & Deskripsi</option>
+              </select>
+              <select id="adminRefFormKelas" name="kelas" required class="px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                <option value="">-- Pilih Kelas --</option>
+              </select>
+              <select id="adminRefSubKategoriSelect" name="sub_kategori" class="px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                <option value="TP">TP Tugas (1-10)</option>
+                <option value="KOKURIKULER">Deskripsi Kokurikuler</option>
+                <option value="EKSKUL">Deskripsi Ekstrakurikuler</option>
+              </select>
+              <select id="adminRefMapelSelect" name="kode_mapel" class="px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                <option value="">-- Pilih Mapel (untuk TP) --</option>
+              </select>
+              <input type="text" name="judul_kode" placeholder="Tugas 1 / Dimensi / Ekskul" required class="px-3 py-2 rounded-xl border border-slate-300" />
+              <input type="text" name="deskripsi" placeholder="Deskripsi TP / Kokurikuler / Ekskul..." required class="px-3 py-2 rounded-xl border border-slate-300 sm:col-span-2 lg:col-span-5" />
+              <div class="sm:col-span-2 lg:col-span-5 flex justify-end gap-2">
+                <button type="button" id="resetAdminRefFormBtn" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 cursor-pointer">Reset</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer">
+                  Simpan Data
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-3">
+            <h4 id="adminRefTableTitle" class="text-sm font-bold text-slate-800">Daftar Data</h4>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                    <th class="p-2.5">No</th>
+                    <th class="p-2.5">Kelas</th>
+                    <th class="p-2.5">Bagian</th>
+                    <th class="p-2.5">Mapel</th>
+                    <th class="p-2.5">Judul / Kode</th>
+                    <th class="p-2.5">Deskripsi</th>
+                    <th class="p-2.5 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="adminRefTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. MANAJEMEN GURU & WALI KELAS -->
+        <section id="page-manajemen_guru" class="page-view hidden space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
+            <div>
+              <h3 class="text-base font-bold text-slate-800">Manajemen Guru & Wali Kelas</h3>
+              <p class="text-xs text-slate-500">Atur akun login, role (Guru / Wali Kelas / Admin), mata pelajaran, dan kelas ampu/wali kelas.</p>
+            </div>
+
+            <form id="guruForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm pt-2 border-t border-slate-100">
+              <input type="hidden" name="id" />
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Role Akun</label>
+                <select id="guruRoleSelect" name="role" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                  <option value="Guru">Guru</option>
+                  <option value="Wali Kelas">Wali Kelas</option>
+                  <option value="Admin">Admin</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap</label>
+                <input type="text" name="nama_lengkap" placeholder="Nama Guru / Wali Kelas" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">NIP</label>
+                <input type="text" name="nip" placeholder="Opsional" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Username Login</label>
+                <input type="text" name="username" placeholder="cth: walas_7a" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+                <div class="relative">
+                  <input type="password" name="password" id="guruPasswordInput" placeholder="Isi password" class="w-full px-3 py-2 pr-10 rounded-xl border border-slate-300" />
+                  <button type="button" onclick="togglePasswordVisibility('guruPasswordInput', this)"
+                    class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-indigo-600 cursor-pointer" title="Tampilkan / Sembunyikan Password">
+                    <i class="fa-solid fa-eye"></i>
+                  </button>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Mata Pelajaran</label>
+                <select id="guruMapelSelect" name="mapel_kode" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white"></select>
+              </div>
+
+              <!-- Pilihan Khusus Role Wali Kelas: Membatasi Leger & Cetak Rapor Hanya untuk Kelasnya -->
+              <div id="walasKelasSingleWrap" class="hidden sm:col-span-2">
+                <label class="block text-xs font-semibold text-emerald-700 mb-1">Kelas Wali Kelas (Batas Leger & Cetak Rapor)</label>
+                <select id="guruKelasWaliSelect" name="kelas_wali" class="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50/40 font-semibold text-slate-800">
+                  <option value="">-- Pilih Kelas Wali Kelas --</option>
+                </select>
+              </div>
+
+              <div id="guruKelasAmpuWrap" class="sm:col-span-2 lg:col-span-4">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Kelas Ampu</label>
+                <div id="guruKelasAmpuPicker" class="flex flex-wrap gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50/70"></div>
+                <input type="hidden" id="guruKelasAmpuInput" name="kelas_ampu" />
+              </div>
+
+              <div class="sm:col-span-2 lg:col-span-4 flex justify-end gap-2">
+                <button type="button" id="resetGuruFormBtn" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 cursor-pointer">Reset</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer">
+                  <i class="fa-solid fa-user-plus mr-1"></i> Simpan Akun
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-3">
+            <h4 class="text-sm font-bold text-slate-800">Daftar Akun Guru, Wali Kelas & Admin</h4>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                    <th class="p-2.5">No</th>
+                    <th class="p-2.5">Nama / NIP</th>
+                    <th class="p-2.5">Username</th>
+                    <th class="p-2.5">Role</th>
+                    <th class="p-2.5">Mapel</th>
+                    <th class="p-2.5">Kelas Ampu / Wali</th>
+                    <th class="p-2.5 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="guruTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. INPUT NILAI INTRAKURIKULER -->
+        <section id="page-nilai_intra" class="page-view hidden space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-base font-bold text-slate-800">Input Nilai Intrakurikuler</h3>
+              <span id="nilaiPeriodeBadge" class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold">
+                Nilai ASTS Ganjil
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+              <select id="nilaiKelasSelect" class="px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                <option value="">-- Pilih Kelas --</option>
+              </select>
+              <select id="nilaiMapelSelect" class="px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                <option value="">-- Pilih Mapel --</option>
+              </select>
+            </div>
+            <p id="tpSummaryInfo" class="text-xs text-slate-500">Pilih Kelas dan Mata Pelajaran untuk menampilkan daftar siswa secara otomatis.</p>
+          </div>
+
+          <div id="nilaiMatrixContainer" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <h4 id="nilaiMatrixTitle" class="text-sm font-bold text-slate-800">Lembar Penilaian</h4>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="downloadTemplateIntraBtn" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer">
+                  <i class="fa-solid fa-download mr-1"></i> Template Excel
+                </button>
+                <label class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">
+                  <i class="fa-solid fa-file-excel mr-1"></i> Upload Excel
+                  <input type="file" id="importExcelIntraInput" accept=".xlsx,.xls,.csv" class="hidden" />
+                </label>
+                <button id="saveNilaiIntraBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer">
+                  <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Semua Nilai
+                </button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr id="nilaiTableHead" class="bg-slate-50 border-b border-slate-200 text-slate-600"></tr>
+                </thead>
+                <tbody id="nilaiTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. ADMINISTRASI RAPOR -->
+        <section id="page-ekskul_absen" class="page-view hidden space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-slate-800">Template & Upload Excel per Kelas</h3>
+                <p class="text-xs text-slate-500">Unduh atau unggah data per kelas untuk Kokurikuler, Ekstrakurikuler, Prestasi, dan Fisik/Kesehatan/Absen/Kepribadian/Catatan.</p>
+              </div>
+              <span id="admPeriodeBadge" class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold">
+                Adm ASTS Ganjil
+              </span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="batchKelasSelect" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+                <option value="">-- Pilih Kelas --</option>
+              </select>
+              <select id="batchPeriodeSelect" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+                <option value="ASTS_GANJIL">ASTS Ganjil</option>
+                <option value="ASAS_GANJIL">ASAS</option>
+                <option value="ASTS_GENAP">ASTS Genap</option>
+                <option value="ASAT_GENAP">ASAT</option>
+              </select>
+
+              <button type="button" id="downloadTemplateKokurikulerBtn" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer">
+                <i class="fa-solid fa-download mr-1"></i> Template Kokurikuler
+              </button>
+              <label class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer">
+                <i class="fa-solid fa-file-excel mr-1"></i> Upload Kokurikuler
+                <input type="file" id="importExcelKokurikulerInput" accept=".xlsx,.xls,.csv" class="hidden" />
+              </label>
+
+              <button type="button" id="downloadTemplateEkskulBtn" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer">
+                <i class="fa-solid fa-download mr-1"></i> Template Ekskul
+              </button>
+              <label class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer">
+                <i class="fa-solid fa-file-excel mr-1"></i> Upload Ekskul
+                <input type="file" id="importExcelEkskulInput" accept=".xlsx,.xls,.csv" class="hidden" />
+              </label>
+
+              <button type="button" id="downloadTemplatePrestasiBtn" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer">
+                <i class="fa-solid fa-download mr-1"></i> Template Prestasi
+              </button>
+              <label class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold cursor-pointer">
+                <i class="fa-solid fa-file-excel mr-1"></i> Upload Prestasi
+                <input type="file" id="importExcelPrestasiInput" accept=".xlsx,.xls,.csv" class="hidden" />
+              </label>
+
+              <button type="button" id="downloadTemplateAbsenBtn" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer">
+                <i class="fa-solid fa-download mr-1"></i> Template Fisik/Absen
+              </button>
+              <label class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">
+                <i class="fa-solid fa-file-excel mr-1"></i> Upload Fisik/Absen
+                <input type="file" id="importExcelAbsenInput" accept=".xlsx,.xls,.csv" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Kokurikuler -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
+              <h3 class="text-base font-bold text-slate-800">Kokurikuler</h3>
+              <form id="kokurikulerForm" class="space-y-3 text-sm">
+                <select id="kokurikulerSiswaSelect" name="siswa_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white"></select>
+                <select name="periode_rapor" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                  <option value="ASTS_GANJIL">ASTS Ganjil</option>
+                  <option value="ASAS_GANJIL">ASAS</option>
+                  <option value="ASTS_GENAP">ASTS Genap</option>
+                  <option value="ASAT_GENAP">ASAT</option>
+                </select>
+                <input type="text" name="dimensi" placeholder="Dimensi Profil (cth: Bergotong Royong)" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                <textarea name="keterangan" rows="2" placeholder="Keterangan capaian kokurikuler..." required class="w-full px-3 py-2 rounded-xl border border-slate-300"></textarea>
+                <button type="submit" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer">
+                  Simpan Kokurikuler
+                </button>
+              </form>
+              <div class="overflow-x-auto max-h-52">
+                <table class="w-full text-left text-xs border-collapse">
+                  <thead><tr class="bg-slate-50 border-b"><th class="p-2">Siswa</th><th class="p-2">Dimensi</th><th class="p-2">Keterangan</th><th class="p-2"></th></tr></thead>
+                  <tbody id="kokurikulerTableBody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Ekstrakurikuler -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
+              <h3 class="text-base font-bold text-slate-800">Ekstrakurikuler</h3>
+              <form id="ekskulForm" class="space-y-3 text-sm">
+                <select id="ekskulSiswaSelect" name="siswa_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white"></select>
+                <select name="periode_rapor" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                  <option value="ASTS_GANJIL">ASTS Ganjil</option>
+                  <option value="ASAS_GANJIL">ASAS</option>
+                  <option value="ASTS_GENAP">ASTS Genap</option>
+                  <option value="ASAT_GENAP">ASAT</option>
+                </select>
+                <input type="text" name="nama_ekskul" placeholder="Nama Ekstrakurikuler (cth: Pramuka)" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                <select name="predikat" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                  <option value="Sangat Baik">Sangat Baik</option>
+                  <option value="Baik">Baik</option>
+                  <option value="Cukup">Cukup</option>
+                </select>
+                <textarea name="keterangan" rows="2" placeholder="Keterangan kegiatan..." class="w-full px-3 py-2 rounded-xl border border-slate-300"></textarea>
+                <button type="submit" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer">
+                  Simpan Ekskul
+                </button>
+              </form>
+              <div class="overflow-x-auto max-h-52">
+                <table class="w-full text-left text-xs border-collapse">
+                  <thead><tr class="bg-slate-50 border-b"><th class="p-2">Siswa</th><th class="p-2">Periode</th><th class="p-2">Ekskul</th><th class="p-2">Predikat</th><th class="p-2"></th></tr></thead>
+                  <tbody id="ekskulTableBody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Prestasi -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
+              <h3 class="text-base font-bold text-slate-800">Prestasi</h3>
+              <form id="prestasiForm" class="space-y-3 text-sm">
+                <select id="prestasiSiswaSelect" name="siswa_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white"></select>
+                <select name="periode_rapor" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                  <option value="ASTS_GANJIL">ASTS Ganjil</option>
+                  <option value="ASAS_GANJIL">ASAS</option>
+                  <option value="ASTS_GENAP">ASTS Genap</option>
+                  <option value="ASAT_GENAP">ASAT</option>
+                </select>
+                <input type="text" name="nama_prestasi" placeholder="Jenis / Nama Prestasi" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                <textarea name="keterangan" rows="2" placeholder="Keterangan tingkat / kejuaraan..." class="w-full px-3 py-2 rounded-xl border border-slate-300"></textarea>
+                <button type="submit" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer">
+                  Simpan Prestasi
+                </button>
+              </form>
+              <div class="overflow-x-auto max-h-52">
+                <table class="w-full text-left text-xs border-collapse">
+                  <thead><tr class="bg-slate-50 border-b"><th class="p-2">Siswa</th><th class="p-2">Prestasi</th><th class="p-2">Keterangan</th><th class="p-2"></th></tr></thead>
+                  <tbody id="prestasiTableBody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fisik, Kesehatan, Absensi, Kepribadian & Catatan Wali Kelas -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
+            <h3 class="text-base font-bold text-slate-800">Tinggi/Berat Badan, Kesehatan, Ketidakhadiran, Kepribadian & Catatan Wali Kelas</h3>
+            <form id="absenForm" class="space-y-4 text-sm">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                <select id="absenSiswaSelect" name="siswa_id" required class="px-3 py-2 rounded-xl border border-slate-300 bg-white sm:col-span-2"></select>
+                <select id="absenPeriodeSelect" name="periode_rapor" class="px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                  <option value="ASTS_GANJIL">ASTS Ganjil</option>
+                  <option value="ASAS_GANJIL">ASAS</option>
+                  <option value="ASTS_GENAP">ASTS Genap</option>
+                  <option value="ASAT_GENAP">ASAT</option>
+                </select>
+                <input type="number" name="sakit" min="0" placeholder="Sakit (hari)" class="px-3 py-2 rounded-xl border border-slate-300" />
+                <input type="number" name="izin" min="0" placeholder="Izin (hari)" class="px-3 py-2 rounded-xl border border-slate-300" />
+                <input type="number" name="alpa" min="0" placeholder="Alpa (hari)" class="px-3 py-2 rounded-xl border border-slate-300" />
+                <input type="text" name="tinggi_badan" placeholder="Tinggi Badan (cth: 145 cm)" class="px-3 py-2 rounded-xl border border-slate-300" />
+                <input type="text" name="berat_badan" placeholder="Berat Badan (cth: 38 kg)" class="px-3 py-2 rounded-xl border border-slate-300" />
+                <input type="text" name="kesehatan_pendengaran" placeholder="Pendengaran (cth: Normal)" class="px-3 py-2 rounded-xl border border-slate-300" />
+                <input type="text" name="kesehatan_penglihatan" placeholder="Penglihatan (cth: Normal)" class="px-3 py-2 rounded-xl border border-slate-300" />
+                <input type="text" name="kesehatan_gigi" placeholder="Gigi (cth: Baik)" class="px-3 py-2 rounded-xl border border-slate-300" />
+                <input type="text" name="kondisi_fisik" placeholder="Kesehatan Lainnya" class="px-3 py-2 rounded-xl border border-slate-300" />
+                <select name="kepribadian_sikap" class="px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                  <option value="A">Kepribadian: A</option>
+                  <option value="B">Kepribadian: B</option>
+                  <option value="C">Kepribadian: C</option>
+                  <option value="D">Kepribadian: D</option>
+                </select>
+                <select name="kepribadian_kerajinan" class="px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                  <option value="A">Kerajinan: A</option>
+                  <option value="B">Kerajinan: B</option>
+                  <option value="C">Kerajinan: C</option>
+                  <option value="D">Kerajinan: D</option>
+                </select>
+                <select name="kepribadian_kerapian" class="px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                  <option value="A">Kerapihan: A</option>
+                  <option value="B">Kerapihan: B</option>
+                  <option value="C">Kerapihan: C</option>
+                  <option value="D">Kerapihan: D</option>
+                </select>
+                <select name="kepribadian_akhlak" class="px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                  <option value="A">Kebersihan: A</option>
+                  <option value="B">Kebersihan: B</option>
+                  <option value="C">Kebersihan: C</option>
+                  <option value="D">Kebersihan: D</option>
+                </select>
+              </div>
+              <textarea name="catatan_walas" rows="2" placeholder="Catatan wali kelas untuk rapor..." class="w-full px-3 py-2 rounded-xl border border-slate-300"></textarea>
+              <div class="flex justify-end">
+                <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer">
+                  Simpan Data Rapor Siswa
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- 9. LEGER NILAI KELAS -->
+        <section id="page-rekap_kelas" class="page-view hidden space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-base font-bold text-slate-800">Leger Nilai Akhir per Kelas</h3>
+              <span id="legerPeriodeBadge" class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold">
+                Leger ASTS Ganjil
+              </span>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <select id="rekapKelasSelect" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                <option value="">-- Pilih Kelas --</option>
+              </select>
+              <select id="rekapPeriodeSelect" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                <option value="ASTS_GANJIL">ASTS Ganjil</option>
+                <option value="ASAS_GANJIL">ASAS</option>
+                <option value="ASTS_GENAP">ASTS Genap</option>
+                <option value="ASAT_GENAP">ASAT</option>
+              </select>
+              <button id="renderRekapKelasBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer">
+                Tampilkan Leger
+              </button>
+              <button id="exportRekapExcelBtn" disabled class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-xs font-semibold cursor-pointer">
+                <i class="fa-solid fa-file-excel mr-1"></i> Unduh Excel (.xlsx)
+              </button>
+            </div>
+            <p id="rekapInfoText" class="text-xs text-slate-500"></p>
+          </div>
+
+          <div id="rekapTableCard" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr id="rekapTableHead" class="bg-slate-50 border-b border-slate-200 text-slate-600"></tr>
+              </thead>
+              <tbody id="rekapTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 10. CETAK RAPOR A4 -->
+        <section id="page-cetak_rapor" class="page-view hidden space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4 no-print">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-base font-bold text-slate-800">Cetak Rapor (A4)</h3>
+              <span id="cetakPeriodeBadge" class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold">
+                Rapor ASTS Ganjil
+              </span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-sm">
+              <select id="cetakKelasSelect" class="px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                <option value="">-- Pilih Kelas --</option>
+              </select>
+              <select id="cetakSiswaSelect" class="px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                <option value="">-- Pilih Siswa --</option>
+              </select>
+              <select id="cetakPeriodeSelect" class="px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                <option value="ASTS_GANJIL">ASTS Ganjil</option>
+                <option value="ASAS_GANJIL">ASAS</option>
+                <option value="ASTS_GENAP">ASTS Genap</option>
+                <option value="ASAT_GENAP">ASAT</option>
+              </select>
+              <select id="cetakJenisSelect" class="px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                <option value="rapor">Rapor Lengkap</option>
+                <option value="kokurikuler">Lembar Kokurikuler</option>
+              </select>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="renderRaporBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer">
+                Preview Rapor Siswa
+              </button>
+              <button id="renderAllKelasRaporBtn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold cursor-pointer">
+                Preview 1 Kelas
+              </button>
+              <button id="printRaporBtn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">
+                <i class="fa-solid fa-print mr-1"></i> Cetak / Simpan PDF
+              </button>
+            </div>
+          </div>
+
+          <div id="raporPrintArea" class="rapor-sheet bg-white rounded-2xl border border-slate-200 p-8 shadow-2xs max-w-4xl mx-auto">
+            <p class="text-center text-sm text-slate-400 py-12 no-print">Pilih kelas dan siswa, lalu klik <b>Preview Rapor Siswa</b>.</p>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
 <script>
     /**
      * FRONTEND RAPOR SMPIT DAUROH
