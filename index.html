@@ -363,7 +363,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-4">
               <div>
                 <h3 class="text-base font-bold text-slate-800">Identitas Sekolah & Pengaturan Titimangsa Rapor</h3>
-                <p class="text-xs text-slate-500 mt-0.5">Atur identitas sekolah, periode rapor aktif, daftar kelas, dan tanggal rapor per periode.</p>
+                <p class="text-xs text-slate-500 mt-0.5">Atur identitas sekolah, pilihan semester/periode aktif, daftar kelas, dan tanggal rapor per periode.</p>
               </div>
             </div>
 
@@ -411,14 +411,30 @@
                   <label class="block text-xs font-semibold text-slate-600 mb-1">Tahun Ajaran</label>
                   <input type="text" name="tahun_ajaran" placeholder="2026/2027" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
                 </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Pilihan Semester / Periode Aktif</label>
-                  <select id="periodeAktifSelect" name="periode_aktif" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold text-indigo-700">
-                    <option value="ASTS_GANJIL">ASTS Ganjil</option>
-                    <option value="ASAS">ASAS</option>
-                    <option value="ASTS_GENAP">ASTS Genap</option>
-                    <option value="ASAT">ASAT</option>
-                  </select>
+                <div class="md:col-span-2">
+                  <label class="block text-xs font-semibold text-slate-600 mb-1.5">Pilihan Semester / Periode Aktif</label>
+                  <div id="periodeAktifCheckboxGroup" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50/70">
+                    <label class="flex items-center gap-2 px-3 py-2 rounded-lg bg-white border border-slate-200 hover:border-indigo-400 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+                      <input type="checkbox" name="periode_aktif_cb" value="ASTS_GANJIL" class="periode-aktif-cb rounded text-indigo-600 focus:ring-indigo-500" />
+                      <span>ASTS Ganjil</span>
+                    </label>
+                    <label class="flex items-center gap-2 px-3 py-2 rounded-lg bg-white border border-slate-200 hover:border-indigo-400 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+                      <input type="checkbox" name="periode_aktif_cb" value="ASAS_GANJIL" class="periode-aktif-cb rounded text-indigo-600 focus:ring-indigo-500" />
+                      <span>ASAS</span>
+                    </label>
+                    <label class="flex items-center gap-2 px-3 py-2 rounded-lg bg-white border border-slate-200 hover:border-indigo-400 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+                      <input type="checkbox" name="periode_aktif_cb" value="ASTS_GENAP" class="periode-aktif-cb rounded text-indigo-600 focus:ring-indigo-500" />
+                      <span>ASTS Genap</span>
+                    </label>
+                    <label class="flex items-center gap-2 px-3 py-2 rounded-lg bg-white border border-slate-200 hover:border-indigo-400 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+                      <input type="checkbox" name="periode_aktif_cb" value="ASAT_GENAP" class="periode-aktif-cb rounded text-indigo-600 focus:ring-indigo-500" />
+                      <span>ASAT Genap</span>
+                    </label>
+                  </div>
+                  <input type="hidden" id="periodeAktifHidden" name="periode_aktif" value="ASTS_GANJIL" />
+                  <p id="periodeAktifHelperText" class="text-[11px] text-indigo-700 font-medium mt-1.5">
+                    ASTS Ganjil aktif: hanya menu ASTS Ganjil yang ditampilkan (ASAS, ASTS Genap, dan ASAT disembunyikan).
+                  </p>
                 </div>
                 <div class="md:col-span-2">
                   <label class="block text-xs font-semibold text-slate-600 mb-1">Logo Sekolah (Tampil di Header Rapor)</label>
@@ -1101,6 +1117,8 @@
      */
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxkXZ8vtSByf3kY2eS5MiKkfUvZEp1Giqf6Z0H5orOJ4w3RfwLaWtksYVOVXtcduoA1/exec";
 
+    const PERIODE_ORDER = ["ASTS_GANJIL", "ASAS_GANJIL", "ASTS_GENAP", "ASAT_GENAP"];
+
     const PERIODE_CONFIG = {
       ASTS_GANJIL: {
         key: "ASTS_GANJIL",
@@ -1169,39 +1187,116 @@
       if (v === "ASTS_GANJIL" || v === "ASTS GANJIL") return "ASTS_GANJIL";
       if (v === "ASAS" || v === "ASAS_GANJIL" || v === "ASAS GANJIL") return "ASAS_GANJIL";
       if (v === "ASTS_GENAP" || v === "ASTS GENAP") return "ASTS_GENAP";
-      if (v === "ASAT" || v === "ASAT_GENAP" || v === "ASAT GENAP") return "ASAT_GENAP";
-      return "ALL";
+      if (v === "ASAT" || v === "ASAT_GENAP" || v === "ASAT GENAP" || v === "ALL") return "ASAT_GENAP";
+      return "ASTS_GANJIL";
+    }
+
+    function getAllowedPeriodeKeysByCutoff(cutoffKey) {
+      const norm = normalizePeriodeAktifKey(cutoffKey);
+      const idx = PERIODE_ORDER.indexOf(norm);
+      if (idx === -1) return ["ASTS_GANJIL"];
+      return PERIODE_ORDER.slice(0, idx + 1);
     }
 
     function getActivePeriodeSetting() {
       const sek = AppState.data.sekolah || {};
       const raw = sek.periode_aktif || "";
-      if (!String(raw).trim()) return "ALL";
+      if (!String(raw).trim()) return "ASTS_GANJIL";
       return normalizePeriodeAktifKey(raw);
+    }
+
+    function getCheckedPeriodeCutoffFromForm() {
+      const checked = Array.from(document.querySelectorAll(".periode-aktif-cb:checked")).map(cb => cb.value);
+      if (!checked.length) return "ASTS_GANJIL";
+      let maxIdx = 0;
+      checked.forEach(k => {
+        const idx = PERIODE_ORDER.indexOf(normalizePeriodeAktifKey(k));
+        if (idx > maxIdx) maxIdx = idx;
+      });
+      return PERIODE_ORDER[maxIdx];
+    }
+
+    function syncPeriodeCheckboxGroupUI(cutoffKey) {
+      const norm = normalizePeriodeAktifKey(cutoffKey);
+      const allowedList = getAllowedPeriodeKeysByCutoff(norm);
+      const maxIdx = PERIODE_ORDER.indexOf(norm);
+
+      document.querySelectorAll(".periode-aktif-cb").forEach((cb, idx) => {
+        cb.checked = idx <= maxIdx;
+      });
+
+      const hiddenEl = document.getElementById("periodeAktifHidden");
+      if (hiddenEl) hiddenEl.value = norm;
+
+      const helperEl = document.getElementById("periodeAktifHelperText");
+      if (helperEl) {
+        if (norm === "ASTS_GANJIL") {
+          helperEl.textContent = "ASTS Ganjil aktif: hanya menu ASTS Ganjil yang ditampilkan (ASAS, ASTS Genap, dan ASAT disembunyikan).";
+        } else if (norm === "ASAS_GANJIL") {
+          helperEl.textContent = "ASAS aktif: menu ASTS Ganjil dan ASAS ditampilkan (ASTS Genap dan ASAT disembunyikan).";
+        } else if (norm === "ASTS_GENAP") {
+          helperEl.textContent = "ASTS Genap aktif: menu ASTS Ganjil, ASAS, dan ASTS Genap ditampilkan (ASAT disembunyikan).";
+        } else {
+          helperEl.textContent = "ASAT Genap aktif: semua menu (ASTS Ganjil, ASAS, ASTS Genap, dan ASAT) ditampilkan.";
+        }
+      }
+
+      AppState.data.sekolah = {
+        ...(AppState.data.sekolah || {}),
+        periode_aktif: norm
+      };
+      applyActivePeriodeMenuVisibility();
+      updatePeriodBadge();
+      return allowedList;
+    }
+
+    function handlePeriodeCheckboxChange(clickedCb) {
+      const clickedKey = normalizePeriodeAktifKey(clickedCb.value);
+      const clickedIdx = PERIODE_ORDER.indexOf(clickedKey);
+
+      if (!clickedCb.checked) {
+        if (clickedIdx === 0) {
+          syncPeriodeCheckboxGroupUI("ASTS_GANJIL");
+        } else {
+          syncPeriodeCheckboxGroupUI(PERIODE_ORDER[clickedIdx - 1]);
+        }
+      } else {
+        syncPeriodeCheckboxGroupUI(clickedKey);
+      }
     }
 
     function isPeriodeMenuVisible(menuPeriodeKey) {
       const activeSetting = getActivePeriodeSetting();
-      if (activeSetting === "ALL") return true;
-      return activeSetting === menuPeriodeKey;
+      const allowedKeys = getAllowedPeriodeKeysByCutoff(activeSetting);
+      return allowedKeys.includes(menuPeriodeKey);
     }
 
     function applyActivePeriodeMenuVisibility() {
       const activeSetting = getActivePeriodeSetting();
+      const allowedKeys = getAllowedPeriodeKeysByCutoff(activeSetting);
+
       document.querySelectorAll(".periode-menu-item").forEach(btn => {
         const pKey = btn.dataset.periodeMenu;
-        const visible = activeSetting === "ALL" || activeSetting === pKey;
+        const visible = allowedKeys.includes(pKey);
         btn.classList.toggle("hidden", !visible);
       });
 
-      if (activeSetting !== "ALL") {
-        const pMeta = getPeriodeMeta(activeSetting);
-        AppState.activePeriode = pMeta.key;
-        const pagePeriodeSelects = ["batchPeriodeSelect", "rekapPeriodeSelect", "cetakPeriodeSelect", "absenPeriodeSelect"];
-        pagePeriodeSelects.forEach(id => {
-          const sel = document.getElementById(id);
-          if (sel) sel.value = pMeta.key;
+      const periodeSelectIds = ["batchPeriodeSelect", "rekapPeriodeSelect", "cetakPeriodeSelect", "absenPeriodeSelect"];
+      periodeSelectIds.forEach(id => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        Array.from(sel.options).forEach(opt => {
+          const isAllowed = allowedKeys.includes(opt.value);
+          opt.hidden = !isAllowed;
+          opt.disabled = !isAllowed;
         });
+        if (!allowedKeys.includes(sel.value)) {
+          sel.value = allowedKeys[allowedKeys.length - 1] || "ASTS_GANJIL";
+        }
+      });
+
+      if (!allowedKeys.includes(AppState.activePeriode)) {
+        AppState.activePeriode = allowedKeys[allowedKeys.length - 1] || "ASTS_GANJIL";
       }
     }
 
@@ -1644,9 +1739,11 @@
 
   function syncPeriodeControlsForPage(pageKey, periodeKey) {
       const activeSetting = getActivePeriodeSetting();
-      const effectivePeriode = activeSetting !== "ALL"
-        ? activeSetting
-        : (periodeKey || AppState.activePeriode || "ASTS_GANJIL");
+      const allowedKeys = getAllowedPeriodeKeysByCutoff(activeSetting);
+      let effectivePeriode = periodeKey || AppState.activePeriode || allowedKeys[0] || "ASTS_GANJIL";
+      if (!allowedKeys.includes(effectivePeriode)) {
+        effectivePeriode = allowedKeys[allowedKeys.length - 1] || "ASTS_GANJIL";
+      }
       const pMeta = getPeriodeMeta(effectivePeriode);
       AppState.activePeriode = pMeta.key;
 
@@ -1725,9 +1822,10 @@
       }
 
       const activeSetting = getActivePeriodeSetting();
-      let targetPeriode = periodeKey || AppState.activePeriode || "ASTS_GANJIL";
-      if (activeSetting !== "ALL" && periodeKey && activeSetting !== periodeKey) {
-        targetPeriode = activeSetting;
+      const allowedKeys = getAllowedPeriodeKeysByCutoff(activeSetting);
+      let targetPeriode = periodeKey || AppState.activePeriode || allowedKeys[0] || "ASTS_GANJIL";
+      if (!allowedKeys.includes(targetPeriode)) {
+        targetPeriode = allowedKeys[allowedKeys.length - 1] || "ASTS_GANJIL";
       }
 
       AppState.activePage = pageKey;
@@ -1783,7 +1881,7 @@
     function updatePeriodBadge() {
       const s = AppState.data.sekolah || {};
       const activeSetting = getActivePeriodeSetting();
-      const periodeLabel = activeSetting === "ALL" ? "Semua Periode Aktif" : getPeriodeMeta(activeSetting).shortLabel;
+      const periodeLabel = getPeriodeMeta(activeSetting).shortLabel;
       document.getElementById("activePeriodBadge").textContent =
         `${s.nama_sekolah || "Sekolah"} • TP ${s.tahun_ajaran || "-"} • ${periodeLabel}`;
     }
@@ -1909,7 +2007,7 @@
 
       const s = sekolah || {};
       const activeSetting = getActivePeriodeSetting();
-      const periodeAktifText = activeSetting === "ALL" ? "Semua Periode" : getPeriodeMeta(activeSetting).shortLabel;
+      const periodeAktifText = getPeriodeMeta(activeSetting).shortLabel;
       const infoRows = [
         ["Nama Sekolah", s.nama_sekolah || "-"],
         ["NPSN", s.npsn || "-"],
@@ -1941,13 +2039,10 @@
       const form = document.getElementById("sekolahForm");
       const s = AppState.data.sekolah || {};
       Array.from(form.elements).forEach(el => {
-        if (el.name && s[el.name] !== undefined) el.value = s[el.name];
+        if (el.name && el.name !== "periode_aktif_cb" && s[el.name] !== undefined) el.value = s[el.name];
       });
-      const normAktif = normalizePeriodeAktifKey(s.periode_aktif || "");
-      const pSel = document.getElementById("periodeAktifSelect");
-      if (pSel) {
-        pSel.value = normAktif === "ALL" ? "ASTS_GANJIL" : normAktif;
-      }
+      const normAktif = normalizePeriodeAktifKey(s.periode_aktif || "ASTS_GANJIL");
+      syncPeriodeCheckboxGroupUI(normAktif);
       AppState.masterKelasDraft = getMasterClassList();
       renderMasterKelasTags();
       updateLogoSekolahPreview(s.logo_sekolah || "");
@@ -4161,6 +4256,10 @@
     }
 
     document.addEventListener("DOMContentLoaded", () => {
+      document.querySelectorAll(".periode-aktif-cb").forEach(cb => {
+        cb.addEventListener("change", () => handlePeriodeCheckboxChange(cb));
+      });
+
       document.getElementById("loginForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         const username = document.getElementById("loginUsername").value.trim();
@@ -4275,11 +4374,15 @@
       document.getElementById("sekolahForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         renderMasterKelasTags();
+        const pAktif = getCheckedPeriodeCutoffFromForm();
+        syncPeriodeCheckboxGroupUI(pAktif);
+
         const fd = new FormData(e.target);
         const record = Object.fromEntries(fd.entries());
+        delete record.periode_aktif_cb;
         record.id = (AppState.data.sekolah && AppState.data.sekolah.id) || "SEK-001";
-        const pAktif = normalizePeriodeAktifKey(record.periode_aktif);
         record.periode_aktif = pAktif;
+
         if (pAktif === "ASTS_GANJIL" || pAktif === "ASAS_GANJIL") {
           record.semester = "Ganjil";
           if (pAktif === "ASTS_GANJIL" && record.tanggal_rapor_asts_ganjil) {
