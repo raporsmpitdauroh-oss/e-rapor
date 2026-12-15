@@ -353,21 +353,18 @@
               </div>
             </div>
 
-            <form id="siswaForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-sm">
+            <form id="siswaForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
               <input type="hidden" name="id" />
               <input name="nis" type="text" placeholder="NIS" required class="px-3 py-2 rounded-xl border border-slate-300" />
               <input name="nisn" type="text" placeholder="NISN (10 digit)" required class="px-3 py-2 rounded-xl border border-slate-300" />
-              <input name="nama_lengkap" type="text" placeholder="Nama Lengkap Siswa" required class="px-3 py-2 rounded-xl border border-slate-300 lg:col-span-2" />
+              <input name="nama_lengkap" type="text" placeholder="Nama Lengkap Siswa" required class="px-3 py-2 rounded-xl border border-slate-300 sm:col-span-2" />
               <select name="jk" class="px-3 py-2 rounded-xl border border-slate-300">
                 <option value="L">Laki-laki (L)</option>
                 <option value="P">Perempuan (P)</option>
               </select>
               <input name="kelas" type="text" placeholder="Kelas (cth: VII A)" required class="px-3 py-2 rounded-xl border border-slate-300" />
-              <input name="fase" type="text" value="Fase D" readonly class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-500" />
-              <input name="nama_ortu" type="text" placeholder="Nama Orang Tua / Wali" class="px-3 py-2 rounded-xl border border-slate-300" />
-              <input name="pekerjaan_ortu" type="text" placeholder="Pekerjaan Ortu" class="px-3 py-2 rounded-xl border border-slate-300" />
-              <input name="alamat_ortu" type="text" placeholder="Alamat Ortu" class="px-3 py-2 rounded-xl border border-slate-300" />
-              <div class="sm:col-span-2 lg:col-span-5 flex gap-2">
+              <input name="fase" type="text" value="Fase D" readonly class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-500 sm:col-span-2" />
+              <div class="sm:col-span-2 lg:col-span-4 flex gap-2">
                 <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold cursor-pointer">
                   <i class="fa-solid fa-plus mr-1"></i> Simpan Siswa
                 </button>
@@ -397,7 +394,6 @@
                     <th class="p-2.5">Nama Lengkap</th>
                     <th class="p-2.5">L/P</th>
                     <th class="p-2.5">Kelas</th>
-                    <th class="p-2.5">Orang Tua/Wali</th>
                     <th class="p-2.5 text-center">Aksi</th>
                   </tr>
                 </thead>
@@ -1052,13 +1048,12 @@
           <td class="p-2.5 font-medium">${s.nama_lengkap}</td>
           <td class="p-2.5">${s.jk}</td>
           <td class="p-2.5">${s.kelas}</td>
-          <td class="p-2.5">${s.nama_ortu || "-"}</td>
           <td class="p-2.5 text-center space-x-1">
             <button onclick="editSiswa('${s.id}')" class="px-2 py-1 rounded bg-amber-100 text-amber-800 hover:bg-amber-200 cursor-pointer"><i class="fa-solid fa-pen"></i></button>
             <button onclick="deleteItem('Siswa', '${s.id}')" class="px-2 py-1 rounded bg-rose-100 text-rose-700 hover:bg-rose-200 cursor-pointer"><i class="fa-solid fa-trash"></i></button>
           </td>
         </tr>
-      `).join("") || `<tr><td colspan="7" class="p-4 text-center text-slate-400">Belum ada data siswa.</td></tr>`;
+      `).join("") || `<tr><td colspan="6" class="p-4 text-center text-slate-400">Belum ada data siswa.</td></tr>`;
     }
 
     function editSiswa(id) {
@@ -1551,7 +1546,7 @@
             <p>Mengetahui,</p>
             <p>Orang Tua / Wali</p>
             <div class="h-16"></div>
-            <p class="font-bold underline">${siswa.nama_ortu || "...................."}</p>
+            <p class="font-bold underline">....................</p>
           </div>
           <div>
             <p>&nbsp;</p>
@@ -1748,10 +1743,7 @@
           nama_lengkap: "Ahmad Pratama",
           jk: "L",
           kelas: "VII A",
-          fase: "Fase D",
-          nama_ortu: "Hendra Pratama",
-          pekerjaan_ortu: "Wiraswasta",
-          alamat_ortu: "Tangerang"
+          fase: "Fase D"
         }];
         const ws = XLSX.utils.json_to_sheet(sample);
         const wb = XLSX.utils.book_new();
@@ -1774,10 +1766,7 @@
             nama_lengkap: String(r.nama_lengkap || "").trim(),
             jk: String(r.jk || "L").trim().toUpperCase(),
             kelas: String(r.kelas || "").trim(),
-            fase: "Fase D",
-            nama_ortu: String(r.nama_ortu || ""),
-            pekerjaan_ortu: String(r.pekerjaan_ortu || ""),
-            alamat_ortu: String(r.alamat_ortu || "")
+            fase: "Fase D"
           }));
           if (!records.length) throw new Error("Tidak ada baris valid dengan kolom nama_lengkap.");
 
