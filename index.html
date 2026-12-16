@@ -36,7 +36,7 @@
       body {
         background: #ffffff !important;
         color: #000000 !important;
-        font-size: 10pt;
+        font-size: 12pt !important;
       }
 
       .no-print, #sidebar, #topbar, #loginView, #loadingOverlay {
@@ -58,6 +58,17 @@
         margin: 0 !important;
         width: 100% !important;
         max-width: 100% !important;
+        font-size: 12pt !important;
+      }
+
+      .rapor-sheet .rapor-table,
+      .rapor-sheet .rapor-table th,
+      .rapor-sheet .rapor-table td,
+      .rapor-sheet p,
+      .rapor-sheet div,
+      .rapor-sheet span,
+      .rapor-sheet table {
+        font-size: 12pt !important;
       }
 
       .rapor-page-break {
@@ -78,12 +89,13 @@
     .rapor-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 9.5pt;
+      font-size: 12pt;
     }
     .rapor-table th, .rapor-table td {
       border: 1px solid #1e293b;
       padding: 5px 7px;
       vertical-align: middle;
+      font-size: 12pt;
     }
     .rapor-table td.top-align {
       vertical-align: top;
@@ -3799,64 +3811,90 @@
       return `Kepala ${cleanNama}`;
     }
 
-    // KOP RAPOR A4: ASTS -> LOGO KIRI ATAS; ASAS & ASAT -> LOGO TENGAH ATAS
+    function getRaporSemesterText(periodeKey) {
+      return periodeKey === "ASTS_GANJIL" ? "Ganjil" : getPeriodeMeta(periodeKey).semester;
+    }
+
+    // KOP & IDENTITAS RAPOR A4 (FONT 12pt)
     function buildRaporHeaderAndIdentitasHtml(siswa, periodeKey) {
       const sek = AppState.data.sekolah || {};
       const ta = sek.tahun_ajaran || "2026/2027";
       const periodeMeta = getPeriodeMeta(periodeKey);
-      const sem = periodeMeta.semester;
+      const semText = getRaporSemesterText(periodeKey);
+      const namaSekolah = sek.nama_sekolah || "SMPIT DAUROH";
       const alamatSekolah = sek.alamat || "Jl. Raya Kukun-Daon Km. 01 Ds. Sukatani Kec. Rajeg Kab. Tangerang";
       const hasLogo = Boolean(sek.logo_sekolah && String(sek.logo_sekolah).trim());
 
-      let kopHtml = "";
-      if (periodeMeta.logoPosition === "center") {
-        // ASAS & ASAT: logo di bagian tengah atas di atas kop sekolah
-        kopHtml = `
+      if (periodeMeta.mode === "ASTS") {
+        // ASTS: Kop & Identitas sesuai format NIS / Kelas, NISN / Semester, NAMA
+        return `
           <div class="border-b-2 border-slate-800 pb-3 mb-3 text-center">
             ${hasLogo ? `
               <div class="flex justify-center mb-2">
                 <img src="${sek.logo_sekolah}" alt="Logo Sekolah" class="w-16 h-16 object-contain" />
               </div>
             ` : ""}
-            <div class="text-sm font-bold uppercase leading-snug">${sek.nama_sekolah || "SMPIT DAUROH"}</div>
-            <div class="text-xs font-semibold uppercase leading-snug">LAPORAN HASIL BELAJAR • ${periodeMeta.label}</div>
-            <div class="text-[9pt] text-slate-600 mt-0.5">${alamatSekolah}</div>
+            <div class="font-bold uppercase leading-snug" style="font-size: 12pt;">LEMBAR HASIL ASESMEN SUMATIF TENGAH SEMESTER</div>
+            <div class="font-bold uppercase leading-snug" style="font-size: 12pt;">${namaSekolah}</div>
+            <div class="font-bold uppercase leading-snug" style="font-size: 12pt;">TAHUN AJARAN ${ta}</div>
           </div>
-        `;
-      } else {
-        // ASTS Ganjil & ASTS Genap: logo di sebelah kiri atas sejajar kop sekolah
-        kopHtml = `
-          <div class="flex items-center gap-4 border-b-2 border-slate-800 pb-3 mb-3">
-            ${hasLogo ? `
-              <img src="${sek.logo_sekolah}" alt="Logo Sekolah" class="w-16 h-16 object-contain shrink-0" />
-            ` : ""}
-            <div class="${hasLogo ? "flex-1 text-left" : "w-full text-center"} leading-snug">
-              <div class="text-sm font-bold uppercase">${sek.nama_sekolah || "SMPIT DAUROH"}</div>
-              <div class="text-xs font-semibold uppercase">LAPORAN HASIL BELAJAR • ${periodeMeta.label}</div>
-              <div class="text-[9pt] text-slate-600 mt-0.5">${alamatSekolah}</div>
-            </div>
-          </div>
+
+          <table class="w-full mb-4" style="font-size: 12pt;">
+            <tr>
+              <td class="py-0.5 w-24">NIS</td>
+              <td class="py-0.5">: ${siswa.nis || "-"}</td>
+              <td class="py-0.5 w-28">Kelas</td>
+              <td class="py-0.5">: ${siswa.kelas || "-"}</td>
+            </tr>
+            <tr>
+              <td class="py-0.5">NISN</td>
+              <td class="py-0.5">: ${siswa.nisn || "-"}</td>
+              <td class="py-0.5">Semester</td>
+              <td class="py-0.5">: ${semText}</td>
+            </tr>
+            <tr>
+              <td class="py-0.5">NAMA</td>
+              <td colspan="3" class="py-0.5 font-bold">: ${siswa.nama_lengkap || "-"}</td>
+            </tr>
+          </table>
         `;
       }
 
+      // ASAS & ASAT: Kop LAPORAN CAPAIAN KOMPETENSI MURID & tabel identitas 2 kolom
       return `
-        ${kopHtml}
-        <table class="w-full text-[9.5pt] mb-4">
+        <div class="border-b-2 border-slate-800 pb-3 mb-3 text-center">
+          ${hasLogo ? `
+            <div class="flex justify-center mb-2">
+              <img src="${sek.logo_sekolah}" alt="Logo Sekolah" class="w-16 h-16 object-contain" />
+            </div>
+          ` : ""}
+          <div class="font-bold uppercase leading-snug" style="font-size: 12pt;">LAPORAN CAPAIAN KOMPETENSI MURID</div>
+        </div>
+
+        <table class="w-full mb-4" style="font-size: 12pt;">
           <tr>
-            <td class="py-0.5 w-24">Nama Murid</td>
+            <td class="py-0.5 w-28">Nama</td>
             <td class="py-0.5 font-bold">: ${siswa.nama_lengkap || "-"}</td>
-            <td class="py-0.5 w-24">Kelas</td>
+            <td class="py-0.5 w-32">Kelas</td>
             <td class="py-0.5">: ${siswa.kelas || "-"}</td>
           </tr>
           <tr>
-            <td class="py-0.5">NIS / NISN</td>
+            <td class="py-0.5">NIS/NISN</td>
             <td class="py-0.5">: ${siswa.nis || "-"} / ${siswa.nisn || "-"}</td>
-            <td class="py-0.5">Semester</td>
-            <td class="py-0.5">: ${sem} (TA ${ta})</td>
+            <td class="py-0.5">Fase</td>
+            <td class="py-0.5">: D</td>
           </tr>
           <tr>
-            <td class="py-0.5">Alamat</td>
-            <td colspan="3" class="py-0.5">: ${alamatSekolah}</td>
+            <td class="py-0.5">Sekolah</td>
+            <td class="py-0.5">: ${namaSekolah}</td>
+            <td class="py-0.5">Semester</td>
+            <td class="py-0.5">: ${semText}</td>
+          </tr>
+          <tr>
+            <td class="py-0.5 align-top">Alamat</td>
+            <td class="py-0.5 align-top">: ${alamatSekolah}</td>
+            <td class="py-0.5 align-top">Tahun Ajaran</td>
+            <td class="py-0.5 align-top">: ${ta}</td>
           </tr>
         </table>
       `;
@@ -3868,8 +3906,8 @@
       const ta = sek.tahun_ajaran || "2026/2027";
       const periodeMeta = getPeriodeMeta(periodeKey);
       const sem = periodeMeta.semester;
+      const tempatRapor = sek.tempat_rapor || "Tangerang";
       const tglRapor = formatTanggalIndonesia(getTanggalRaporByPeriode(periodeKey));
-      const tempatTgl = `${sek.tempat_rapor || "Tangerang"}, ${tglRapor}`;
 
       const mapelSorted = [...AppState.data.mapel].sort((a, b) => (Number(a.urutan) || 99) - (Number(b.urutan) || 99));
       const abs = AppState.data.absensi.find(a =>
@@ -3924,81 +3962,100 @@
         }).join("");
 
         return `
-          ${header}
-          <div class="mb-5">
-            <p class="font-bold text-[10pt] mb-1">A. NILAI INTRAKURIKULER</p>
-            <table class="rapor-table">
-              <thead>
-                <tr>
-                  <th rowspan="2" class="w-10">No</th>
-                  <th rowspan="2">Mata Pelajaran</th>
-                  <th rowspan="2" class="w-16">KKTP</th>
-                  <th colspan="3">Nilai</th>
-                </tr>
-                <tr>
-                  <th class="w-16">Harian</th>
-                  <th class="w-16">Tugas</th>
-                  <th class="w-16">ASTS</th>
-                </tr>
-              </thead>
-              <tbody>${rowsMapel}</tbody>
-            </table>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 avoid-break">
-            <div>
-              <p class="font-bold text-[10pt] mb-1">B. KETIDAKHADIRAN</p>
+          <div style="font-size: 12pt;">
+            ${header}
+            <div class="mb-5">
+              <p class="font-bold mb-1" style="font-size: 12pt;">A. NILAI INTRAKURIKULER</p>
               <table class="rapor-table">
                 <thead>
                   <tr>
-                    <th class="w-9">No</th>
-                    <th>Alasan</th>
-                    <th class="w-24">Jumlah</th>
+                    <th rowspan="2" class="w-12">No</th>
+                    <th rowspan="2">Mata Pelajaran</th>
+                    <th rowspan="2" class="w-20">KKTP</th>
+                    <th colspan="3">Nilai</th>
                   </tr>
-                </thead>
-                <tbody>
-                  <tr><td class="text-center">1</td><td>Sakit</td><td class="text-center">${abs.sakit ?? 0} Hari</td></tr>
-                  <tr><td class="text-center">2</td><td>Izin</td><td class="text-center">${abs.izin ?? 0} Hari</td></tr>
-                  <tr><td class="text-center">3</td><td>Tanpa Keterangan</td><td class="text-center">${abs.alpa ?? 0} Hari</td></tr>
-                </tbody>
-              </table>
-            </div>
-
-            <div>
-              <p class="font-bold text-[10pt] mb-1">C. KEPRIBADIAN</p>
-              <table class="rapor-table mb-1.5">
-                <thead>
                   <tr>
-                    <th class="w-9">No</th>
-                    <th>Aspek</th>
-                    <th class="w-20">Predikat</th>
+                    <th class="w-20">Harian</th>
+                    <th class="w-20">Tugas</th>
+                    <th class="w-20">ASTS</th>
                   </tr>
                 </thead>
-                <tbody>
-                  <tr><td class="text-center">1</td><td>Kepribadian</td><td class="text-center">${formatPredikatHuruf(abs.kepribadian_sikap)}</td></tr>
-                  <tr><td class="text-center">2</td><td>Kerajinan</td><td class="text-center">${formatPredikatHuruf(abs.kepribadian_kerajinan)}</td></tr>
-                  <tr><td class="text-center">3</td><td>Kerapihan</td><td class="text-center">${formatPredikatHuruf(abs.kepribadian_kerapian)}</td></tr>
-                  <tr><td class="text-center">4</td><td>Kebersihan</td><td class="text-center">${formatPredikatHuruf(abs.kepribadian_akhlak)}</td></tr>
-                </tbody>
+                <tbody>${rowsMapel}</tbody>
               </table>
-              <p class="text-xs text-slate-600">Keterangan Predikat: A = Sangat Baik, B = Baik, C = Cukup, D = Perlu Bimbingan</p>
             </div>
-          </div>
 
-          <div class="grid grid-cols-2 gap-6 text-[9.5pt] text-center mt-8 avoid-break">
-            <div>
-              <p>&nbsp;</p>
-              <p>${kepsekLabel}</p>
-              <div class="h-16"></div>
-              <p class="font-bold underline">${kepsekNama}</p>
-              <p>NIP. ${sek.nip_kepsek || "-"}</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 avoid-break">
+              <div>
+                <p class="font-bold mb-1" style="font-size: 12pt;">B. KETIDAKHADIRAN</p>
+                <table class="rapor-table">
+                  <thead>
+                    <tr>
+                      <th class="w-12">No</th>
+                      <th>Alasan</th>
+                      <th class="w-28">Jumlah</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td class="text-center">1</td><td>Sakit</td><td class="text-center">${abs.sakit ?? 0} Hari</td></tr>
+                    <tr><td class="text-center">2</td><td>Izin</td><td class="text-center">${abs.izin ?? 0} Hari</td></tr>
+                    <tr><td class="text-center">3</td><td>Tanpa Keterangan</td><td class="text-center">${abs.alpa ?? 0} Hari</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div>
+                <p class="font-bold mb-1" style="font-size: 12pt;">C. KEPRIBADIAN</p>
+                <table class="rapor-table mb-2">
+                  <thead>
+                    <tr>
+                      <th class="w-12">No</th>
+                      <th>Aspek</th>
+                      <th class="w-24">Predikat</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td class="text-center">1</td><td>Kepribadian</td><td class="text-center">${formatPredikatHuruf(abs.kepribadian_sikap)}</td></tr>
+                    <tr><td class="text-center">2</td><td>Kerajinan</td><td class="text-center">${formatPredikatHuruf(abs.kepribadian_kerajinan)}</td></tr>
+                    <tr><td class="text-center">3</td><td>Kerapihan</td><td class="text-center">${formatPredikatHuruf(abs.kepribadian_kerapian)}</td></tr>
+                    <tr><td class="text-center">4</td><td>Kebersihan</td><td class="text-center">${formatPredikatHuruf(abs.kepribadian_akhlak)}</td></tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
-            <div>
-              <p>${tempatTgl}</p>
-              <p>Wali Kelas</p>
-              <div class="h-16"></div>
-              <p class="font-bold underline">${walasNama}</p>
-              <p>NIP. ${waliKelas.nip || "-"}</p>
+
+            <div class="mb-6 text-left avoid-break" style="font-size: 12pt;">
+              <p class="font-semibold">Catatan :</p>
+              <p>A = Sangat Baik, B = Baik, C = Cukup, D = Perlu Bimbingan</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-6 mt-8 avoid-break" style="font-size: 12pt;">
+              <div>
+                <div class="text-center">
+                  <p>Mengetahui,</p>
+                  <p>${kepsekLabel}</p>
+                  <div class="h-20"></div>
+                  <p class="font-bold underline">${kepsekNama}</p>
+                  <p>NIP. ${sek.nip_kepsek || "-"}</p>
+                </div>
+              </div>
+              <div>
+                <table class="w-full mb-2" style="font-size: 12pt;">
+                  <tr>
+                    <td class="py-0.5 w-36 align-top">Diberikan di</td>
+                    <td class="py-0.5 align-top">: ${tempatRapor}</td>
+                  </tr>
+                  <tr>
+                    <td class="py-0.5 align-top">Pada Tanggal</td>
+                    <td class="py-0.5 align-top">: ${tglRapor}</td>
+                  </tr>
+                </table>
+                <div class="text-center mt-2">
+                  <p>Wali Kelas</p>
+                  <div class="h-20"></div>
+                  <p class="font-bold underline">${walasNama}</p>
+                  <p>NIP. ${waliKelas.nip || "-"}</p>
+                </div>
+              </div>
             </div>
           </div>
         `;
@@ -4045,13 +4102,13 @@
 
       const intraSectionHtml = `
         <div class="mb-5">
-          <p class="font-bold text-[10pt] mb-1">A. NILAI INTRAKURIKULER</p>
+          <p class="font-bold mb-1" style="font-size: 12pt;">A. NILAI INTRAKURIKULER</p>
           <table class="rapor-table">
             <thead>
               <tr>
-                <th class="w-9">No</th>
-                <th class="w-40">Muatan Pelajaran</th>
-                <th class="w-16">Nilai Akhir</th>
+                <th class="w-12">No</th>
+                <th class="w-48">Muatan Pelajaran</th>
+                <th class="w-24">Nilai Akhir</th>
                 <th>Capaian Kompetensi</th>
               </tr>
             </thead>
@@ -4087,162 +4144,161 @@
       `).join("") || `<tr><td class="text-center">1</td><td>-</td><td>-</td></tr>`;
 
       return `
-        ${header}
-        ${intraSectionHtml}
+        <div style="font-size: 12pt;">
+          ${header}
+          ${intraSectionHtml}
 
-        <div class="mb-5 avoid-break">
-          <p class="font-bold text-[10pt] mb-1">B. KOKURIKULER</p>
-          <table class="rapor-table">
-            <thead>
-              <tr>
-                <th class="w-9">No</th>
-                <th class="w-44">Dimensi</th>
-                <th class="w-24">Nilai</th>
-                <th>Keterangan</th>
-              </tr>
-            </thead>
-            <tbody>${rowsKoku}</tbody>
-          </table>
-        </div>
-
-        <div class="mb-5 avoid-break">
-          <p class="font-bold text-[10pt] mb-1">C. EKSTRAKURIKULER</p>
-          <table class="rapor-table">
-            <thead>
-              <tr>
-                <th class="w-9">No</th>
-                <th class="w-44">Ekstrakurikuler</th>
-                <th class="w-24">Predikat</th>
-                <th>Keterangan</th>
-              </tr>
-            </thead>
-            <tbody>${rowsEkskul}</tbody>
-          </table>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5 avoid-break">
-          <div>
-            <p class="font-bold text-[10pt] mb-1">D. PRESTASI</p>
+          <div class="mb-5 avoid-break">
+            <p class="font-bold mb-1" style="font-size: 12pt;">B. KOKURIKULER</p>
             <table class="rapor-table">
               <thead>
                 <tr>
-                  <th class="w-9">No</th>
-                  <th>Prestasi</th>
+                  <th class="w-12">No</th>
+                  <th class="w-48">Dimensi</th>
+                  <th class="w-28">Nilai</th>
                   <th>Keterangan</th>
                 </tr>
               </thead>
-              <tbody>${rowsPrestasi}</tbody>
+              <tbody>${rowsKoku}</tbody>
             </table>
           </div>
 
-          <div>
-            <p class="font-bold text-[10pt] mb-1">E. TINGGI DAN BERAT BADAN</p>
+          <div class="mb-5 avoid-break">
+            <p class="font-bold mb-1" style="font-size: 12pt;">C. EKSTRAKURIKULER</p>
             <table class="rapor-table">
               <thead>
                 <tr>
-                  <th class="w-9">No</th>
+                  <th class="w-12">No</th>
+                  <th class="w-48">Ekstrakurikuler</th>
+                  <th class="w-28">Predikat</th>
+                  <th>Keterangan</th>
+                </tr>
+              </thead>
+              <tbody>${rowsEkskul}</tbody>
+            </table>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5 avoid-break">
+            <div>
+              <p class="font-bold mb-1" style="font-size: 12pt;">D. PRESTASI</p>
+              <table class="rapor-table">
+                <thead>
+                  <tr>
+                    <th class="w-12">No</th>
+                    <th>Prestasi</th>
+                    <th>Keterangan</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsPrestasi}</tbody>
+              </table>
+            </div>
+
+            <div>
+              <p class="font-bold mb-1" style="font-size: 12pt;">E. TINGGI DAN BERAT BADAN</p>
+              <table class="rapor-table">
+                <thead>
+                  <tr>
+                    <th class="w-12">No</th>
+                    <th>Aspek</th>
+                    <th class="w-32">Semester ${sem === "Genap" ? "2" : "1"}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td class="text-center">1</td><td>Tinggi Badan</td><td class="text-center">${abs.tinggi_badan || "-"}</td></tr>
+                  <tr><td class="text-center">2</td><td>Berat Badan</td><td class="text-center">${abs.berat_badan || "-"}</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5 avoid-break">
+            <div>
+              <p class="font-bold mb-1" style="font-size: 12pt;">F. KESEHATAN</p>
+              <table class="rapor-table">
+                <thead>
+                  <tr>
+                    <th class="w-12">No</th>
+                    <th>Aspek</th>
+                    <th class="w-36">Keterangan</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td class="text-center">1</td><td>Pendengaran</td><td class="text-center">${abs.kesehatan_pendengaran || "-"}</td></tr>
+                  <tr><td class="text-center">2</td><td>Penglihatan</td><td class="text-center">${abs.kesehatan_penglihatan || "-"}</td></tr>
+                  <tr><td class="text-center">3</td><td>Gigi</td><td class="text-center">${abs.kesehatan_gigi || "-"}</td></tr>
+                  <tr><td class="text-center">4</td><td>Lainnya</td><td class="text-center">${abs.kondisi_fisik || "-"}</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div>
+              <p class="font-bold mb-1" style="font-size: 12pt;">G. KETIDAKHADIRAN</p>
+              <table class="rapor-table">
+                <thead>
+                  <tr>
+                    <th class="w-12">No</th>
+                    <th>Alasan</th>
+                    <th class="w-28">Jumlah</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td class="text-center">1</td><td>Sakit</td><td class="text-center">${abs.sakit ?? 0} Hari</td></tr>
+                  <tr><td class="text-center">2</td><td>Izin</td><td class="text-center">${abs.izin ?? 0} Hari</td></tr>
+                  <tr><td class="text-center">3</td><td>Tanpa Keterangan</td><td class="text-center">${abs.alpa ?? 0} Hari</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="mb-5 avoid-break">
+            <p class="font-bold mb-1" style="font-size: 12pt;">H. KEPRIBADIAN</p>
+            <table class="rapor-table max-w-lg mb-2">
+              <thead>
+                <tr>
+                  <th class="w-12">No</th>
                   <th>Aspek</th>
-                  <th class="w-28">Semester ${sem === "Genap" ? "2" : "1"}</th>
+                  <th class="w-24">Predikat</th>
                 </tr>
               </thead>
               <tbody>
-                <tr><td class="text-center">1</td><td>Tinggi Badan</td><td class="text-center">${abs.tinggi_badan || "-"}</td></tr>
-                <tr><td class="text-center">2</td><td>Berat Badan</td><td class="text-center">${abs.berat_badan || "-"}</td></tr>
+                <tr><td class="text-center">1</td><td>Kepribadian</td><td class="text-center">${formatPredikatHuruf(abs.kepribadian_sikap)}</td></tr>
+                <tr><td class="text-center">2</td><td>Kerajinan</td><td class="text-center">${formatPredikatHuruf(abs.kepribadian_kerajinan)}</td></tr>
+                <tr><td class="text-center">3</td><td>Kerapihan</td><td class="text-center">${formatPredikatHuruf(abs.kepribadian_kerapian)}</td></tr>
+                <tr><td class="text-center">4</td><td>Kebersihan</td><td class="text-center">${formatPredikatHuruf(abs.kepribadian_akhlak)}</td></tr>
               </tbody>
             </table>
+            <div class="text-left" style="font-size: 12pt;">
+              <p class="font-semibold">Catatan :</p>
+              <p>A = Sangat Baik, B = Baik, C = Cukup, D = Perlu Bimbingan</p>
+            </div>
           </div>
-        </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5 avoid-break">
-          <div>
-            <p class="font-bold text-[10pt] mb-1">F. KESEHATAN</p>
+          <div class="mb-6 avoid-break">
+            <p class="font-bold mb-1" style="font-size: 12pt;">I. CATATAN WALI KELAS</p>
             <table class="rapor-table">
-              <thead>
-                <tr>
-                  <th class="w-9">No</th>
-                  <th>Aspek</th>
-                  <th class="w-32">Keterangan</th>
-                </tr>
-              </thead>
               <tbody>
-                <tr><td class="text-center">1</td><td>Pendengaran</td><td class="text-center">${abs.kesehatan_pendengaran || "-"}</td></tr>
-                <tr><td class="text-center">2</td><td>Penglihatan</td><td class="text-center">${abs.kesehatan_penglihatan || "-"}</td></tr>
-                <tr><td class="text-center">3</td><td>Gigi</td><td class="text-center">${abs.kesehatan_gigi || "-"}</td></tr>
-                <tr><td class="text-center">4</td><td>Lainnya</td><td class="text-center">${abs.kondisi_fisik || "-"}</td></tr>
+                <tr>
+                  <td class="p-3">${abs.catatan_walas || "-"}</td>
+                </tr>
               </tbody>
             </table>
           </div>
 
-          <div>
-            <p class="font-bold text-[10pt] mb-1">G. KETIDAKHADIRAN</p>
-            <table class="rapor-table">
-              <thead>
-                <tr>
-                  <th class="w-9">No</th>
-                  <th>Alasan</th>
-                  <th class="w-24">Jumlah</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td class="text-center">1</td><td>Sakit</td><td class="text-center">${abs.sakit ?? 0} Hari</td></tr>
-                <tr><td class="text-center">2</td><td>Izin</td><td class="text-center">${abs.izin ?? 0} Hari</td></tr>
-                <tr><td class="text-center">3</td><td>Tanpa Keterangan</td><td class="text-center">${abs.alpa ?? 0} Hari</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="mb-5 avoid-break">
-          <p class="font-bold text-[10pt] mb-1">H. KEPRIBADIAN</p>
-          <table class="rapor-table max-w-md mb-1.5">
-            <thead>
-              <tr>
-                <th class="w-9">No</th>
-                <th>Aspek</th>
-                <th class="w-20">Predikat</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td class="text-center">1</td><td>Kepribadian</td><td class="text-center">${formatPredikatHuruf(abs.kepribadian_sikap)}</td></tr>
-              <tr><td class="text-center">2</td><td>Kerajinan</td><td class="text-center">${formatPredikatHuruf(abs.kepribadian_kerajinan)}</td></tr>
-              <tr><td class="text-center">3</td><td>Kerapihan</td><td class="text-center">${formatPredikatHuruf(abs.kepribadian_kerapian)}</td></tr>
-              <tr><td class="text-center">4</td><td>Kebersihan</td><td class="text-center">${formatPredikatHuruf(abs.kepribadian_akhlak)}</td></tr>
-            </tbody>
-          </table>
-          <p class="text-xs text-slate-600">Keterangan Predikat: A = Sangat Baik, B = Baik, C = Cukup, D = Perlu Bimbingan</p>
-        </div>
-
-        <div class="mb-6 avoid-break">
-          <p class="font-bold text-[10pt] mb-1">I. CATATAN WALI KELAS</p>
-          <table class="rapor-table">
-            <tbody>
-              <tr>
-                <td class="p-3">${abs.catatan_walas || "-"}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="grid grid-cols-3 gap-4 text-[9.5pt] text-center mt-6 avoid-break">
-          <div>
-            <p>Mengetahui,</p>
-            <p>Orang Tua / Wali</p>
-            <div class="h-16"></div>
-            <p>( .............................. )</p>
-          </div>
-          <div>
-            <p>&nbsp;</p>
-            <p>Wali Kelas</p>
-            <div class="h-16"></div>
-            <p class="font-bold underline">${walasNama}</p>
-            <p>NIP. ${waliKelas.nip || "-"}</p>
-          </div>
-          <div>
-            <p>${tempatTgl}</p>
-            <p>${kepsekLabel}</p>
-            <div class="h-16"></div>
-            <p class="font-bold underline">${kepsekNama}</p>
-            <p>NIP. ${sek.nip_kepsek || "-"}</p>
+          <div class="grid grid-cols-2 gap-6 mt-6 avoid-break" style="font-size: 12pt;">
+            <div class="text-center">
+              <p>Mengetahui,</p>
+              <p>${kepsekLabel}</p>
+              <div class="h-20"></div>
+              <p class="font-bold underline">${kepsekNama}</p>
+              <p>NIP. ${sek.nip_kepsek || "-"}</p>
+            </div>
+            <div class="text-center">
+              <p>${tempatRapor}, ${tglRapor}</p>
+              <p>Wali Kelas</p>
+              <div class="h-20"></div>
+              <p class="font-bold underline">${walasNama}</p>
+              <p>NIP. ${waliKelas.nip || "-"}</p>
+            </div>
           </div>
         </div>
       `;
