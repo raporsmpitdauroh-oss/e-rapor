@@ -1,62 +1,118 @@
-<!-- ==================== AWAL BAGIAN 1 DARI 6: HEAD, STYLE, LOGIN & SIDEBAR ==================== -->
+<!-- ==================== AWAL BAGIAN 1 DARI 6 ==================== -->
 <!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>e-Rapor SMPIT Dauroh — Kurikulum Merdeka (Fase D)</title>
+  <title>Rapor SMPIT Dauroh - Kurikulum Merdeka</title>
+
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+
+    .nav-btn.active {
+      background-color: #eef2ff;
+      color: #4338ca;
+      font-weight: 600;
+    }
+
+    .nav-sub-btn.active {
+      background-color: #e0e7ff;
+      color: #3730a3;
+      font-weight: 600;
+    }
+
     @media print {
-      .no-print { display: none !important; }
-      body { background: #fff !important; }
+      @page {
+        size: A4 portrait;
+        margin: 12mm 14mm 14mm 14mm;
+      }
+
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 10pt;
+      }
+
+      .no-print, #sidebar, #topbar, #loginView, #loadingOverlay {
+        display: none !important;
+      }
+
       #appShell, #mainContent, #page-cetak_rapor {
         display: block !important;
-        width: 100% !important;
-        margin: 0 !important;
-        padding: 0 !important;
-      }
-      .rapor-sheet {
-        box-shadow: none !important;
-        border: none !important;
         margin: 0 !important;
         padding: 0 !important;
         width: 100% !important;
         max-width: 100% !important;
       }
-      .rapor-page-break { page-break-after: always; break-after: page; }
-      .avoid-break { page-break-inside: avoid; break-inside: avoid; }
-      @page { size: A4 portrait; margin: 12mm 14mm; }
+
+      .rapor-sheet {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+
+      .rapor-page-break {
+        page-break-after: always;
+        break-after: page;
+      }
+
+      .avoid-break {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      table { page-break-inside: auto; }
+      tr { page-break-inside: avoid; page-break-after: auto; }
+      thead { display: table-header-group; }
     }
-    .rapor-table { width: 100%; border-collapse: collapse; font-size: 9pt; }
-    .rapor-table th, .rapor-table td { border: 1px solid #334155; padding: 4px 6px; vertical-align: middle; }
-    .rapor-table th { background: #f1f5f9; font-weight: 700; text-align: center; }
-    .rapor-table td.top-align { vertical-align: top; }
-    .nav-btn.active { background-color: #eef2ff; color: #4338ca; font-weight: 600; }
-    .nav-sub-btn.active { background-color: #e0e7ff; color: #3730a3; font-weight: 600; }
+
+    .rapor-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9.5pt;
+    }
+    .rapor-table th, .rapor-table td {
+      border: 1px solid #1e293b;
+      padding: 5px 7px;
+      vertical-align: middle;
+    }
+    .rapor-table td.top-align {
+      vertical-align: top;
+    }
+    .rapor-table th {
+      background-color: #f1f5f9;
+      font-weight: 700;
+      text-align: center;
+    }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 antialiased">
 
-  <!-- LOADING OVERLAY -->
-  <div id="loadingOverlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs no-print">
+  <!-- OVERLAY LOADING -->
+  <div id="loadingOverlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs">
     <div class="bg-white rounded-2xl px-6 py-5 shadow-xl flex items-center gap-3">
-      <i class="fa-solid fa-circle-notch fa-spin text-indigo-600 text-xl"></i>
+      <i class="fa-solid fa-circle-notch fa-spin text-2xl text-indigo-600"></i>
       <span id="loadingText" class="text-sm font-medium text-slate-700">Memproses data...</span>
     </div>
   </div>
 
-  <!-- LOGIN VIEW -->
-  <div id="loginView" class="min-h-screen flex items-center justify-center p-4 no-print">
-    <div class="w-full max-w-md bg-white rounded-2xl shadow-lg border border-slate-200 p-8">
+  <!-- HALAMAN LOGIN -->
+  <div id="loginView" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-indigo-900 via-indigo-800 to-slate-900">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl p-8">
       <div class="text-center mb-6">
-        <div class="w-14 h-14 rounded-2xl bg-indigo-600 text-white flex items-center justify-center mx-auto mb-3 shadow-md">
-          <i class="fa-solid fa-graduation-cap text-2xl"></i>
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-indigo-100 text-indigo-700 text-2xl mb-3">
+          <i class="fa-solid fa-graduation-cap"></i>
         </div>
-        <h1 class="text-xl font-bold text-slate-800">e-Rapor SMPIT Dauroh</h1>
+        <h1 class="text-xl font-bold text-slate-800">Rapor SMPIT Dauroh</h1>
         <p class="text-xs text-slate-500 mt-1">Kurikulum Merdeka • Fase D (Kelas VII–IX)</p>
       </div>
 
@@ -78,180 +134,195 @@
           </div>
         </div>
         <button type="submit"
-          class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition cursor-pointer">
+          class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md transition cursor-pointer">
           <i class="fa-solid fa-right-to-bracket mr-1.5"></i> Masuk Aplikasi
         </button>
       </form>
     </div>
   </div>
 
-  <!-- APP SHELL -->
-  <div id="appShell" class="min-h-screen hidden flex">
-    <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-900/40 z-30 hidden lg:hidden no-print"></div>
+  <!-- SHELL APLIKASI UTAMA -->
+  <div id="appShell" class="hidden min-h-screen flex">
+    <div id="sidebarBackdrop" class="fixed inset-0 z-30 bg-slate-900/50 hidden lg:hidden"></div>
 
     <!-- SIDEBAR -->
-    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-white border-r border-slate-200 flex flex-col transition-transform -translate-x-full lg:translate-x-0 no-print">
-      <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 no-print">
+      <div class="h-16 px-5 border-b border-slate-200 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold">
             <i class="fa-solid fa-book-open"></i>
           </div>
           <div>
-            <p class="text-sm font-bold text-slate-800 leading-tight">e-Rapor SMP</p>
-            <p class="text-[11px] text-slate-400">Fase D • Merdeka</p>
+            <p class="text-sm font-bold text-slate-800 leading-tight">Rapor SMPIT Dauroh</p>
+            <p class="text-[11px] text-slate-400">SMP Merdeka</p>
           </div>
         </div>
-        <button id="closeSidebarBtn" class="lg:hidden text-slate-400 hover:text-slate-600">
+        <button id="closeSidebarBtn" class="lg:hidden text-slate-500 hover:text-slate-700">
           <i class="fa-solid fa-xmark text-lg"></i>
         </button>
       </div>
 
       <nav class="flex-1 overflow-y-auto p-3 space-y-1 text-sm">
         <button data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 cursor-pointer">
-          <i class="fa-solid fa-chart-pie w-4 text-center"></i> <span>Dashboard</span>
+          <i class="fa-solid fa-chart-pie w-4 text-center"></i> Dashboard
         </button>
 
+        <div class="pt-2 pb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 admin-only">
+          Master Data & Akses
+        </div>
         <button data-nav="sekolah" class="nav-btn admin-only w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 cursor-pointer">
-          <i class="fa-solid fa-school w-4 text-center"></i> <span>Sekolah &amp; Rapor</span>
+          <i class="fa-solid fa-school w-4 text-center"></i> Sekolah & Rapor
         </button>
         <button data-nav="siswa" class="nav-btn admin-only w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 cursor-pointer">
-          <i class="fa-solid fa-users w-4 text-center"></i> <span>Data Siswa SMP</span>
+          <i class="fa-solid fa-users w-4 text-center"></i> Data Siswa SMP
         </button>
         <button data-nav="mapel_tp" class="nav-btn admin-only w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 cursor-pointer">
-          <i class="fa-solid fa-list-check w-4 text-center"></i> <span>Mapel &amp; KKTP</span>
+          <i class="fa-solid fa-list-check w-4 text-center"></i> Mapel & KKTP
         </button>
-        <button data-nav="tp_deskripsi_admin" data-ref-jenis="TP_ASAS_DESC" class="nav-btn admin-only w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 cursor-pointer">
-          <i class="fa-solid fa-file-lines w-4 text-center"></i> <span>TP ASAS &amp; Deskripsi</span>
+        <button data-nav="tp_deskripsi_admin" data-ref-jenis="TP_ASAS_DESC" class="nav-sub-btn admin-only w-full flex items-center gap-3 px-3 py-2 rounded-xl text-slate-600 hover:bg-slate-50 cursor-pointer text-xs">
+          <i class="fa-solid fa-file-lines w-4 text-center"></i> TP ASAS & Deskripsi
         </button>
-        <button data-nav="tp_deskripsi_admin" data-ref-jenis="TP_ASAT_DESC" class="nav-btn admin-only w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 cursor-pointer">
-          <i class="fa-solid fa-file-signature w-4 text-center"></i> <span>TP ASAT &amp; Deskripsi</span>
+        <button data-nav="tp_deskripsi_admin" data-ref-jenis="TP_ASAT_DESC" class="nav-sub-btn admin-only w-full flex items-center gap-3 px-3 py-2 rounded-xl text-slate-600 hover:bg-slate-50 cursor-pointer text-xs">
+          <i class="fa-solid fa-file-circle-check w-4 text-center"></i> TP ASAT & Deskripsi
         </button>
         <button data-nav="manajemen_guru" class="nav-btn admin-only w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 cursor-pointer">
-          <i class="fa-solid fa-user-gear w-4 text-center"></i> <span>Manajemen Guru</span>
+          <i class="fa-solid fa-user-gear w-4 text-center"></i> Manajemen Guru
         </button>
 
-        <!-- GRUP 1: INPUT NILAI -->
-        <div class="pt-2">
+        <div class="pt-2 pb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          Penilaian & Rapor
+        </div>
+
+        <!-- GRUP NILAI -->
+        <div>
           <button type="button" data-group-toggle="group-input-nilai"
-            class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-500 hover:bg-slate-50 cursor-pointer">
-            <span>Input Nilai</span>
-            <i class="fa-solid fa-chevron-down text-[10px] transition-transform" data-chevron="group-input-nilai"></i>
+            class="nav-group-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-slate-700 hover:bg-slate-50 font-medium cursor-pointer">
+            <span class="flex items-center gap-3">
+              <i class="fa-solid fa-pen-to-square w-4 text-center text-indigo-600"></i> Nilai
+            </span>
+            <i class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform" data-chevron="group-input-nilai"></i>
           </button>
-          <div id="group-input-nilai" class="mt-1 space-y-1 pl-2">
+          <div id="group-input-nilai" class="mt-0.5 space-y-0.5">
             <button data-nav="nilai_intra" data-periode="ASTS_GANJIL" data-periode-menu="ASTS_GANJIL"
-              class="nav-sub-btn periode-menu-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-slate-600 hover:bg-slate-50 cursor-pointer">
-              <i class="fa-solid fa-pen-to-square w-4 text-center"></i> <span>Nilai ASTS Ganjil</span>
+              class="nav-sub-btn periode-menu-item w-full flex items-center gap-2.5 pl-9 pr-3 py-1.5 rounded-lg text-xs text-slate-600 hover:bg-slate-50 cursor-pointer text-left">
+              <span>Nilai ASTS Ganjil</span>
             </button>
             <button data-nav="nilai_intra" data-periode="ASAS_GANJIL" data-periode-menu="ASAS_GANJIL"
-              class="nav-sub-btn periode-menu-item hidden w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-slate-600 hover:bg-slate-50 cursor-pointer">
-              <i class="fa-solid fa-pen-to-square w-4 text-center"></i> <span>Nilai ASAS</span>
+              class="nav-sub-btn periode-menu-item w-full flex items-center gap-2.5 pl-9 pr-3 py-1.5 rounded-lg text-xs text-slate-600 hover:bg-slate-50 cursor-pointer text-left">
+              <span>Nilai ASAS</span>
             </button>
             <button data-nav="nilai_intra" data-periode="ASTS_GENAP" data-periode-menu="ASTS_GENAP"
-              class="nav-sub-btn periode-menu-item hidden w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-slate-600 hover:bg-slate-50 cursor-pointer">
-              <i class="fa-solid fa-pen-to-square w-4 text-center"></i> <span>Nilai ASTS Genap</span>
+              class="nav-sub-btn periode-menu-item w-full flex items-center gap-2.5 pl-9 pr-3 py-1.5 rounded-lg text-xs text-slate-600 hover:bg-slate-50 cursor-pointer text-left">
+              <span>Nilai ASTS Genap</span>
             </button>
             <button data-nav="nilai_intra" data-periode="ASAT_GENAP" data-periode-menu="ASAT_GENAP"
-              class="nav-sub-btn periode-menu-item hidden w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-slate-600 hover:bg-slate-50 cursor-pointer">
-              <i class="fa-solid fa-pen-to-square w-4 text-center"></i> <span>Nilai ASAT</span>
+              class="nav-sub-btn periode-menu-item w-full flex items-center gap-2.5 pl-9 pr-3 py-1.5 rounded-lg text-xs text-slate-600 hover:bg-slate-50 cursor-pointer text-left">
+              <span>Nilai ASAT</span>
             </button>
           </div>
         </div>
 
-        <!-- GRUP 2: ADMINISTRASI (WALI KELAS & ADMIN) -->
-        <div class="walas-admin-only pt-2">
+        <!-- GRUP ADMINISTRASI -->
+        <div class="walas-admin-only">
           <button type="button" data-group-toggle="group-adm-rapor"
-            class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-500 hover:bg-slate-50 cursor-pointer">
-            <span>Administrasi</span>
-            <i class="fa-solid fa-chevron-down text-[10px] transition-transform" data-chevron="group-adm-rapor"></i>
+            class="nav-group-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-slate-700 hover:bg-slate-50 font-medium cursor-pointer">
+            <span class="flex items-center gap-3">
+              <i class="fa-solid fa-clipboard-check w-4 text-center text-indigo-600"></i> Administrasi
+            </span>
+            <i class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform" data-chevron="group-adm-rapor"></i>
           </button>
-          <div id="group-adm-rapor" class="mt-1 space-y-1 pl-2">
+          <div id="group-adm-rapor" class="mt-0.5 space-y-0.5">
             <button data-nav="ekskul_absen" data-periode="ASTS_GANJIL" data-periode-menu="ASTS_GANJIL"
-              class="nav-sub-btn periode-menu-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-slate-600 hover:bg-slate-50 cursor-pointer">
-              <i class="fa-solid fa-clipboard-check w-4 text-center"></i> <span>Adm ASTS Ganjil</span>
+              class="nav-sub-btn periode-menu-item w-full flex items-center gap-2.5 pl-9 pr-3 py-1.5 rounded-lg text-xs text-slate-600 hover:bg-slate-50 cursor-pointer text-left">
+              <span>Adm ASTS Ganjil</span>
             </button>
             <button data-nav="ekskul_absen" data-periode="ASAS_GANJIL" data-periode-menu="ASAS_GANJIL"
-              class="nav-sub-btn periode-menu-item hidden w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-slate-600 hover:bg-slate-50 cursor-pointer">
-              <i class="fa-solid fa-clipboard-check w-4 text-center"></i> <span>Adm ASAS</span>
+              class="nav-sub-btn periode-menu-item w-full flex items-center gap-2.5 pl-9 pr-3 py-1.5 rounded-lg text-xs text-slate-600 hover:bg-slate-50 cursor-pointer text-left">
+              <span>Adm ASAS</span>
             </button>
             <button data-nav="ekskul_absen" data-periode="ASTS_GENAP" data-periode-menu="ASTS_GENAP"
-              class="nav-sub-btn periode-menu-item hidden w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-slate-600 hover:bg-slate-50 cursor-pointer">
-              <i class="fa-solid fa-clipboard-check w-4 text-center"></i> <span>Adm ASTS Genap</span>
+              class="nav-sub-btn periode-menu-item w-full flex items-center gap-2.5 pl-9 pr-3 py-1.5 rounded-lg text-xs text-slate-600 hover:bg-slate-50 cursor-pointer text-left">
+              <span>Adm ASTS Genap</span>
             </button>
             <button data-nav="ekskul_absen" data-periode="ASAT_GENAP" data-periode-menu="ASAT_GENAP"
-              class="nav-sub-btn periode-menu-item hidden w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-slate-600 hover:bg-slate-50 cursor-pointer">
-              <i class="fa-solid fa-clipboard-check w-4 text-center"></i> <span>Adm ASAT</span>
+              class="nav-sub-btn periode-menu-item w-full flex items-center gap-2.5 pl-9 pr-3 py-1.5 rounded-lg text-xs text-slate-600 hover:bg-slate-50 cursor-pointer text-left">
+              <span>Adm ASAT</span>
             </button>
           </div>
         </div>
 
-        <!-- GRUP 3: LEGER (WALI KELAS & ADMIN) -->
-        <div class="walas-admin-only pt-2">
+        <!-- GRUP LEGER -->
+        <div class="walas-admin-only">
           <button type="button" data-group-toggle="group-leger"
-            class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-500 hover:bg-slate-50 cursor-pointer">
-            <span>Leger</span>
-            <i class="fa-solid fa-chevron-down text-[10px] transition-transform" data-chevron="group-leger"></i>
+            class="nav-group-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-slate-700 hover:bg-slate-50 font-medium cursor-pointer">
+            <span class="flex items-center gap-3">
+              <i class="fa-solid fa-table-cells w-4 text-center text-indigo-600"></i> Leger
+            </span>
+            <i class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform" data-chevron="group-leger"></i>
           </button>
-          <div id="group-leger" class="mt-1 space-y-1 pl-2">
+          <div id="group-leger" class="mt-0.5 space-y-0.5">
             <button data-nav="rekap_kelas" data-periode="ASTS_GANJIL" data-periode-menu="ASTS_GANJIL"
-              class="nav-sub-btn periode-menu-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-slate-600 hover:bg-slate-50 cursor-pointer">
-              <i class="fa-solid fa-table-cells w-4 text-center"></i> <span>Leger ASTS Ganjil</span>
+              class="nav-sub-btn periode-menu-item w-full flex items-center gap-2.5 pl-9 pr-3 py-1.5 rounded-lg text-xs text-slate-600 hover:bg-slate-50 cursor-pointer text-left">
+              <span>Leger ASTS Ganjil</span>
             </button>
             <button data-nav="rekap_kelas" data-periode="ASAS_GANJIL" data-periode-menu="ASAS_GANJIL"
-              class="nav-sub-btn periode-menu-item hidden w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-slate-600 hover:bg-slate-50 cursor-pointer">
-              <i class="fa-solid fa-table-cells w-4 text-center"></i> <span>Leger ASAS</span>
+              class="nav-sub-btn periode-menu-item w-full flex items-center gap-2.5 pl-9 pr-3 py-1.5 rounded-lg text-xs text-slate-600 hover:bg-slate-50 cursor-pointer text-left">
+              <span>Leger ASAS</span>
             </button>
             <button data-nav="rekap_kelas" data-periode="ASTS_GENAP" data-periode-menu="ASTS_GENAP"
-              class="nav-sub-btn periode-menu-item hidden w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-slate-600 hover:bg-slate-50 cursor-pointer">
-              <i class="fa-solid fa-table-cells w-4 text-center"></i> <span>Leger ASTS Genap</span>
+              class="nav-sub-btn periode-menu-item w-full flex items-center gap-2.5 pl-9 pr-3 py-1.5 rounded-lg text-xs text-slate-600 hover:bg-slate-50 cursor-pointer text-left">
+              <span>Leger ASTS Genap</span>
             </button>
             <button data-nav="rekap_kelas" data-periode="ASAT_GENAP" data-periode-menu="ASAT_GENAP"
-              class="nav-sub-btn periode-menu-item hidden w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-slate-600 hover:bg-slate-50 cursor-pointer">
-              <i class="fa-solid fa-table-cells w-4 text-center"></i> <span>Leger ASAT</span>
+              class="nav-sub-btn periode-menu-item w-full flex items-center gap-2.5 pl-9 pr-3 py-1.5 rounded-lg text-xs text-slate-600 hover:bg-slate-50 cursor-pointer text-left">
+              <span>Leger ASAT</span>
             </button>
           </div>
         </div>
 
-        <!-- GRUP 4: RAPOR (WALI KELAS & ADMIN) -->
-        <div class="walas-admin-only pt-2">
+        <!-- GRUP RAPOR -->
+        <div class="walas-admin-only">
           <button type="button" data-group-toggle="group-cetak-rapor"
-            class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-500 hover:bg-slate-50 cursor-pointer">
-            <span>Rapor</span>
-            <i class="fa-solid fa-chevron-down text-[10px] transition-transform" data-chevron="group-cetak-rapor"></i>
+            class="nav-group-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-slate-700 hover:bg-slate-50 font-medium cursor-pointer">
+            <span class="flex items-center gap-3">
+              <i class="fa-solid fa-print w-4 text-center text-indigo-600"></i> Rapor
+            </span>
+            <i class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform" data-chevron="group-cetak-rapor"></i>
           </button>
-          <div id="group-cetak-rapor" class="mt-1 space-y-1 pl-2">
+          <div id="group-cetak-rapor" class="mt-0.5 space-y-0.5">
             <button data-nav="cetak_rapor" data-periode="ASTS_GANJIL" data-periode-menu="ASTS_GANJIL"
-              class="nav-sub-btn periode-menu-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-slate-600 hover:bg-slate-50 cursor-pointer">
-              <i class="fa-solid fa-print w-4 text-center"></i> <span>Rapor ASTS Ganjil</span>
+              class="nav-sub-btn periode-menu-item w-full flex items-center gap-2.5 pl-9 pr-3 py-1.5 rounded-lg text-xs text-slate-600 hover:bg-slate-50 cursor-pointer text-left">
+              <span>Rapor ASTS Ganjil</span>
             </button>
             <button data-nav="cetak_rapor" data-periode="ASAS_GANJIL" data-periode-menu="ASAS_GANJIL"
-              class="nav-sub-btn periode-menu-item hidden w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-slate-600 hover:bg-slate-50 cursor-pointer">
-              <i class="fa-solid fa-print w-4 text-center"></i> <span>Rapor ASAS</span>
+              class="nav-sub-btn periode-menu-item w-full flex items-center gap-2.5 pl-9 pr-3 py-1.5 rounded-lg text-xs text-slate-600 hover:bg-slate-50 cursor-pointer text-left">
+              <span>Rapor ASAS</span>
             </button>
             <button data-nav="cetak_rapor" data-periode="ASTS_GENAP" data-periode-menu="ASTS_GENAP"
-              class="nav-sub-btn periode-menu-item hidden w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-slate-600 hover:bg-slate-50 cursor-pointer">
-              <i class="fa-solid fa-print w-4 text-center"></i> <span>Rapor ASTS Genap</span>
+              class="nav-sub-btn periode-menu-item w-full flex items-center gap-2.5 pl-9 pr-3 py-1.5 rounded-lg text-xs text-slate-600 hover:bg-slate-50 cursor-pointer text-left">
+              <span>Rapor ASTS Genap</span>
             </button>
             <button data-nav="cetak_rapor" data-periode="ASAT_GENAP" data-periode-menu="ASAT_GENAP"
-              class="nav-sub-btn periode-menu-item hidden w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-slate-600 hover:bg-slate-50 cursor-pointer">
-              <i class="fa-solid fa-print w-4 text-center"></i> <span>Rapor ASAT</span>
+              class="nav-sub-btn periode-menu-item w-full flex items-center gap-2.5 pl-9 pr-3 py-1.5 rounded-lg text-xs text-slate-600 hover:bg-slate-50 cursor-pointer text-left">
+              <span>Rapor ASAT</span>
             </button>
           </div>
         </div>
       </nav>
 
-      <div class="p-3 border-t border-slate-100">
-        <div id="currentUserInfo" class="px-3 py-2 rounded-xl bg-slate-50 mb-2">
-          <p id="currentUserName" class="text-xs font-bold text-slate-700 truncate">-</p>
-          <p id="currentUserRole" class="text-[11px] text-slate-400 truncate">-</p>
+      <div class="p-3 border-t border-slate-200">
+        <div class="px-3 py-2 mb-2 rounded-xl bg-slate-50">
+          <p id="currentUserName" class="text-xs font-bold text-slate-800 truncate">-</p>
+          <p id="currentUserRole" class="text-[11px] text-slate-500">-</p>
         </div>
-        <button id="logoutBtn" class="w-full py-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold cursor-pointer">
-          <i class="fa-solid fa-right-from-bracket mr-1"></i> Keluar
+        <button id="logoutBtn" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 cursor-pointer">
+          <i class="fa-solid fa-right-from-bracket"></i> Keluar
         </button>
       </div>
     </aside>
 <!-- ==================== AKHIR BAGIAN 1 DARI 6 ==================== -->
 
-<!-- ==================== AWAL BAGIAN 2 DARI 6: TOPBAR, DASHBOARD, SEKOLAH, SISWA & MAPEL ==================== -->
+<!-- ==================== AWAL BAGIAN 2 DARI 6 ==================== -->
     <!-- KONTEN UTAMA -->
     <div id="mainContent" class="flex-1 flex flex-col min-w-0">
       <header id="topbar" class="h-16 bg-white border-b border-slate-200 px-4 lg:px-6 flex items-center justify-between sticky top-0 z-20 no-print">
@@ -294,7 +365,7 @@
           <form id="sekolahForm" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-6">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-4">
               <div>
-                <h3 class="text-base font-bold text-slate-800">Identitas Sekolah &amp; Pengaturan Titimangsa Rapor</h3>
+                <h3 class="text-base font-bold text-slate-800">Identitas Sekolah & Pengaturan Titimangsa Rapor</h3>
                 <p class="text-xs text-slate-500 mt-0.5">Atur logo sekolah, identitas sekolah, pilihan semester/periode aktif, daftar kelas, dan tanggal rapor per periode.</p>
               </div>
             </div>
@@ -318,7 +389,7 @@
                     </button>
                   </div>
                   <p class="text-[11px] text-slate-500">
-                    Format PNG/JPG/WEBP (otomatis dikompresi). Pada cetak rapor A4: <b>ASTS</b> menampilkan logo di <b>kiri atas</b>, sedangkan <b>ASAS &amp; ASAT</b> menampilkan logo di <b>tengah atas</b>. Klik <b>Simpan Pengaturan</b> untuk menyimpan ke database.
+                    Format PNG/JPG/WEBP (otomatis dikompresi). Pada cetak rapor A4: <b>ASTS</b> menampilkan logo di <b>kiri atas</b>, sedangkan <b>ASAS & ASAT</b> menampilkan logo di <b>tengah atas</b>. Klik <b>Simpan Pengaturan</b> untuk menyimpan ke database.
                   </p>
                   <input type="hidden" id="logoSekolahData" name="logo_sekolah" />
                 </div>
@@ -450,7 +521,7 @@
           <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 class="text-base font-bold text-slate-800">Input &amp; Import Data Siswa SMP</h3>
+                <h3 class="text-base font-bold text-slate-800">Input & Import Data Siswa SMP</h3>
                 <p class="text-xs text-slate-500">Fase D (Kelas VII–IX) • Mendukung input manual dan bulk upload Excel (.xlsx/.csv)</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
@@ -517,7 +588,7 @@
         <!-- 4. MATA PELAJARAN & KKTP -->
         <section id="page-mapel_tp" class="page-view hidden space-y-6">
           <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
-            <h3 class="text-base font-bold text-slate-800">Mata Pelajaran &amp; KKTP</h3>
+            <h3 class="text-base font-bold text-slate-800">Mata Pelajaran & KKTP</h3>
             <form id="mapelForm" class="grid grid-cols-1 sm:grid-cols-5 gap-3 text-sm">
               <input type="hidden" name="id" />
               <input type="text" name="kode_mapel" placeholder="Kode (cth: INFOR)" required class="px-3 py-2 rounded-xl border border-slate-300" />
@@ -546,21 +617,19 @@
             </div>
           </div>
         </section>
-<!-- ==================== AKHIR BAGIAN 2 DARI 6 ==================== -->
 
-<!-- ==================== AWAL BAGIAN 3 DARI 6: TP & DESKRIPSI, MANAJEMEN GURU, INPUT NILAI & ADMINISTRASI ==================== -->
         <!-- 5. ADMIN: TP ASAS & DESKRIPSI / TP ASAT & DESKRIPSI -->
         <section id="page-tp_deskripsi_admin" class="page-view hidden space-y-6">
           <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 id="adminRefPageTitle" class="text-base font-bold text-slate-800">TP ASAS &amp; Deskripsi</h3>
+                <h3 id="adminRefPageTitle" class="text-base font-bold text-slate-800">TP ASAS & Deskripsi</h3>
                 <p class="text-xs text-slate-500">Input manual atau upload template Excel per kelas untuk TP Tugas 1–10, Kokurikuler, dan Ekstrakurikuler.</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <select id="adminRefJenisSelect" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
-                  <option value="TP_ASAS_DESC">TP ASAS &amp; Deskripsi</option>
-                  <option value="TP_ASAT_DESC">TP ASAT &amp; Deskripsi</option>
+                  <option value="TP_ASAS_DESC">TP ASAS & Deskripsi</option>
+                  <option value="TP_ASAT_DESC">TP ASAT & Deskripsi</option>
                 </select>
                 <select id="adminRefKelasSelect" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
                   <option value="">-- Pilih Kelas --</option>
@@ -578,8 +647,8 @@
             <form id="adminRefForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-sm pt-2 border-t border-slate-100">
               <input type="hidden" name="id" />
               <select id="adminRefFormJenis" name="jenis_data" class="px-3 py-2 rounded-xl border border-slate-300 bg-white">
-                <option value="TP_ASAS_DESC">TP ASAS &amp; Deskripsi</option>
-                <option value="TP_ASAT_DESC">TP ASAT &amp; Deskripsi</option>
+                <option value="TP_ASAS_DESC">TP ASAS & Deskripsi</option>
+                <option value="TP_ASAT_DESC">TP ASAT & Deskripsi</option>
               </select>
               <select id="adminRefFormKelas" name="kelas" required class="px-3 py-2 rounded-xl border border-slate-300 bg-white">
                 <option value="">-- Pilih Kelas --</option>
@@ -623,12 +692,14 @@
             </div>
           </div>
         </section>
+<!-- ==================== AKHIR BAGIAN 2 DARI 6 ==================== -->
 
+<!-- ==================== AWAL BAGIAN 3 DARI 6 ==================== -->
         <!-- 6. MANAJEMEN GURU & WALI KELAS -->
         <section id="page-manajemen_guru" class="page-view hidden space-y-6">
           <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
             <div>
-              <h3 class="text-base font-bold text-slate-800">Manajemen Guru &amp; Wali Kelas</h3>
+              <h3 class="text-base font-bold text-slate-800">Manajemen Guru & Wali Kelas</h3>
               <p class="text-xs text-slate-500">Atur akun login, role (Guru / Wali Kelas / Admin), mata pelajaran, kelas wali, dan checkbox kelas ampu mapel.</p>
             </div>
 
@@ -670,7 +741,7 @@
               </div>
 
               <div id="walasKelasSingleWrap" class="hidden sm:col-span-2">
-                <label class="block text-xs font-semibold text-emerald-700 mb-1">Kelas Wali Kelas (Batas Adm, Leger &amp; Cetak Rapor)</label>
+                <label class="block text-xs font-semibold text-emerald-700 mb-1">Kelas Wali Kelas (Batas Adm, Leger & Cetak Rapor)</label>
                 <select id="guruKelasWaliSelect" name="kelas_wali" class="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50/40 font-semibold text-slate-800">
                   <option value="">-- Pilih Kelas Wali Kelas --</option>
                 </select>
@@ -692,7 +763,7 @@
           </div>
 
           <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-3">
-            <h4 class="text-sm font-bold text-slate-800">Daftar Akun Guru, Wali Kelas &amp; Admin</h4>
+            <h4 class="text-sm font-bold text-slate-800">Daftar Akun Guru, Wali Kelas & Admin</h4>
             <div class="overflow-x-auto">
               <table class="w-full text-left text-xs border-collapse">
                 <thead>
@@ -702,7 +773,7 @@
                     <th class="p-2.5">Username</th>
                     <th class="p-2.5">Role</th>
                     <th class="p-2.5">Mapel</th>
-                    <th class="p-2.5">Kelas Wali &amp; Ampu</th>
+                    <th class="p-2.5">Kelas Wali & Ampu</th>
                     <th class="p-2.5 text-center">Aksi</th>
                   </tr>
                 </thead>
@@ -768,7 +839,7 @@
               <div>
                 <h3 id="admCardHeading" class="text-base font-bold text-slate-800">Administrasi • Adm ASTS Ganjil</h3>
                 <p class="text-xs text-slate-500 mt-0.5">
-                  Kelola Nilai Kokurikuler, Ekstrakurikuler, Prestasi, Tinggi &amp; Berat Badan, Kesehatan, Ketidakhadiran, Kepribadian, dan Catatan Wali Kelas dalam satu form.
+                  Kelola Nilai Kokurikuler, Ekstrakurikuler, Prestasi, Tinggi & Berat Badan, Kesehatan, Ketidakhadiran, Kepribadian, dan Catatan Wali Kelas dalam satu form.
                 </p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
@@ -947,9 +1018,7 @@
             </div>
           </div>
         </section>
-<!-- ==================== AKHIR BAGIAN 3 DARI 6 ==================== -->
 
-<!-- ==================== AWAL BAGIAN 4 DARI 6: LEGER, CETAK RAPOR & AWAL SCRIPT ==================== -->
         <!-- 9. LEGER NILAI KELAS -->
         <section id="page-rekap_kelas" class="page-view hidden space-y-6">
           <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
@@ -1027,9 +1096,11 @@
       </main>
     </div>
   </div>
+<!-- ==================== AKHIR BAGIAN 3 DARI 6 ==================== -->
 
+<!-- ==================== AWAL BAGIAN 4 DARI 6 ==================== -->
   <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxpy1Nmbn42DSwiIhIyzk0y45gDQRcsHmiIS2jMVEYBw2m7MLJ_R4TQer2l6zGZv_9a/exec";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxkXZ8vtSByf3kY2eS5MiKkfUvZEp1Giqf6Z0H5orOJ4w3RfwLaWtksYVOVXtcduoA1/exec";
 
     const PERIODE_ORDER = ["ASTS_GANJIL", "ASAS_GANJIL", "ASTS_GENAP", "ASAT_GENAP"];
 
@@ -1303,10 +1374,7 @@
         studentIds: []
       }
     };
-<!-- ==================== AKHIR BAGIAN 4 DARI 6 ==================== -->
 
-<!-- ==================== AWAL BAGIAN 5 DARI 6: HELPER, API, NAVIGASI, DASHBOARD, SEKOLAH, SISWA, MAPEL, TP & INPUT NILAI ==================== -->
-<script>
     function setLoading(show, text = "Memproses data...") {
       const el = document.getElementById("loadingOverlay");
       document.getElementById("loadingText").textContent = text;
@@ -1400,7 +1468,7 @@
       hiddenInput.value = [...selectedSet].join(", ");
 
       if (!allClasses.length) {
-        container.innerHTML = `<span class="text-xs text-slate-400">Belum ada nama kelas. Tambahkan terlebih dahulu di menu <b>Sekolah &amp; Rapor</b>.</span>`;
+        container.innerHTML = `<span class="text-xs text-slate-400">Belum ada nama kelas. Tambahkan terlebih dahulu di menu <b>Sekolah & Rapor</b>.</span>`;
         return;
       }
 
@@ -1537,6 +1605,41 @@
       const user = AppState.user || {};
       const mapelSorted = [...AppState.data.mapel].sort((a, b) => (Number(a.urutan) || 99) - (Number(b.urutan) || 99));
       return { allowedClasses, mapelSorted, isWalas: isWalasRole(user.role) };
+    }
+
+    function getWaliKelasForStudent(student) {
+      const targetClass = String((student && student.kelas) || "").trim().toLowerCase();
+      if (!targetClass) return { nama: "", nip: "" };
+
+      const users = Array.isArray(AppState.data.users) ? AppState.data.users : [];
+      const waliUsers = users.filter(u => {
+        if (!isWalasRole(u.role)) return false;
+        const rawWali = String(u.kelas_wali || u.kelas_ampu || u.kelas || "").trim();
+        if (!rawWali) return false;
+        const classes = rawWali.split(",").map(c => c.trim().toLowerCase()).filter(Boolean);
+        return classes.includes(targetClass);
+      });
+
+      if (waliUsers.length > 0) {
+        return {
+          nama: String(waliUsers[0].nama_lengkap || waliUsers[0].nama || "").trim(),
+          nip: String(waliUsers[0].nip || "").trim()
+        };
+      }
+
+      const activeUser = AppState.user || {};
+      if (isWalasRole(activeUser.role)) {
+        const activeRawWali = String(activeUser.kelas_wali || activeUser.kelas_ampu || activeUser.kelas || "").trim();
+        const activeClasses = activeRawWali.split(",").map(c => c.trim().toLowerCase()).filter(Boolean);
+        if (activeClasses.includes(targetClass)) {
+          return {
+            nama: String(activeUser.nama_lengkap || activeUser.nama || activeUser.username || "").trim(),
+            nip: String(activeUser.nip || "").trim()
+          };
+        }
+      }
+
+      return { nama: "", nip: "" };
     }
 
     function findStudentInClass(row, kelas) {
@@ -2403,7 +2506,9 @@
       form.elements.mapel_kode.value = found.mapel_kode || "ALL";
       syncGuruRoleFields(found.kelas_wali || "", found.kelas_ampu || "");
     }
+<!-- ==================== AKHIR BAGIAN 4 DARI 6 ==================== -->
 
+<!-- ==================== AWAL BAGIAN 5 DARI 6 ==================== -->
     function normalizeTingkat(kelasStr) {
       const firstToken = String(kelasStr || "").trim().split(" ")[0].toUpperCase();
       if (firstToken === "7" || firstToken === "VII") return "7";
@@ -2978,11 +3083,7 @@
         setLoading(false);
       }
     }
-</script>
-<!-- ==================== AKHIR BAGIAN 5 DARI 6 ==================== -->
 
-<!-- ==================== AWAL BAGIAN 6 DARI 6: ADMINISTRASI, LEGER, CETAK RAPOR, EVENT LISTENER & PENUTUP ==================== -->
-<script>
     function getSiswaName(id) {
       const s = AppState.data.siswa.find(x => String(x.id) === String(id));
       return s ? `${s.nama_lengkap} (${s.kelas})` : id;
@@ -3472,7 +3573,9 @@
       const safeFileName = `${periodeMeta.navLegerLabel}_Kelas_${kelas}.xlsx`.replace(/\s+/g, "_");
       XLSX.writeFile(wb, safeFileName);
     }
+<!-- ==================== AKHIR BAGIAN 5 DARI 6 ==================== -->
 
+<!-- ==================== AWAL BAGIAN 6 DARI 6 ==================== -->
     async function deleteItem(sheet, id) {
       const confirm = await Swal.fire({
         title: "Hapus data ini?",
@@ -3506,44 +3609,11 @@
       return "-";
     }
 
-    function getWaliKelasForStudent(student) {
-      const targetClass = String((student && student.kelas) || "").trim().toLowerCase();
-      if (!targetClass) return { nama: "", nip: "" };
-
-      const users = Array.isArray(AppState.data.users) ? AppState.data.users : [];
-      const waliUsers = users.filter(u => {
-        if (!isWalasRole(u.role)) return false;
-        const rawWali = String(u.kelas_wali || u.kelas_ampu || u.kelas || "").trim();
-        if (!rawWali) return false;
-        const classes = rawWali.split(",").map(c => c.trim().toLowerCase()).filter(Boolean);
-        return classes.includes(targetClass);
-      });
-
-      if (waliUsers.length > 0) {
-        return {
-          nama: String(waliUsers[0].nama_lengkap || waliUsers[0].nama || "").trim(),
-          nip: String(waliUsers[0].nip || "").trim()
-        };
-      }
-
-      return { nama: "", nip: "" };
-    }
-
-    function formatTanggalIndonesia(rawDate) {
-      const s = String(rawDate || "").trim();
-      if (!s || s === "-") return "-";
-      const months = [
-        "Januari", "Februari", "Maret", "April", "Mei", "Juni",
-        "Juli", "Agustus", "September", "Oktober", "November", "Desember"
-      ];
-      const mIso = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-      if (mIso) {
-        const y = Number(mIso[1]);
-        const mo = Number(mIso[2]) - 1;
-        const d = Number(mIso[3]);
-        if (months[mo]) return `${d} ${months[mo]} ${y}`;
-      }
-      return s;
+    function formatKepalaSekolahLabel(namaSekolah) {
+      const cleanNama = String(namaSekolah || "").trim();
+      if (!cleanNama) return "Kepala Sekolah";
+      if (/^kepala\b/i.test(cleanNama)) return cleanNama;
+      return `Kepala ${cleanNama}`;
     }
 
     // KOP RAPOR A4: ASTS -> LOGO KIRI ATAS; ASAS & ASAT -> LOGO TENGAH ATAS
@@ -3557,6 +3627,7 @@
 
       let kopHtml = "";
       if (periodeMeta.logoPosition === "center") {
+        // ASAS & ASAT: logo di bagian tengah atas di atas kop sekolah
         kopHtml = `
           <div class="border-b-2 border-slate-800 pb-3 mb-3 text-center">
             ${hasLogo ? `
@@ -3570,6 +3641,7 @@
           </div>
         `;
       } else {
+        // ASTS Ganjil & ASTS Genap: logo di sebelah kiri atas sejajar kop sekolah
         kopHtml = `
           <div class="flex items-center gap-4 border-b-2 border-slate-800 pb-3 mb-3">
             ${hasLogo ? `
@@ -3607,16 +3679,14 @@
       `;
     }
 
-    // RAPOR A4 UTUH (ASTS Ganjil & Genap ringkas + TTD ASTS sesuai screenshot)[cite: 1]
+    // RAPOR A4 UTUH TANPA PEMBAGIAN 6 BAGIAN
     function buildRaporUtuhHtml(siswa, periodeKey = "ASTS_GANJIL") {
       const sek = AppState.data.sekolah || {};
       const ta = sek.tahun_ajaran || "2026/2027";
       const periodeMeta = getPeriodeMeta(periodeKey);
       const sem = periodeMeta.semester;
-      const isAstsPeriod = periodeMeta.mode === "ASTS";
-      const tglRaporFormatted = formatTanggalIndonesia(getTanggalRaporByPeriode(periodeKey));
-      const tempatRapor = sek.tempat_rapor || "Tangerang";
-      const tempatTgl = `${tempatRapor}, ${tglRaporFormatted}`;
+      const tglRapor = getTanggalRaporByPeriode(periodeKey);
+      const tempatTgl = `${sek.tempat_rapor || "Tangerang"}, ${tglRapor}`;
 
       const mapelSorted = [...AppState.data.mapel].sort((a, b) => (Number(a.urutan) || 99) - (Number(b.urutan) || 99));
       const abs = AppState.data.absensi.find(a =>
@@ -3626,14 +3696,13 @@
       ) || {};
 
       const waliKelas = getWaliKelasForStudent(siswa);
-      const namaSekolah = String(sek.nama_sekolah || "SMPIT Dauroh").trim();
-      const kepsekJabatan = `Kepala ${namaSekolah}`;
+      const kepsekLabel = formatKepalaSekolahLabel(sek.nama_sekolah);
       const kepsekNama = sek.kepala_sekolah || "....................";
       const walasNama = waliKelas.nama || "....................";
 
       const header = buildRaporHeaderAndIdentitasHtml(siswa, periodeKey);
 
-      if (isAstsPeriod) {
+      if (periodeMeta.mode === "ASTS") {
         const rowsMapel = mapelSorted.map((m, idx) => {
           const rec = AppState.data.nilai_intra.find(n =>
             String(n.siswa_id) === String(siswa.id) &&
@@ -3671,35 +3740,9 @@
           `;
         }).join("");
 
-        const astsTtdHtml = `
-          <div class="grid grid-cols-2 gap-8 text-[9.5pt] mt-8 avoid-break">
-            <div class="text-left">
-              <p class="font-bold">Mengetahui,</p>
-              <p>${kepsekJabatan}</p>
-              <div class="h-20"></div>
-              <p class="font-bold">(${kepsekNama})</p>
-            </div>
-            <div class="text-left pl-6 sm:pl-12">
-              <table class="text-[9.5pt] leading-snug mb-1">
-                <tr>
-                  <td class="pr-3">Diberikan di</td>
-                  <td>: ${tempatRapor}</td>
-                </tr>
-                <tr>
-                  <td class="pr-3">Pada Tanggal</td>
-                  <td>: ${tglRaporFormatted}</td>
-                </tr>
-              </table>
-              <p>Wali Kelas</p>
-              <div class="h-16"></div>
-              <p class="font-bold">(${walasNama})</p>
-            </div>
-          </div>
-        `;
-
         return `
           ${header}
-          <div class="mb-6">
+          <div class="mb-5">
             <p class="font-bold text-[10pt] mb-1">A. NILAI INTRAKURIKULER</p>
             <table class="rapor-table">
               <thead>
@@ -3719,45 +3762,62 @@
             </table>
           </div>
 
-          <div class="mb-6 avoid-break max-w-md">
-            <p class="font-bold text-[10pt] mb-1">B. KETIDAKHADIRAN</p>
-            <table class="rapor-table">
-              <thead>
-                <tr>
-                  <th class="w-9">No</th>
-                  <th>Alasan</th>
-                  <th class="w-24">Jumlah</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td class="text-center">1</td><td>Sakit</td><td class="text-center">${abs.sakit ?? 0} Hari</td></tr>
-                <tr><td class="text-center">2</td><td>Izin</td><td class="text-center">${abs.izin ?? 0} Hari</td></tr>
-                <tr><td class="text-center">3</td><td>Tanpa Keterangan</td><td class="text-center">${abs.alpa ?? 0} Hari</td></tr>
-              </tbody>
-            </table>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 avoid-break">
+            <div>
+              <p class="font-bold text-[10pt] mb-1">B. KETIDAKHADIRAN</p>
+              <table class="rapor-table">
+                <thead>
+                  <tr>
+                    <th class="w-9">No</th>
+                    <th>Alasan</th>
+                    <th class="w-24">Jumlah</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td class="text-center">1</td><td>Sakit</td><td class="text-center">${abs.sakit ?? 0} Hari</td></tr>
+                  <tr><td class="text-center">2</td><td>Izin</td><td class="text-center">${abs.izin ?? 0} Hari</td></tr>
+                  <tr><td class="text-center">3</td><td>Tanpa Keterangan</td><td class="text-center">${abs.alpa ?? 0} Hari</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div>
+              <p class="font-bold text-[10pt] mb-1">C. KEPRIBADIAN</p>
+              <table class="rapor-table mb-1.5">
+                <thead>
+                  <tr>
+                    <th class="w-9">No</th>
+                    <th>Aspek</th>
+                    <th class="w-20">Predikat</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td class="text-center">1</td><td>Kepribadian</td><td class="text-center">${formatPredikatHuruf(abs.kepribadian_sikap)}</td></tr>
+                  <tr><td class="text-center">2</td><td>Kerajinan</td><td class="text-center">${formatPredikatHuruf(abs.kepribadian_kerajinan)}</td></tr>
+                  <tr><td class="text-center">3</td><td>Kerapihan</td><td class="text-center">${formatPredikatHuruf(abs.kepribadian_kerapian)}</td></tr>
+                  <tr><td class="text-center">4</td><td>Kebersihan</td><td class="text-center">${formatPredikatHuruf(abs.kepribadian_akhlak)}</td></tr>
+                </tbody>
+              </table>
+              <p class="text-xs text-slate-600">Keterangan Predikat: A = Sangat Baik, B = Baik, C = Cukup, D = Perlu Bimbingan</p>
+            </div>
           </div>
 
-          <div class="mb-6 avoid-break">
-            <p class="font-bold text-[10pt] mb-1">C. KEPRIBADIAN</p>
-            <table class="rapor-table max-w-md mb-1.5">
-              <thead>
-                <tr>
-                  <th class="w-9">No</th>
-                  <th>Aspek</th>
-                  <th class="w-20">Predikat</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td class="text-center">1</td><td>Kepribadian</td><td class="text-center">${formatPredikatHuruf(abs.kepribadian_sikap)}</td></tr>
-                <tr><td class="text-center">2</td><td>Kerajinan</td><td class="text-center">${formatPredikatHuruf(abs.kepribadian_kerajinan)}</td></tr>
-                <tr><td class="text-center">3</td><td>Kerapihan</td><td class="text-center">${formatPredikatHuruf(abs.kepribadian_kerapian)}</td></tr>
-                <tr><td class="text-center">4</td><td>Kebersihan</td><td class="text-center">${formatPredikatHuruf(abs.kepribadian_akhlak)}</td></tr>
-              </tbody>
-            </table>
-            <p class="text-xs text-slate-600">Keterangan Predikat: A = Sangat Baik, B = Baik, C = Cukup, D = Perlu Bimbingan</p>
+          <div class="grid grid-cols-2 gap-6 text-[9.5pt] text-center mt-8 avoid-break">
+            <div>
+              <p>&nbsp;</p>
+              <p>${kepsekLabel}</p>
+              <div class="h-16"></div>
+              <p class="font-bold underline">${kepsekNama}</p>
+              <p>NIP. ${sek.nip_kepsek || "-"}</p>
+            </div>
+            <div>
+              <p>${tempatTgl}</p>
+              <p>Wali Kelas</p>
+              <div class="h-16"></div>
+              <p class="font-bold underline">${walasNama}</p>
+              <p>NIP. ${waliKelas.nip || "-"}</p>
+            </div>
           </div>
-
-          ${astsTtdHtml}
         `;
       }
 
@@ -3800,6 +3860,23 @@
         `;
       }).join("");
 
+      const intraSectionHtml = `
+        <div class="mb-5">
+          <p class="font-bold text-[10pt] mb-1">A. NILAI INTRAKURIKULER</p>
+          <table class="rapor-table">
+            <thead>
+              <tr>
+                <th class="w-9">No</th>
+                <th class="w-40">Muatan Pelajaran</th>
+                <th class="w-16">Nilai Akhir</th>
+                <th>Capaian Kompetensi</th>
+              </tr>
+            </thead>
+            <tbody>${rowsIntra}</tbody>
+          </table>
+        </div>
+      `;
+
       const rowsKoku = kokuSource.map((k, idx) => `
         <tr>
           <td class="text-center top-align">${idx + 1}</td>
@@ -3828,20 +3905,7 @@
 
       return `
         ${header}
-        <div class="mb-5">
-          <p class="font-bold text-[10pt] mb-1">A. NILAI INTRAKURIKULER</p>
-          <table class="rapor-table">
-            <thead>
-              <tr>
-                <th class="w-9">No</th>
-                <th class="w-40">Muatan Pelajaran</th>
-                <th class="w-16">Nilai Akhir</th>
-                <th>Capaian Kompetensi</th>
-              </tr>
-            </thead>
-            <tbody>${rowsIntra}</tbody>
-          </table>
-        </div>
+        ${intraSectionHtml}
 
         <div class="mb-5 avoid-break">
           <p class="font-bold text-[10pt] mb-1">B. KOKURIKULER</p>
@@ -3992,7 +4056,7 @@
           </div>
           <div>
             <p>${tempatTgl}</p>
-            <p>${kepsekJabatan}</p>
+            <p>${kepsekLabel}</p>
             <div class="h-16"></div>
             <p class="font-bold underline">${kepsekNama}</p>
             <p>NIP. ${sek.nip_kepsek || "-"}</p>
@@ -4529,7 +4593,7 @@
       document.getElementById("renderAllKelasRaporBtn").addEventListener("click", () => renderRapor(true));
       document.getElementById("printRaporBtn").addEventListener("click", () => window.print());
     });
-</script>
+  </script>
 </body>
 </html>
 <!-- ==================== AKHIR BAGIAN 6 DARI 6 ==================== -->
