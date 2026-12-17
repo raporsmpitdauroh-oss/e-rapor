@@ -2114,8 +2114,9 @@
       const role = AppState.user ? AppState.user.role : "";
       const allSiswa = Array.isArray(siswa) ? siswa : [];
       const allUsers = Array.isArray(users) ? users : [];
-      const jumlahGuru = allUsers.filter(u => isGuruMapelRole(u.role)).length;
       const jumlahWalas = allUsers.filter(u => isWalasRole(u.role)).length;
+      // Wali kelas juga diinkludkan ke jumlah guru di dashboard
+      const jumlahGuru = allUsers.filter(u => isGuruMapelRole(u.role) || isWalasRole(u.role)).length;
       const jumlahMapel = (mapel || []).length;
 
       const statsGrid = document.getElementById("dashboardStatsGrid");
@@ -2148,7 +2149,7 @@
       }
 
       statCards.push(
-        { label: "Jumlah Guru", value: jumlahGuru, sub: "Guru mata pelajaran aktif" },
+        { label: "Jumlah Guru", value: jumlahGuru, sub: "Termasuk wali kelas" },
         { label: "Jumlah Wali Kelas", value: jumlahWalas, sub: "Wali kelas aktif" },
         { label: "Mata Pelajaran", value: jumlahMapel, sub: "Kurikulum Merdeka Fase D" }
       );
