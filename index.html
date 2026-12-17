@@ -780,10 +780,9 @@
                   </button>
                 </div>
               </div>
-              <div class="sm:col-span-2 lg:col-span-3">
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Mata Pelajaran (Dapat Pilih Beberapa Mapel)</label>
-                <div id="guruMapelPicker" class="flex flex-wrap items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50/70"></div>
-                <select id="guruMapelSelect" name="mapel_kode" class="hidden"></select>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Mata Pelajaran</label>
+                <select id="guruMapelSelect" name="mapel_kode" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white"></select>
               </div>
 
               <div id="walasKelasSingleWrap" class="hidden sm:col-span-2">
@@ -795,7 +794,7 @@
 
               <div id="guruKelasAmpuWrap" class="sm:col-span-2 lg:col-span-4">
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Kelas Ampu Mata Pelajaran (Dapat Pilih Beberapa Kelas)</label>
-                <div id="guruKelasAmpuPicker" class="flex flex-wrap items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50/70"></div>
+                <div id="guruKelasAmpuPicker" class="flex flex-wrap gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50/70"></div>
                 <input type="hidden" id="guruKelasAmpuInput" name="kelas_ampu" />
               </div>
 
@@ -1632,7 +1631,7 @@
       container.innerHTML = allClasses.map(cls => {
         const checked = selectedSet.has(cls) ? "checked" : "";
         return `
-          <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-indigo-400 text-xs font-medium text-slate-700 cursor-pointer select-none whitespace-nowrap">
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-indigo-400 text-xs font-medium text-slate-700 cursor-pointer select-none">
             <input type="checkbox" value="${cls}" ${checked} onchange="syncGuruKelasAmpuValue()" class="rounded text-indigo-600" />
             <span>${cls}</span>
           </label>
@@ -1652,7 +1651,7 @@
       let picker = document.getElementById("guruMapelPicker");
       let hidden = document.getElementById("guruMapelInput");
       if (picker && hidden) {
-        picker.className = "flex flex-wrap items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50/70";
+        picker.className = "flex flex-wrap items-center gap-1.5 p-2 rounded-xl border border-slate-200 bg-slate-50/70";
         return { picker, hidden };
       }
 
@@ -1665,15 +1664,11 @@
       hidden.name = "mapel_kode";
       hidden.id = "guruMapelInput";
 
-      picker = document.getElementById("guruMapelPicker") || document.createElement("div");
+      picker = document.createElement("div");
       picker.id = "guruMapelPicker";
-      picker.className = "flex flex-wrap items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50/70";
+      picker.className = "flex flex-wrap items-center gap-1.5 p-2 rounded-xl border border-slate-200 bg-slate-50/70";
 
-      if (!picker.parentElement && parent) {
-        parent.insertBefore(picker, legacySelect);
-      }
-      legacySelect.classList.add("hidden");
-      legacySelect.removeAttribute("name");
+      legacySelect.replaceWith(picker);
       if (parent) parent.appendChild(hidden);
       return { picker, hidden };
     }
@@ -3066,7 +3061,6 @@
       renderGuruMapelPicker(found.mapel_kode || "");
       syncGuruRoleFields(found.kelas_wali || "", found.kelas_ampu || "");
     }
-  </script>
 <!-- ==================== AKHIR BAGIAN 4 DARI 6 ==================== -->
 
 <!-- ==================== AWAL BAGIAN 5 DARI 6 ==================== -->
