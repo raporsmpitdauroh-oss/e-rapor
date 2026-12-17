@@ -27,6 +27,10 @@
       font-weight: 600;
     }
 
+    .ibk-row {
+      background-color: #fef3c7 !important;
+    }
+
     @media print {
       @page {
         size: A4 portrait;
@@ -552,7 +556,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 class="text-base font-bold text-slate-800">Input & Import Data Siswa SMP</h3>
-                <p class="text-xs text-slate-500">Fase D (Kelas VII–IX) • Mendukung input manual dan bulk upload Excel (.xlsx/.csv)</p>
+                <p class="text-xs text-slate-500">Fase D (Kelas VII–IX) • Mendukung input manual, penanda Siswa Berkebutuhan Khusus (IBK), dan bulk upload Excel (.xlsx/.csv)</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <button type="button" id="downloadTemplateSiswaBtn" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer">
@@ -577,8 +581,12 @@
               <select id="siswaKelasSelect" name="kelas" required class="px-3 py-2 rounded-xl border border-slate-300 bg-white">
                 <option value="">-- Pilih Kelas --</option>
               </select>
+              <label class="sm:col-span-2 lg:col-span-3 flex items-center gap-2.5 px-3.5 py-2 rounded-xl border border-amber-300 bg-amber-50/80 text-xs font-semibold text-amber-900 cursor-pointer select-none">
+                <input type="checkbox" id="siswaIsIbkCheckbox" name="is_ibk" value="1" class="rounded text-amber-600 focus:ring-amber-500" />
+                <span>Siswa Berkebutuhan Khusus (IBK) — Rapor Khusus & KKTP IBK</span>
+              </label>
               <input type="hidden" name="fase" value="Fase D" />
-              <div class="sm:col-span-2 lg:col-span-6 flex justify-end gap-2">
+              <div class="sm:col-span-2 lg:col-span-3 flex justify-end gap-2">
                 <button type="button" id="resetSiswaFormBtn" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 cursor-pointer">Reset</button>
                 <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer">
                   <i class="fa-solid fa-plus mr-1"></i> Simpan Siswa
@@ -595,6 +603,10 @@
                 </select>
                 <input type="text" id="searchSiswa" placeholder="Cari nama / NIS / NISN..." class="px-3 py-2 rounded-xl border border-slate-300 text-xs w-56" />
               </div>
+              <div class="flex items-center gap-2 text-[11px] text-amber-900 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl">
+                <span class="inline-block w-3 h-3 rounded-sm bg-amber-300 border border-amber-500"></span>
+                <span>Baris berwarna kuning menandakan <b>Siswa IBK</b> (otomatis menggunakan Rapor Khusus & KKTP IBK).</span>
+              </div>
             </div>
 
             <div class="overflow-x-auto">
@@ -606,6 +618,7 @@
                     <th class="p-2.5">Nama Siswa</th>
                     <th class="p-2.5">L/P</th>
                     <th class="p-2.5">Kelas</th>
+                    <th class="p-2.5 text-center">Status IBK</th>
                     <th class="p-2.5 text-center">Aksi</th>
                   </tr>
                 </thead>
@@ -619,13 +632,14 @@
         <section id="page-mapel_tp" class="page-view hidden space-y-6">
           <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
             <h3 class="text-base font-bold text-slate-800">Mata Pelajaran & KKTP</h3>
-            <form id="mapelForm" class="grid grid-cols-1 sm:grid-cols-5 gap-3 text-sm">
+            <form id="mapelForm" class="grid grid-cols-1 sm:grid-cols-6 gap-3 text-sm">
               <input type="hidden" name="id" />
               <input type="text" name="kode_mapel" placeholder="Kode (cth: INFOR)" required class="px-3 py-2 rounded-xl border border-slate-300" />
               <input type="text" name="nama_mapel" placeholder="Nama Mata Pelajaran" required class="px-3 py-2 rounded-xl border border-slate-300 sm:col-span-2" />
               <input type="number" name="kktp" min="1" max="100" value="80" placeholder="KKTP (cth: 80)" required class="px-3 py-2 rounded-xl border border-slate-300" />
+              <input type="number" name="kktp_ibk" min="0" max="100" value="65" placeholder="KKTP IBK (cth: 65)" required class="px-3 py-2 rounded-xl border border-amber-300 bg-amber-50/50" />
               <input type="number" name="urutan" placeholder="No. Urut" required class="px-3 py-2 rounded-xl border border-slate-300" />
-              <div class="sm:col-span-5 flex justify-end">
+              <div class="sm:col-span-6 flex justify-end">
                 <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer">
                   Simpan Mapel
                 </button>
@@ -639,6 +653,7 @@
                     <th class="p-2">Kode</th>
                     <th class="p-2">Mata Pelajaran</th>
                     <th class="p-2 text-center">KKTP</th>
+                    <th class="p-2 text-center">KKTP IBK</th>
                     <th class="p-2 text-center">Aksi</th>
                   </tr>
                 </thead>
@@ -1431,6 +1446,14 @@
       return n === "admin" || n === "walas";
     }
 
+    function isSiswaIbk(student) {
+      if (!student) return false;
+      const raw = student.is_ibk ?? student.ibk ?? student.status_ibk ?? student.berkebutuhan_khusus ?? "";
+      if (typeof raw === "boolean") return raw;
+      const v = String(raw).trim().toLowerCase();
+      return v === "1" || v === "true" || v === "ya" || v === "yes" || v === "ibk" || v === "aktif";
+    }
+
     function detectGradeLevel789(kelasName) {
       const raw = String(kelasName || "").trim().toUpperCase();
       if (!raw) return null;
@@ -1446,14 +1469,28 @@
       const k7Raw = m.kktp_kls_7 ?? m.kktp_7 ?? m.kktp;
       const k8Raw = m.kktp_kls_8 ?? m.kktp_8 ?? m.kktp;
       const k9Raw = m.kktp_kls_9 ?? m.kktp_9 ?? m.kktp;
+      const ibkDefault = Math.max(50, fallback - 15);
+      const ibkRaw = m.kktp_ibk ?? m.kktp_abk ?? "";
       return {
         kls7: (k7Raw !== undefined && k7Raw !== "" && !isNaN(Number(k7Raw))) ? Number(k7Raw) : fallback,
         kls8: (k8Raw !== undefined && k8Raw !== "" && !isNaN(Number(k8Raw))) ? Number(k8Raw) : fallback,
-        kls9: (k9Raw !== undefined && k9Raw !== "" && !isNaN(Number(k9Raw))) ? Number(k9Raw) : fallback
+        kls9: (k9Raw !== undefined && k9Raw !== "" && !isNaN(Number(k9Raw))) ? Number(k9Raw) : fallback,
+        ibk: (ibkRaw !== undefined && ibkRaw !== "" && !isNaN(Number(ibkRaw))) ? Number(ibkRaw) : ibkDefault
       };
     }
 
-    function getKktpForClass(mapelObj, kelasName) {
+    function getKktpIbkForClass(mapelObj, kelasName) {
+      const vals = getKktpValuesByMapel(mapelObj);
+      return vals.ibk;
+    }
+
+    function getKktpForClass(mapelObj, kelasName, studentOrIsIbk = null) {
+      const isIbk = typeof studentOrIsIbk === "boolean"
+        ? studentOrIsIbk
+        : (studentOrIsIbk && typeof studentOrIsIbk === "object" ? isSiswaIbk(studentOrIsIbk) : false);
+      if (isIbk) {
+        return getKktpIbkForClass(mapelObj, kelasName);
+      }
       const vals = getKktpValuesByMapel(mapelObj);
       const grade = detectGradeLevel789(kelasName);
       if (grade === 7) return vals.kls7;
@@ -2440,7 +2477,10 @@
           const list = AppState.data.siswa.filter(s => s.kelas === cetakKelasEl.value);
           document.getElementById("cetakSiswaSelect").innerHTML =
             `<option value="">-- Pilih Siswa --</option>` +
-            list.map(s => `<option value="${s.id}">${s.nis} - ${s.nama_lengkap}</option>`).join("");
+            list.map(s => {
+              const ibkTag = isSiswaIbk(s) ? " [IBK - Rapor Khusus]" : "";
+              return `<option value="${s.id}">${s.nis} - ${s.nama_lengkap}${ibkTag}</option>`;
+            }).join("");
         };
         if (cetakKelasEl.value) cetakKelasEl.onchange();
       }
@@ -2459,7 +2499,10 @@
       });
       const prevVal = el.value;
       el.innerHTML = `<option value="">-- Pilih Siswa --</option>` +
-        filteredSiswa.map(s => `<option value="${s.id}">${s.kelas} | ${s.nama_lengkap}</option>`).join("");
+        filteredSiswa.map(s => {
+          const ibkTag = isSiswaIbk(s) ? " [IBK]" : "";
+          return `<option value="${s.id}">${s.kelas} | ${s.nama_lengkap}${ibkTag}</option>`;
+        }).join("");
       if (prevVal && filteredSiswa.some(s => String(s.id) === String(prevVal))) {
         el.value = prevVal;
       } else if (filteredSiswa.length > 0) {
@@ -2472,23 +2515,34 @@
       const kls = document.getElementById("filterKelasSiswa").value || "";
       const filtered = AppState.data.siswa.filter(s => {
         const matchK = !kls || s.kelas === kls;
-        const matchQ = !q || `${s.nis} ${s.nisn} ${s.nama_lengkap}`.toLowerCase().includes(q);
+        const matchQ = !q || `${s.nis} ${s.nisn} ${s.nama_lengkap} ${isSiswaIbk(s) ? "ibk" : ""}`.toLowerCase().includes(q);
         return matchK && matchQ;
       });
 
-      document.getElementById("siswaTableBody").innerHTML = filtered.map((s, i) => `
-        <tr>
-          <td class="p-2.5">${i + 1}</td>
-          <td class="p-2.5">${s.nis} / ${s.nisn}</td>
-          <td class="p-2.5 font-medium">${s.nama_lengkap}</td>
-          <td class="p-2.5">${s.jk}</td>
-          <td class="p-2.5">${s.kelas}</td>
-          <td class="p-2.5 text-center space-x-1">
-            <button onclick="editSiswa('${s.id}')" class="px-2 py-1 rounded bg-amber-100 text-amber-800 hover:bg-amber-200 cursor-pointer"><i class="fa-solid fa-pen"></i></button>
-            <button onclick="deleteItem('Siswa', '${s.id}')" class="px-2 py-1 rounded bg-rose-100 text-rose-700 hover:bg-rose-200 cursor-pointer"><i class="fa-solid fa-trash"></i></button>
-          </td>
-        </tr>
-      `).join("") || `<tr><td colspan="6" class="p-4 text-center text-slate-400">Belum ada data siswa.</td></tr>`;
+      document.getElementById("siswaTableBody").innerHTML = filtered.map((s, i) => {
+        const ibk = isSiswaIbk(s);
+        return `
+          <tr class="${ibk ? "ibk-row" : ""}">
+            <td class="p-2.5">${i + 1}</td>
+            <td class="p-2.5">${s.nis} / ${s.nisn}</td>
+            <td class="p-2.5 font-medium ${ibk ? "bg-amber-200/70 text-amber-950 font-bold rounded" : ""}">
+              ${s.nama_lengkap}
+            </td>
+            <td class="p-2.5">${s.jk}</td>
+            <td class="p-2.5">${s.kelas}</td>
+            <td class="p-2.5 text-center">
+              ${ibk
+                ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500 text-white font-semibold text-[11px]"><i class="fa-solid fa-check"></i> IBK</span>`
+                : `<span class="text-[11px] text-slate-400">Reguler</span>`
+              }
+            </td>
+            <td class="p-2.5 text-center space-x-1">
+              <button onclick="editSiswa('${s.id}')" class="px-2 py-1 rounded bg-amber-100 text-amber-800 hover:bg-amber-200 cursor-pointer"><i class="fa-solid fa-pen"></i></button>
+              <button onclick="deleteItem('Siswa', '${s.id}')" class="px-2 py-1 rounded bg-rose-100 text-rose-700 hover:bg-rose-200 cursor-pointer"><i class="fa-solid fa-trash"></i></button>
+            </td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="7" class="p-4 text-center text-slate-400">Belum ada data siswa.</td></tr>`;
     }
 
     function editSiswa(id) {
@@ -2504,7 +2558,12 @@
         kelasEl.appendChild(opt);
       }
       Array.from(form.elements).forEach(el => {
-        if (el.name && found[el.name] !== undefined) el.value = found[el.name];
+        if (!el.name) return;
+        if (el.type === "checkbox" && el.name === "is_ibk") {
+          el.checked = isSiswaIbk(found);
+        } else if (found[el.name] !== undefined) {
+          el.value = found[el.name];
+        }
       });
     }
 
@@ -2568,6 +2627,11 @@
             <input type="number" name="kktp_kls_9" min="0" max="100" value="80" required
               class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
           </div>
+          <div>
+            <label class="block text-xs font-semibold text-amber-800 mb-1">KKTP Siswa IBK</label>
+            <input type="number" name="kktp_ibk" min="0" max="100" value="65" required
+              class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-amber-50/70 text-sm focus:ring-2 focus:ring-amber-500 outline-none" />
+          </div>
           <input type="hidden" name="kktp" value="80" />
           <div class="sm:col-span-2 lg:col-span-5 flex flex-wrap items-center justify-end gap-2 pt-1">
             <button type="button" onclick="resetMapelForm()"
@@ -2598,6 +2662,7 @@
             <th class="p-2.5 text-center">KKTP Kelas 7</th>
             <th class="p-2.5 text-center">KKTP Kelas 8</th>
             <th class="p-2.5 text-center">KKTP Kelas 9</th>
+            <th class="p-2.5 text-center bg-amber-100/80 text-amber-900">KKTP IBK</th>
             <th class="p-2.5 text-center w-28">Aksi</th>
           </tr>
         `;
@@ -2614,6 +2679,7 @@
       if (form.elements.kktp_kls_7) form.elements.kktp_kls_7.value = 80;
       if (form.elements.kktp_kls_8) form.elements.kktp_kls_8.value = 80;
       if (form.elements.kktp_kls_9) form.elements.kktp_kls_9.value = 80;
+      if (form.elements.kktp_ibk) form.elements.kktp_ibk.value = 65;
       if (form.elements.kktp) form.elements.kktp.value = 80;
     }
 
@@ -2633,6 +2699,8 @@
           el.value = vals.kls8;
         } else if (el.name === "kktp_kls_9") {
           el.value = vals.kls9;
+        } else if (el.name === "kktp_ibk") {
+          el.value = vals.ibk;
         } else if (found[el.name] !== undefined) {
           el.value = found[el.name];
         }
@@ -2657,13 +2725,14 @@
             <td class="p-2.5 text-center font-semibold text-indigo-700">${vals.kls7}</td>
             <td class="p-2.5 text-center font-semibold text-indigo-700">${vals.kls8}</td>
             <td class="p-2.5 text-center font-semibold text-indigo-700">${vals.kls9}</td>
+            <td class="p-2.5 text-center font-bold text-amber-900 bg-amber-50/80">${vals.ibk}</td>
             <td class="p-2.5 text-center space-x-1">
-              <button onclick="editMapel('${m.id}')" class="px-2 py-1 rounded bg-amber-100 text-amber-800 hover:bg-amber-200 cursor-pointer" title="Edit Mapel & KKTP Kelas 7-9"><i class="fa-solid fa-pen"></i></button>
+              <button onclick="editMapel('${m.id}')" class="px-2 py-1 rounded bg-amber-100 text-amber-800 hover:bg-amber-200 cursor-pointer" title="Edit Mapel & KKTP"><i class="fa-solid fa-pen"></i></button>
               <button onclick="deleteItem('Mapel', '${m.id}')" class="px-2 py-1 rounded bg-rose-100 text-rose-700 hover:bg-rose-200 cursor-pointer" title="Hapus Mapel"><i class="fa-solid fa-trash"></i></button>
             </td>
           </tr>
         `;
-      }).join("") || `<tr><td colspan="7" class="p-4 text-center text-slate-400">Belum ada data mata pelajaran.</td></tr>`;
+      }).join("") || `<tr><td colspan="8" class="p-4 text-center text-slate-400">Belum ada data mata pelajaran.</td></tr>`;
     }
 
     function getAdminRefContext(jenisKey) {
@@ -2995,459 +3064,282 @@
 <!-- ==================== AKHIR BAGIAN 4 DARI 6 ==================== -->
 
 <!-- ==================== AWAL BAGIAN 5 DARI 6 ==================== -->
-    function normalizeTingkat(kelasStr) {
-      const firstToken = String(kelasStr || "").trim().split(" ")[0].toUpperCase();
-      if (firstToken === "7" || firstToken === "VII") return "7";
-      if (firstToken === "8" || firstToken === "VIII") return "8";
-      if (firstToken === "9" || firstToken === "IX") return "9";
-      return firstToken;
+    function autoBuildNilaiMatrixIfReady() {
+      const kelas = document.getElementById("nilaiKelasSelect")?.value || "";
+      const mapelKode = document.getElementById("nilaiMapelSelect")?.value || "";
+      if (kelas && mapelKode) {
+        buildNilaiMatrix();
+      } else {
+        document.getElementById("nilaiMatrixContainer")?.classList.add("hidden");
+      }
     }
 
-    function isMapelAllowedForCurrentUser(mapelKode) {
-      const allowed = getAllowedMapelForInput().map(m => String(m.kode_mapel || "").trim().toLowerCase());
-      return allowed.includes(String(mapelKode || "").trim().toLowerCase());
-    }
-
-    function getTugasLabelsForKelasMapel(kelas, mapelKode, periodeKey) {
-      const tingkatNorm = normalizeTingkat(kelas);
-      const semester = periodeKey === "ASAT_GENAP" ? "Genap" : "Ganjil";
-      const jenisTarget = periodeKey === "ASAT_GENAP" ? "ASAT" : "ASAS";
-
-      const matchedTps = (AppState.data.tp || []).filter(t => {
-        const matchMapel = String(t.kode_mapel || "").trim().toLowerCase() === String(mapelKode || "").trim().toLowerCase();
-        const klsVal = String(t.kelas || t.kelas_tingkat || "").trim().toLowerCase();
-        const matchKelas = klsVal === String(kelas || "").trim().toLowerCase() || normalizeTingkat(klsVal) === tingkatNorm;
-        const matchJenis = !t.jenis_asesmen || String(t.jenis_asesmen).toUpperCase() === jenisTarget;
-        const matchSem = !t.semester || String(t.semester).toLowerCase() === semester.toLowerCase();
-        return matchMapel && matchKelas && matchJenis && matchSem;
+    function getTugasLabelsForSelection(kelas, mapelKode, periodeKey) {
+      const pMeta = getPeriodeMeta(periodeKey);
+      const tps = (AppState.data.tp || []).filter(t => {
+        const matchKelas = !t.kelas || !t.kelas.toString().trim() ||
+          String(t.kelas).trim().toLowerCase() === String(kelas).trim().toLowerCase() ||
+          String(t.kelas_tingkat || "").trim().toLowerCase() === String(kelas).trim().toLowerCase();
+        const matchMapel = String(t.kode_mapel || "").trim().toLowerCase() === String(mapelKode).trim().toLowerCase();
+        const matchJenis = pMeta.mode === "ASTS"
+          ? String(t.jenis_asesmen || "").toUpperCase() === "ASTS"
+          : (String(t.jenis_asesmen || "").toUpperCase() === pMeta.examColumnLabel ||
+             (!t.jenis_asesmen && String(t.semester || "").toLowerCase() === pMeta.semester.toLowerCase()));
+        return matchKelas && matchMapel && matchJenis;
       });
 
       const labels = [];
       for (let i = 1; i <= 10; i++) {
-        const taskNumStr = String(i);
-        const foundTp = matchedTps.find(t => {
-          const code = String(t.kode_tp || "").trim().toLowerCase();
-          return code === `tugas ${i}` || code === `tugas_${i}` || code === `t${i}` || code === taskNumStr || code.endsWith(`-${i}`);
-        }) || matchedTps[i - 1];
-
-        const rawDesc = foundTp && String(foundTp.deskripsi_tp || "").trim()
-          ? String(foundTp.deskripsi_tp).trim()
-          : `materi Tugas ${i}`;
-        labels.push(rawDesc);
+        const defaultLabel = `Tugas ${i}`;
+        const foundTp = tps.find(t => {
+          const kt = String(t.kode_tp || "").trim().toLowerCase();
+          return kt === defaultLabel.toLowerCase() || kt === `tp ${i}` || kt === `tp${i}` || kt === String(i);
+        });
+        const customTitle = foundTp && String(foundTp.deskripsi_tp || "").trim();
+        labels.push(customTitle ? `${defaultLabel} (${customTitle})` : defaultLabel);
       }
       return labels;
     }
 
-    function getLinkedAstsScoreForStudent(studentId, mapelKode, periodeKey, ta) {
+    function getExistingNilaiRecord(studentId, kelas, mapelKode, periodeKey) {
       const pMeta = getPeriodeMeta(periodeKey);
-      const astsPeriodeKey = pMeta.linkedAstsPeriode;
-      if (!astsPeriodeKey) return "";
+      const matches = (AppState.data.nilai_intra || []).filter(n => {
+        if (String(n.siswa_id) !== String(studentId)) return false;
+        if (String(n.kode_mapel || "").trim().toLowerCase() !== String(mapelKode).trim().toLowerCase()) return false;
+        if (kelas && n.kelas && String(n.kelas).trim().toLowerCase() !== String(kelas).trim().toLowerCase()) return false;
 
-      const rec = (AppState.data.nilai_intra || []).find(n =>
-        String(n.siswa_id) === String(studentId) &&
-        String(n.kode_mapel).trim().toLowerCase() === String(mapelKode || "").trim().toLowerCase() &&
-        String(n.tahun_ajaran) === String(ta) &&
-        resolveRecordPeriode(n) === astsPeriodeKey
-      );
-      if (!rec) return "";
-
-      if (rec.nilai_akhir !== "" && rec.nilai_akhir !== undefined && !isNaN(parseFloat(rec.nilai_akhir))) {
-        return Number(rec.nilai_akhir);
-      }
-      if (rec.nilai_sas !== "" && rec.nilai_sas !== undefined && !isNaN(parseFloat(rec.nilai_sas))) {
-        return Number(rec.nilai_sas);
-      }
-      return "";
+        if (n.periode_rapor) {
+          return String(n.periode_rapor).trim() === periodeKey;
+        }
+        const semMatch = String(n.semester || "Ganjil").toLowerCase() === pMeta.semester.toLowerCase();
+        if (!semMatch) return false;
+        if (pMeta.mode === "ASTS") {
+          return n.nilai_asts !== "" && n.nilai_asts !== null && n.nilai_asts !== undefined;
+        }
+        return true;
+      });
+      return matches[matches.length - 1] || null;
     }
 
-    function composeCapaianTugas(itemsWithScores) {
-      const valid = itemsWithScores.filter(x => x.score !== null && !isNaN(x.score));
-      if (!valid.length) return "-";
-
-      const maxVal = Math.max(...valid.map(x => x.score));
-      const minVal = Math.min(...valid.map(x => x.score));
-
-      const highItems = valid.filter(x => x.score === maxVal);
-      const lowItems = valid.filter(x => x.score === minVal);
-      const midItems = valid.filter(x => x.score > minVal && x.score < maxVal);
-
-      const highLabels = highItems.map(x => x.label);
-      const midLabels = midItems.map(x => x.label);
-      const lowLabels = lowItems.map(x => x.label);
-
-      const parts = [];
-      if (highLabels.length > 0) {
-        const combinedHigh = [...highLabels, ...midLabels].join(", ");
-        parts.push(`Sudah baik dalam ${combinedHigh}`);
+    function parseTaskScoresArray(rec) {
+      const arr = new Array(10).fill("");
+      if (!rec) return arr;
+      if (Array.isArray(rec.nilai_tugas_arr)) {
+        for (let i = 0; i < 10; i++) {
+          const v = rec.nilai_tugas_arr[i];
+          arr[i] = (v !== undefined && v !== null && v !== "") ? Number(v) : "";
+        }
+        return arr;
       }
-
-      if (lowLabels.length > 0 && minVal < maxVal) {
-        const combinedLow = lowLabels.join(", ");
-        parts.push(`Cukup baik dalam ${combinedLow}`);
-      } else if (lowLabels.length > 0 && minVal === maxVal && highLabels.length === 0) {
-        parts.push(`Cukup baik dalam ${lowLabels.join(", ")}`);
+      if (rec.nilai_tugas_json) {
+        try {
+          const parsed = JSON.parse(rec.nilai_tugas_json);
+          if (Array.isArray(parsed)) {
+            for (let i = 0; i < 10; i++) {
+              const v = parsed[i];
+              arr[i] = (v !== undefined && v !== null && v !== "") ? Number(v) : "";
+            }
+            return arr;
+          }
+        } catch (_) {}
       }
-
-      return `${parts.join(", ")}.`;
+      for (let i = 1; i <= 10; i++) {
+        const v = rec[`tugas_${i}`];
+        if (v !== undefined && v !== null && v !== "") {
+          arr[i - 1] = Number(v);
+        }
+      }
+      if (arr.every(x => x === "") && rec.nilai_formatif !== undefined && rec.nilai_formatif !== "") {
+        const f = Number(rec.nilai_formatif);
+        if (!isNaN(f)) arr[0] = f;
+      }
+      return arr;
     }
 
-    function autoBuildNilaiMatrixIfReady() {
-      const kelas = document.getElementById("nilaiKelasSelect")?.value || "";
-      const mapelKode = document.getElementById("nilaiMapelSelect")?.value || "";
-      const container = document.getElementById("nilaiMatrixContainer");
+    function computeRowFinalScore(taskScores, examScore, periodeKey) {
+      const pMeta = getPeriodeMeta(periodeKey);
+      const validTasks = taskScores.filter(v => v !== "" && !isNaN(Number(v))).map(Number);
+      const avgTugas = validTasks.length
+        ? validTasks.reduce((a, b) => a + b, 0) / validTasks.length
+        : 0;
+      const hasExam = examScore !== "" && !isNaN(Number(examScore));
+      const examNum = hasExam ? Number(examScore) : 0;
 
-      if (!kelas || !mapelKode) {
-        if (container) container.classList.add("hidden");
-        document.getElementById("tpSummaryInfo").textContent =
-          "Pilih Kelas dan Mata Pelajaran untuk menampilkan daftar siswa secara otomatis.";
-        return;
+      if (pMeta.mode === "ASTS") {
+        if (!hasExam && !validTasks.length) return "";
+        if (!hasExam) return Math.round(avgTugas);
+        if (!validTasks.length) return Math.round(examNum);
+        return Math.round((avgTugas + examNum) / 2);
       }
-      buildNilaiMatrix(null);
+
+      if (!validTasks.length && !hasExam) return "";
+      if (!hasExam) return Math.round(avgTugas);
+      if (!validTasks.length) return Math.round(examNum);
+      return Math.round((avgTugas * 0.6) + (examNum * 0.4));
     }
 
-    function buildNilaiMatrix(prefilledByStudent = null) {
+    function buildNilaiMatrix() {
       const kelas = document.getElementById("nilaiKelasSelect").value;
       const mapelKode = document.getElementById("nilaiMapelSelect").value;
       const periodeKey = AppState.activePeriode || "ASTS_GANJIL";
-      syncPeriodeControlsForPage("nilai_intra", periodeKey);
-      updateSidebarActiveState("nilai_intra", periodeKey);
-
-      const allowedClasses = getAllowedClassesForGrading();
-      const container = document.getElementById("nilaiMatrixContainer");
+      const pMeta = getPeriodeMeta(periodeKey);
 
       if (!kelas || !mapelKode) {
-        if (container) container.classList.add("hidden");
-        return;
-      }
-      if (!allowedClasses.includes(kelas)) {
-        showAlert("error", "Akses Ditolak", `Kelas ${kelas} tidak termasuk dalam daftar kelas ampu yang diizinkan untuk akun Anda.`);
-        if (container) container.classList.add("hidden");
-        return;
-      }
-      if (!isMapelAllowedForCurrentUser(mapelKode)) {
-        showAlert("error", "Akses Ditolak", `Anda hanya dapat menginput nilai untuk mata pelajaran yang diampu (${AppState.user.mapel_kode || "-"}).`);
-        if (container) container.classList.add("hidden");
+        document.getElementById("nilaiMatrixContainer").classList.add("hidden");
         return;
       }
 
-      const periodeMeta = getPeriodeMeta(periodeKey);
-      const semester = periodeMeta.semester;
-      const ta = (AppState.data.sekolah && AppState.data.sekolah.tahun_ajaran) || "2026/2027";
-      const students = AppState.data.siswa.filter(s => s.kelas === kelas);
+      const students = AppState.data.siswa.filter(s => String(s.kelas).trim() === String(kelas).trim());
+      const mapelObj = AppState.data.mapel.find(m => m.kode_mapel === mapelKode) || {};
+      const kktpReguler = getKktpForClass(mapelObj, kelas, false);
+      const kktpIbk = getKktpIbkForClass(mapelObj, kelas);
+      const tugasLabels = getTugasLabelsForSelection(kelas, mapelKode, periodeKey);
+      const taskCount = 10;
+
+      document.getElementById("tpSummaryInfo").innerHTML =
+        `Kelas <b>${kelas}</b> • Mapel <b>${mapelObj.nama_mapel || mapelKode}</b> • KKTP Reguler: <b>${kktpReguler}</b> • <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-semibold">KKTP IBK: ${kktpIbk}</span> • Periode: <b>${pMeta.shortLabel}</b> (${students.length} siswa)`;
 
       document.getElementById("nilaiMatrixTitle").textContent =
-        `Lembar Penilaian • ${periodeMeta.navInputLabel} • Kelas ${kelas} • Mapel ${mapelKode}`;
+        `Lembar Penilaian ${pMeta.shortLabel} — Kelas ${kelas} (${mapelObj.nama_mapel || mapelKode})`;
 
-      if (periodeMeta.mode === "ASTS") {
-        document.getElementById("tpSummaryInfo").textContent =
-          `${periodeMeta.label} • Kelas ${kelas} • Mapel ${mapelKode} • Komponen: Harian, Tugas, ASTS, dan NA.`;
-
-        document.getElementById("nilaiTableHead").innerHTML = `
+      const thead = document.getElementById("nilaiTableHead");
+      if (pMeta.mode === "ASTS") {
+        thead.innerHTML = `
           <th class="p-2">No</th>
           <th class="p-2">Nama Siswa</th>
-          <th class="p-2 text-center">Harian</th>
-          <th class="p-2 text-center">Tugas</th>
-          <th class="p-2 text-center">ASTS</th>
-          <th class="p-2 text-center">NA</th>
+          <th class="p-2 text-center">KKTP</th>
+          ${Array.from({ length: taskCount }, (_, idx) => `<th class="p-2 text-center min-w-20" title="${tugasLabels[idx]}">T${idx + 1}</th>`).join("")}
+          <th class="p-2 text-center min-w-24">Nilai ${pMeta.examColumnLabel}</th>
+          <th class="p-2 text-center">Nilai Akhir</th>
         `;
-
-        document.getElementById("nilaiTableBody").innerHTML = students.map((st, idx) => {
-          const existing = AppState.data.nilai_intra.find(n =>
-            String(n.siswa_id) === String(st.id) &&
-            String(n.kode_mapel) === String(mapelKode) &&
-            String(n.tahun_ajaran) === String(ta) &&
-            resolveRecordPeriode(n) === periodeKey
-          ) || {};
-
-          let comp = { nh: "", nt: "", asts: "" };
-          try {
-            if (existing.nilai_lm_json) {
-              const parsed = JSON.parse(existing.nilai_lm_json);
-              if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-                comp = {
-                  nh: parsed.nh !== undefined ? parsed.nh : "",
-                  nt: parsed.nt !== undefined ? parsed.nt : "",
-                  asts: parsed.asts !== undefined ? parsed.asts : (existing.nilai_sas !== undefined ? existing.nilai_sas : "")
-                };
-              } else if (Array.isArray(parsed)) {
-                comp = {
-                  nh: parsed[0] !== undefined ? parsed[0] : "",
-                  nt: parsed[1] !== undefined ? parsed[1] : "",
-                  asts: existing.nilai_sas !== undefined ? existing.nilai_sas : ""
-                };
-              }
-            } else if (existing.nilai_sas !== undefined) {
-              comp.asts = existing.nilai_sas;
-            }
-          } catch (_) {}
-
-          if (prefilledByStudent && prefilledByStudent[st.id]) {
-            const p = prefilledByStudent[st.id];
-            if (p.nh !== undefined) comp.nh = p.nh;
-            if (p.nt !== undefined) comp.nt = p.nt;
-            if (p.asts !== undefined) comp.asts = p.asts;
-          }
-
-          return `
-            <tr id="row-nilai-${st.id}" data-student-id="${st.id}" data-record-id="${existing.id || ""}">
-              <td class="p-2">${idx + 1}</td>
-              <td class="p-2 font-medium">${st.nama_lengkap}</td>
-              <td class="p-1.5 text-center">
-                <input type="number" min="0" max="100" data-student="${st.id}" data-comp="nh" value="${comp.nh}"
-                  oninput="recalcStudentRow('${st.id}')" class="w-16 px-2 py-1 border rounded text-center" />
-              </td>
-              <td class="p-1.5 text-center">
-                <input type="number" min="0" max="100" data-student="${st.id}" data-comp="nt" value="${comp.nt}"
-                  oninput="recalcStudentRow('${st.id}')" class="w-16 px-2 py-1 border rounded text-center" />
-              </td>
-              <td class="p-1.5 text-center">
-                <input type="number" min="0" max="100" data-student="${st.id}" data-comp="asts" value="${comp.asts}"
-                  oninput="recalcStudentRow('${st.id}')" class="w-16 px-2 py-1 border rounded text-center" />
-              </td>
-              <td class="p-2 text-center font-bold text-indigo-700" id="na-${st.id}">-</td>
-            </tr>
-          `;
-        }).join("");
-
-        AppState.currentMatrix = {
-          kelas,
-          mapelKode,
-          periode: periodeKey,
-          mode: "ASTS",
-          tugasLabels: [],
-          taskCount: 0,
-          ta,
-          semester,
-          studentIds: students.map(s => s.id)
-        };
-        container.classList.remove("hidden");
-        students.forEach(st => recalcStudentRow(st.id));
-        return;
+      } else {
+        thead.innerHTML = `
+          <th class="p-2">No</th>
+          <th class="p-2">Nama Siswa</th>
+          <th class="p-2 text-center">KKTP</th>
+          ${Array.from({ length: taskCount }, (_, idx) => `<th class="p-2 text-center min-w-20" title="${tugasLabels[idx]}">T${idx + 1}</th>`).join("")}
+          <th class="p-2 text-center min-w-24">${pMeta.examColumnLabel}</th>
+          <th class="p-2 text-center">Nilai Rapor</th>
+        `;
       }
 
-      const taskCount = 10;
-      const tugasLabels = getTugasLabelsForKelasMapel(kelas, mapelKode, periodeKey);
+      const tbody = document.getElementById("nilaiTableBody");
+      tbody.innerHTML = students.map((s, idx) => {
+        const ibk = isSiswaIbk(s);
+        const kktpSiswa = getKktpForClass(mapelObj, kelas, ibk);
+        const rec = getExistingNilaiRecord(s.id, kelas, mapelKode, periodeKey);
+        const taskScores = parseTaskScoresArray(rec);
+        const examVal = pMeta.mode === "ASTS"
+          ? (rec && rec.nilai_asts !== undefined && rec.nilai_asts !== "" ? rec.nilai_asts : (rec && rec.nilai_sumatif !== undefined && rec.nilai_sumatif !== "" ? rec.nilai_sumatif : ""))
+          : (rec && rec.nilai_sumatif !== undefined && rec.nilai_sumatif !== "" ? rec.nilai_sumatif : (rec && rec.nilai_asts !== undefined && rec.nilai_asts !== "" ? rec.nilai_asts : ""));
 
-      document.getElementById("tpSummaryInfo").textContent =
-        `${periodeMeta.label} • Tugas 1–10, Rata-rata Tugas, ${periodeMeta.astsColumnLabel}, ${periodeMeta.examColumnLabel}, Nilai Rapor, dan Capaian otomatis.`;
+        const finalScore = computeRowFinalScore(taskScores, examVal, periodeKey);
 
-      let headHtml = `<th class="p-2">No</th><th class="p-2">Nama Siswa</th>`;
-      for (let i = 1; i <= taskCount; i++) {
-        headHtml += `<th class="p-2 text-center" title="Tugas ${i}: ${tugasLabels[i - 1]}">Tugas ${i}</th>`;
-      }
-      headHtml += `
-        <th class="p-2 text-center bg-slate-100">Rata-rata Tugas</th>
-        <th class="p-2 text-center bg-indigo-50/70">${periodeMeta.astsColumnLabel}</th>
-        <th class="p-2 text-center">${periodeMeta.examColumnLabel}</th>
-        <th class="p-2 text-center bg-emerald-50/70">Nilai Rapor</th>
-        <th class="p-2 min-w-64">Capaian</th>
-      `;
-      document.getElementById("nilaiTableHead").innerHTML = headHtml;
+        const taskInputsHtml = Array.from({ length: taskCount }, (_, tIdx) => `
+          <td class="p-1.5 text-center">
+            <input type="number" min="0" max="100" data-sid="${s.id}" data-tidx="${tIdx}" value="${taskScores[tIdx]}"
+              oninput="recalcNilaiRow('${s.id}')"
+              class="task-input w-16 px-2 py-1 rounded border border-slate-300 text-center bg-white" />
+          </td>
+        `).join("");
 
-      document.getElementById("nilaiTableBody").innerHTML = students.map((st, idx) => {
-        const existing = AppState.data.nilai_intra.find(n =>
-          String(n.siswa_id) === String(st.id) &&
-          String(n.kode_mapel) === String(mapelKode) &&
-          String(n.tahun_ajaran) === String(ta) &&
-          resolveRecordPeriode(n) === periodeKey
-        ) || {};
-
-        let tugasScores = [];
-        try {
-          const parsed = existing.nilai_lm_json ? JSON.parse(existing.nilai_lm_json) : [];
-          if (Array.isArray(parsed)) {
-            tugasScores = parsed;
-          } else if (parsed && typeof parsed === "object" && Array.isArray(parsed.tugas)) {
-            tugasScores = parsed.tugas;
-          }
-        } catch (_) {
-          tugasScores = [];
-        }
-
-        let examVal = existing.nilai_sas !== undefined ? existing.nilai_sas : "";
-
-        if (prefilledByStudent && prefilledByStudent[st.id]) {
-          const p = prefilledByStudent[st.id];
-          if (Array.isArray(p.tugas)) tugasScores = p.tugas;
-          if (p.exam !== undefined) examVal = p.exam;
-        }
-
-        const astsAutoVal = getLinkedAstsScoreForStudent(st.id, mapelKode, periodeKey, ta);
-
-        let tugasInputs = "";
-        for (let i = 0; i < taskCount; i++) {
-          const val = tugasScores[i] !== undefined ? tugasScores[i] : "";
-          tugasInputs += `
-            <td class="p-1.5 text-center">
-              <input type="number" min="0" max="100" data-student="${st.id}" data-tugas="${i}" value="${val}"
-                oninput="recalcStudentRow('${st.id}')" class="w-14 px-1.5 py-1 border rounded text-center" />
-            </td>
-          `;
-        }
+        const examInputHtml = `
+          <td class="p-1.5 text-center">
+            <input type="number" min="0" max="100" data-sid="${s.id}" value="${examVal}"
+              oninput="recalcNilaiRow('${s.id}')"
+              class="exam-input w-20 px-2 py-1 rounded border border-slate-300 text-center bg-white" />
+          </td>
+        `;
 
         return `
-          <tr id="row-nilai-${st.id}" data-student-id="${st.id}" data-record-id="${existing.id || ""}">
+          <tr data-student-id="${s.id}" class="${ibk ? "ibk-row" : ""}">
             <td class="p-2">${idx + 1}</td>
-            <td class="p-2 font-medium whitespace-nowrap">${st.nama_lengkap}</td>
-            ${tugasInputs}
-            <td class="p-2 text-center font-semibold text-slate-800" id="avg-tugas-${st.id}">-</td>
-            <td class="p-2 text-center font-semibold text-indigo-700" id="asts-ref-${st.id}" data-asts-val="${astsAutoVal}">${astsAutoVal !== "" ? astsAutoVal : "-"}</td>
-            <td class="p-1.5 text-center">
-              <input type="number" min="0" max="100" data-student="${st.id}" data-exam="1" value="${examVal}"
-                oninput="recalcStudentRow('${st.id}')" class="w-16 px-2 py-1 border rounded text-center" />
+            <td class="p-2 font-medium whitespace-nowrap ${ibk ? "bg-amber-200/70 text-amber-950 font-bold" : ""}">
+              ${s.nama_lengkap} ${ibk ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-500 text-white text-[10px] font-bold">IBK</span>` : ""}
             </td>
-            <td class="p-2 text-center font-bold text-emerald-700" id="na-${st.id}">-</td>
-            <td class="p-2 text-[11px] text-slate-700" id="capaian-${st.id}">${existing.deskripsi_tinggi || "-"}</td>
+            <td class="p-2 text-center font-bold ${ibk ? "text-amber-900" : "text-indigo-700"}">${kktpSiswa}</td>
+            ${taskInputsHtml}
+            ${examInputHtml}
+            <td class="p-2 text-center font-bold text-indigo-700" id="final-${s.id}">${finalScore !== "" ? finalScore : "-"}</td>
           </tr>
         `;
-      }).join("");
+      }).join("") || `<tr><td colspan="${taskCount + 5}" class="p-4 text-center text-slate-400">Tidak ada siswa di kelas ini.</td></tr>`;
 
       AppState.currentMatrix = {
         kelas,
         mapelKode,
         periode: periodeKey,
-        mode: "SEMESTER_TUGAS",
+        mode: pMeta.mode,
         tugasLabels,
         taskCount,
-        ta,
-        semester,
+        ta: (AppState.data.sekolah && AppState.data.sekolah.tahun_ajaran) || "2026/2027",
+        semester: pMeta.semester,
         studentIds: students.map(s => s.id)
       };
-      container.classList.remove("hidden");
-      students.forEach(st => recalcStudentRow(st.id));
+
+      document.getElementById("nilaiMatrixContainer").classList.remove("hidden");
     }
 
-    function recalcStudentRow(studentId) {
-      const { mode, tugasLabels, taskCount } = AppState.currentMatrix;
-
-      if (mode === "ASTS") {
-        const nhInp = document.querySelector(`input[data-student="${studentId}"][data-comp="nh"]`);
-        const ntInp = document.querySelector(`input[data-student="${studentId}"][data-comp="nt"]`);
-        const astsInp = document.querySelector(`input[data-student="${studentId}"][data-comp="asts"]`);
-
-        const items = [
-          parseFloat(nhInp ? nhInp.value : ""),
-          parseFloat(ntInp ? ntInp.value : ""),
-          parseFloat(astsInp ? astsInp.value : "")
-        ].filter(v => !isNaN(v));
-
-        const na = items.length
-          ? Math.round(items.reduce((acc, v) => acc + v, 0) / items.length)
-          : "";
-
-        document.getElementById(`na-${studentId}`).textContent = na !== "" ? na : "-";
-        return;
-      }
-
-      const items = [];
-      for (let i = 0; i < taskCount; i++) {
-        const inp = document.querySelector(`input[data-student="${studentId}"][data-tugas="${i}"]`);
-        const v = parseFloat(inp ? inp.value : "");
-        items.push({
-          index: i,
-          label: tugasLabels[i] || `materi Tugas ${i + 1}`,
-          score: isNaN(v) ? null : v
-        });
-      }
-
-      const validTugas = items.filter(x => x.score !== null);
-      const avgTugas = validTugas.length
-        ? Math.round((validTugas.reduce((acc, x) => acc + x.score, 0) / validTugas.length) * 10) / 10
-        : null;
-
-      const avgTugasEl = document.getElementById(`avg-tugas-${studentId}`);
-      if (avgTugasEl) avgTugasEl.textContent = avgTugas !== null ? avgTugas : "-";
-
-      const astsEl = document.getElementById(`asts-ref-${studentId}`);
-      const astsRawAttr = astsEl ? astsEl.dataset.astsVal : "";
-      const astsVal = astsRawAttr !== "" && !isNaN(parseFloat(astsRawAttr)) ? parseFloat(astsRawAttr) : null;
-
-      const examInp = document.querySelector(`input[data-student="${studentId}"][data-exam="1"]`);
-      const examVal = parseFloat(examInp ? examInp.value : "");
-      const hasExam = !isNaN(examVal);
-
-      const raporComponents = [];
-      if (avgTugas !== null) raporComponents.push(avgTugas);
-      if (astsVal !== null) raporComponents.push(astsVal);
-      if (hasExam) raporComponents.push(examVal);
-
-      const nilaiRapor = raporComponents.length
-        ? Math.round(raporComponents.reduce((acc, v) => acc + v, 0) / raporComponents.length)
-        : "";
-
-      const naEl = document.getElementById(`na-${studentId}`);
-      if (naEl) naEl.textContent = nilaiRapor !== "" ? nilaiRapor : "-";
-
-      const capEl = document.getElementById(`capaian-${studentId}`);
-      if (capEl) capEl.textContent = composeCapaianTugas(items);
+    function recalcNilaiRow(studentId) {
+      const periodeKey = AppState.currentMatrix.periode || AppState.activePeriode || "ASTS_GANJIL";
+      const row = document.querySelector(`tr[data-student-id="${studentId}"]`);
+      if (!row) return;
+      const taskInputs = Array.from(row.querySelectorAll(".task-input"));
+      const taskScores = taskInputs.map(inp => inp.value === "" ? "" : Number(inp.value));
+      const examVal = row.querySelector(".exam-input")?.value ?? "";
+      const finalScore = computeRowFinalScore(taskScores, examVal, periodeKey);
+      const outEl = document.getElementById(`final-${studentId}`);
+      if (outEl) outEl.textContent = finalScore !== "" ? finalScore : "-";
     }
 
     async function saveNilaiMatrix() {
-      const { kelas, mapelKode, periode, mode, taskCount, ta, semester, studentIds } = AppState.currentMatrix;
-      if (!getAllowedClassesForGrading().includes(kelas) || !isMapelAllowedForCurrentUser(mapelKode)) {
-        showAlert("error", "Akses Ditolak", "Anda tidak memiliki izin menyimpan nilai untuk kelas atau mata pelajaran ini.");
-        return;
-      }
+      const { kelas, mapelKode, periode, mode, ta, semester, studentIds } = AppState.currentMatrix;
+      if (!kelas || !mapelKode || !studentIds.length) return;
 
-      const records = studentIds.map(sid => {
-        const row = document.getElementById(`row-nilai-${sid}`);
-        const naText = document.getElementById(`na-${sid}`).textContent;
+      const records = [];
+      studentIds.forEach(sid => {
+        const row = document.querySelector(`tr[data-student-id="${sid}"]`);
+        if (!row) return;
+        const taskInputs = Array.from(row.querySelectorAll(".task-input"));
+        const taskScores = taskInputs.map(inp => inp.value === "" ? "" : Number(inp.value));
+        const examRaw = row.querySelector(".exam-input")?.value ?? "";
+        const examNum = examRaw === "" ? "" : Number(examRaw);
+        const finalScore = computeRowFinalScore(taskScores, examNum, periode);
 
-        if (mode === "ASTS") {
-          const nhRaw = document.querySelector(`input[data-student="${sid}"][data-comp="nh"]`).value;
-          const ntRaw = document.querySelector(`input[data-student="${sid}"][data-comp="nt"]`).value;
-          const astsRaw = document.querySelector(`input[data-student="${sid}"][data-comp="asts"]`).value;
+        const validTasks = taskScores.filter(v => v !== "" && !isNaN(Number(v))).map(Number);
+        const avgTugas = validTasks.length
+          ? Math.round(validTasks.reduce((a, b) => a + b, 0) / validTasks.length)
+          : "";
 
-          const compObj = {
-            nh: nhRaw === "" ? "" : Number(nhRaw),
-            nt: ntRaw === "" ? "" : Number(ntRaw),
-            asts: astsRaw === "" ? "" : Number(astsRaw)
-          };
-
-          return {
-            id: row.dataset.recordId || undefined,
-            siswa_id: sid,
-            kode_mapel: mapelKode,
-            tahun_ajaran: ta,
-            semester,
-            periode_rapor: periode,
-            nilai_lm_json: JSON.stringify(compObj),
-            nilai_sas: compObj.asts,
-            nilai_akhir: naText === "-" ? "" : Number(naText),
-            deskripsi_tinggi: "",
-            deskripsi_rendah: ""
-          };
-        }
-
-        const tugasArr = [];
-        for (let i = 0; i < taskCount; i++) {
-          const v = document.querySelector(`input[data-student="${sid}"][data-tugas="${i}"]`).value;
-          tugasArr.push(v === "" ? "" : Number(v));
-        }
-        const examRaw = document.querySelector(`input[data-student="${sid}"][data-exam="1"]`).value;
-        const capText = document.getElementById(`capaian-${sid}`)?.textContent || "-";
-
-        return {
-          id: row.dataset.recordId || undefined,
+        const rec = {
           siswa_id: sid,
+          kelas,
           kode_mapel: mapelKode,
+          periode_rapor: periode,
           tahun_ajaran: ta,
           semester,
-          periode_rapor: periode,
-          nilai_lm_json: JSON.stringify(tugasArr),
-          nilai_sas: examRaw === "" ? "" : Number(examRaw),
-          nilai_akhir: naText === "-" ? "" : Number(naText),
-          deskripsi_tinggi: capText,
-          deskripsi_rendah: ""
+          nilai_tugas_json: JSON.stringify(taskScores),
+          nilai_formatif: avgTugas,
+          nilai_sumatif: mode === "ASTS" ? "" : examNum,
+          nilai_asts: mode === "ASTS" ? examNum : "",
+          nilai_akhir: finalScore === "" ? "" : Number(finalScore)
         };
+        for (let i = 0; i < 10; i++) {
+          rec[`tugas_${i + 1}`] = taskScores[i];
+        }
+        records.push(rec);
       });
 
       try {
         setLoading(true, "Menyimpan nilai ke Google Sheets...");
-        await apiPost({ action: "bulkUpsert", sheet: "Nilai_Intra", records, keyField: "id" });
+        await apiPost({
+          action: "bulkUpsert",
+          sheet: "Nilai_Intrakurikuler",
+          records,
+          keyField: "siswa_id"
+        });
         await syncAllData(false);
-        buildNilaiMatrix();
-        showAlert("success", "Berhasil", `${records.length} data nilai (${getPeriodeMeta(periode).navInputLabel}) tersimpan.`);
+        showAlert("success", "Tersimpan", `Nilai ${getPeriodeMeta(periode).shortLabel} berhasil disimpan.`);
       } catch (err) {
         showAlert("error", "Gagal Simpan", err.message);
       } finally {
@@ -3455,422 +3347,87 @@
       }
     }
 
-    function downloadTemplateIntraPerKelas() {
-      const kelas = document.getElementById("nilaiKelasSelect").value;
-      const mapelKode = document.getElementById("nilaiMapelSelect").value;
-      const periodeKey = AppState.activePeriode || "ASTS_GANJIL";
-      const allowedClasses = getAllowedClassesForGrading();
+    function downloadTemplateIntra() {
+      const { kelas, mapelKode, periode, mode } = AppState.currentMatrix;
+      if (!kelas || !mapelKode) return;
+      const pMeta = getPeriodeMeta(periode);
+      const students = AppState.data.siswa.filter(s => String(s.kelas).trim() === String(kelas).trim());
 
-      if (!kelas || !mapelKode) {
-        showAlert("warning", "Pilih Kelas & Mapel", "Pilih kelas dan mata pelajaran terlebih dahulu sebelum mengunduh template.");
-        return;
-      }
-      if (!allowedClasses.includes(kelas) || !isMapelAllowedForCurrentUser(mapelKode)) {
-        showAlert("error", "Akses Ditolak", "Kelas atau mata pelajaran ini tidak diizinkan untuk akun Anda.");
-        return;
-      }
-
-      const periodeMeta = getPeriodeMeta(periodeKey);
-      const students = AppState.data.siswa.filter(s => s.kelas === kelas);
-      const examColName = periodeKey === "ASAT_GENAP" ? "nilai_asat" : "nilai_sas";
-
-      const rows = students.map(st => {
-        const base = {
-          nis: String(st.nis || ""),
-          nisn: String(st.nisn || ""),
-          nama_siswa: st.nama_lengkap
+      const rows = students.map(s => {
+        const rec = getExistingNilaiRecord(s.id, kelas, mapelKode, periode);
+        const tArr = parseTaskScoresArray(rec);
+        const examVal = mode === "ASTS"
+          ? (rec && rec.nilai_asts !== undefined ? rec.nilai_asts : "")
+          : (rec && rec.nilai_sumatif !== undefined ? rec.nilai_sumatif : "");
+        const obj = {
+          nis: s.nis,
+          nisn: s.nisn,
+          nama_siswa: s.nama_lengkap,
+          status_ibk: isSiswaIbk(s) ? "IBK" : "Reguler"
         };
-        if (periodeMeta.mode === "ASTS") {
-          base.harian = "";
-          base.tugas = "";
-          base.asts = "";
-        } else {
-          for (let i = 1; i <= 10; i++) {
-            base[`tugas_${i}`] = "";
-          }
-          base[examColName] = "";
-        }
-        return base;
+        for (let i = 1; i <= 10; i++) obj[`tugas_${i}`] = tArr[i - 1];
+        obj[mode === "ASTS" ? "nilai_asts" : "nilai_sumatif"] = examVal;
+        return obj;
       });
 
       const ws = XLSX.utils.json_to_sheet(rows);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, "Template_Nilai");
-      const fileName = `Template_Nilai_${mapelKode}_${periodeMeta.key}_Kelas_${kelas}.xlsx`.replace(/\s+/g, "_");
-      XLSX.writeFile(wb, fileName);
+      XLSX.writeFile(wb, `Template_Nilai_${pMeta.key}_${kelas}_${mapelKode}.xlsx`);
     }
 
     async function handleImportExcelIntra(e) {
       const file = e.target.files[0];
       if (!file) return;
-      const kelas = document.getElementById("nilaiKelasSelect").value;
-      const mapelKode = document.getElementById("nilaiMapelSelect").value;
-      const periodeKey = AppState.activePeriode || "ASTS_GANJIL";
-      const allowedClasses = getAllowedClassesForGrading();
+      const { kelas, mapelKode, periode, mode, ta, semester } = AppState.currentMatrix;
+      if (!kelas || !mapelKode) return;
 
       try {
-        if (!kelas || !mapelKode) throw new Error("Pilih kelas dan mata pelajaran terlebih dahulu.");
-        if (!allowedClasses.includes(kelas) || !isMapelAllowedForCurrentUser(mapelKode)) {
-          throw new Error("Anda tidak memiliki izin mengupload nilai untuk kelas atau mapel ini.");
-        }
-
         setLoading(true, "Membaca file Excel nilai...");
         const rawRows = await readExcelRows(file);
-        const periodeMeta = getPeriodeMeta(periodeKey);
-        const prefilled = {};
-        let matched = 0;
+        const records = [];
 
         rawRows.forEach(r => {
           const st = findStudentInClass(r, kelas);
           if (!st) return;
-          matched++;
 
-          if (periodeMeta.mode === "ASTS") {
-            const nhRaw = r.harian ?? r.Harian ?? r.HARIAN ?? r.nilai_harian ?? r.nh ?? r.NH ?? "";
-            const ntRaw = r.tugas ?? r.Tugas ?? r.TUGAS ?? r.nilai_tugas ?? r.nt ?? r.NT ?? "";
-            const astsRaw = r.asts ?? r.ASTS ?? r.nilai_asts ?? "";
-            prefilled[st.id] = {
-              nh: nhRaw === "" ? "" : Number(nhRaw),
-              nt: ntRaw === "" ? "" : Number(ntRaw),
-              asts: astsRaw === "" ? "" : Number(astsRaw)
-            };
-          } else {
-            const tugasArr = Array(10).fill("");
-            Object.keys(r).forEach(k => {
-              const cleanKey = String(k).trim().toLowerCase();
-              const m = cleanKey.match(/^(?:tugas|lm|t)[_ -]?(\d+)$/);
-              if (m) {
-                const idx = Number(m[1]) - 1;
-                if (idx >= 0 && idx < 10) {
-                  const v = r[k];
-                  tugasArr[idx] = (v === "" || v === null || v === undefined) ? "" : Number(v);
-                }
-              }
-            });
-            const examRaw =
-              r.nilai_sas ?? r.Nilai_SAS ?? r.NILAI_SAS ??
-              r.nilai_asat ?? r.Nilai_ASAT ?? r.NILAI_ASAT ??
-              r.sas ?? r.SAS ?? r.asat ?? r.ASAT ?? "";
-            prefilled[st.id] = {
-              tugas: tugasArr,
-              exam: (examRaw === "" || examRaw === null || examRaw === undefined) ? "" : Number(examRaw)
-            };
+          const taskScores = [];
+          for (let i = 1; i <= 10; i++) {
+            const rawVal = r[`tugas_${i}`] ?? r[`Tugas ${i}`] ?? r[`T${i}`] ?? "";
+            taskScores.push(rawVal === "" || rawVal === null || rawVal === undefined ? "" : Number(rawVal));
           }
-        });
 
-        if (matched === 0) throw new Error(`Tidak ada data siswa yang cocok untuk Kelas ${kelas}.`);
+          const examRaw = mode === "ASTS"
+            ? (r.nilai_asts ?? r.ASTS ?? r.nilai_sumatif ?? "")
+            : (r.nilai_sumatif ?? r[pMetaExamKey(periode)] ?? r.nilai_asts ?? "");
+          const examNum = examRaw === "" || examRaw === null || examRaw === undefined ? "" : Number(examRaw);
+          const finalScore = computeRowFinalScore(taskScores, examNum, periode);
+          const validTasks = taskScores.filter(v => v !== "" && !isNaN(Number(v))).map(Number);
+          const avgTugas = validTasks.length ? Math.round(validTasks.reduce((a, b) => a + b, 0) / validTasks.length) : "";
 
-        buildNilaiMatrix(prefilled);
-        showAlert("success", "Berhasil Dimuat", `${matched} baris nilai kelas ${kelas} dimuat ke tabel. Klik "Simpan Semua Nilai" untuk menyimpan ke Google Sheets.`);
-      } catch (err) {
-        showAlert("error", "Upload Gagal", err.message);
-      } finally {
-        e.target.value = "";
-        setLoading(false);
-      }
-    }
-
-    function getSiswaName(id) {
-      const s = AppState.data.siswa.find(x => String(x.id) === String(id));
-      return s ? `${s.nama_lengkap} (${s.kelas})` : id;
-    }
-
-    function getFilteredAdminSiswaIds() {
-      const allowedClasses = getAllowedClassesForWali().map(c => c.toLowerCase());
-      const filterClassVal = (document.getElementById("batchKelasSelect")?.value || "").trim().toLowerCase();
-      return new Set(
-        AppState.data.siswa
-          .filter(s => {
-            const k = String(s.kelas || "").trim().toLowerCase();
-            if (!allowedClasses.includes(k)) return false;
-            if (filterClassVal && k !== filterClassVal) return false;
-            return true;
-          })
-          .map(s => String(s.id))
-      );
-    }
-
-    function prefillAdmGabunganForm() {
-      const form = document.getElementById("admGabunganForm");
-      if (!form) return;
-      const siswaId = form.elements.siswa_id.value;
-      const periodeKey = AppState.activePeriode || "ASTS_GANJIL";
-      const ta = (AppState.data.sekolah && AppState.data.sekolah.tahun_ajaran) || "2026/2027";
-
-      const abs = (AppState.data.absensi || []).find(a =>
-        String(a.siswa_id) === String(siswaId) &&
-        String(a.tahun_ajaran) === String(ta) &&
-        resolveRecordPeriode(a) === periodeKey
-      ) || {};
-
-      const koku = (AppState.data.kokurikuler || []).find(k =>
-        String(k.siswa_id) === String(siswaId) &&
-        resolveRecordPeriode(k) === periodeKey
-      ) || {};
-
-      const ekskul = (AppState.data.ekskul || []).find(e =>
-        String(e.siswa_id) === String(siswaId) &&
-        resolveRecordPeriode(e) === periodeKey
-      ) || {};
-
-      const pres = (AppState.data.prestasi || []).find(p =>
-        String(p.siswa_id) === String(siswaId) &&
-        (!p.periode_rapor || resolveRecordPeriode(p) === periodeKey)
-      ) || {};
-
-      form.elements.nilai_kokurikuler.value = koku.nilai_kokurikuler || koku.predikat || "";
-      form.elements.dimensi_kokurikuler.value = koku.dimensi || "";
-      form.elements.ket_kokurikuler.value = koku.keterangan || "";
-
-      form.elements.nama_ekskul.value = ekskul.nama_ekskul || "";
-      form.elements.predikat_ekskul.value = ekskul.predikat || "Baik";
-      form.elements.ket_ekskul.value = ekskul.keterangan || "";
-
-      form.elements.nama_prestasi.value = pres.nama_prestasi || "";
-      form.elements.ket_prestasi.value = pres.keterangan || "";
-
-      form.elements.tinggi_badan.value = abs.tinggi_badan || "";
-      form.elements.berat_badan.value = abs.berat_badan || "";
-      form.elements.kesehatan_pendengaran.value = abs.kesehatan_pendengaran || "";
-      form.elements.kesehatan_penglihatan.value = abs.kesehatan_penglihatan || "";
-      form.elements.kesehatan_gigi.value = abs.kesehatan_gigi || "";
-      form.elements.kondisi_fisik.value = abs.kondisi_fisik || "";
-      form.elements.sakit.value = abs.sakit ?? 0;
-      form.elements.izin.value = abs.izin ?? 0;
-      form.elements.alpa.value = abs.alpa ?? 0;
-      form.elements.kepribadian_sikap.value = formatPredikatHuruf(abs.kepribadian_sikap) !== "-" ? formatPredikatHuruf(abs.kepribadian_sikap) : "A";
-      form.elements.kepribadian_kerajinan.value = formatPredikatHuruf(abs.kepribadian_kerajinan) !== "-" ? formatPredikatHuruf(abs.kepribadian_kerajinan) : "A";
-      form.elements.kepribadian_kerapian.value = formatPredikatHuruf(abs.kepribadian_kerapian) !== "-" ? formatPredikatHuruf(abs.kepribadian_kerapian) : "A";
-      form.elements.kepribadian_akhlak.value = formatPredikatHuruf(abs.kepribadian_akhlak) !== "-" ? formatPredikatHuruf(abs.kepribadian_akhlak) : "A";
-      form.elements.catatan_walas.value = abs.catatan_walas || "";
-    }
-
-    function renderAdmGabunganTable() {
-      const tbody = document.getElementById("admGabunganTableBody");
-      if (!tbody) return;
-      const periodeKey = AppState.activePeriode || "ASTS_GANJIL";
-      const ta = (AppState.data.sekolah && AppState.data.sekolah.tahun_ajaran) || "2026/2027";
-      const allowedIds = getFilteredAdminSiswaIds();
-      const students = AppState.data.siswa.filter(s => allowedIds.has(String(s.id)));
-
-      tbody.innerHTML = students.map(st => {
-        const abs = (AppState.data.absensi || []).find(a =>
-          String(a.siswa_id) === String(st.id) &&
-          String(a.tahun_ajaran) === String(ta) &&
-          resolveRecordPeriode(a) === periodeKey
-        ) || {};
-        const koku = (AppState.data.kokurikuler || []).find(k =>
-          String(k.siswa_id) === String(st.id) &&
-          resolveRecordPeriode(k) === periodeKey
-        ) || {};
-        const ekskul = (AppState.data.ekskul || []).find(e =>
-          String(e.siswa_id) === String(st.id) &&
-          resolveRecordPeriode(e) === periodeKey
-        ) || {};
-        const pres = (AppState.data.prestasi || []).find(p =>
-          String(p.siswa_id) === String(st.id) &&
-          (!p.periode_rapor || resolveRecordPeriode(p) === periodeKey)
-        ) || {};
-
-        const kokuTxt = [koku.nilai_kokurikuler || koku.predikat, koku.dimensi].filter(Boolean).join(" • ") || "-";
-        const ekskulTxt = ekskul.nama_ekskul ? `${ekskul.nama_ekskul} (${ekskul.predikat || "-"})` : "-";
-        const presTxt = pres.nama_prestasi || "-";
-        const tbBbTxt = [abs.tinggi_badan, abs.berat_badan].filter(Boolean).join(" / ") || "-";
-        const absTxt = `${abs.sakit ?? 0}/${abs.izin ?? 0}/${abs.alpa ?? 0}`;
-        const kepTxt = `${formatPredikatHuruf(abs.kepribadian_sikap)},${formatPredikatHuruf(abs.kepribadian_kerajinan)},${formatPredikatHuruf(abs.kepribadian_kerapian)},${formatPredikatHuruf(abs.kepribadian_akhlak)}`;
-
-        return `
-          <tr>
-            <td class="p-2 font-medium whitespace-nowrap">${st.nama_lengkap} (${st.kelas})</td>
-            <td class="p-2">${kokuTxt}</td>
-            <td class="p-2">${ekskulTxt}</td>
-            <td class="p-2">${presTxt}</td>
-            <td class="p-2 whitespace-nowrap">${tbBbTxt}</td>
-            <td class="p-2 whitespace-nowrap">${absTxt}</td>
-            <td class="p-2 whitespace-nowrap">${kepTxt}</td>
-            <td class="p-2">${abs.catatan_walas || "-"}</td>
-          </tr>
-        `;
-      }).join("") || `<tr><td colspan="8" class="p-4 text-center text-slate-400">Belum ada data siswa pada kelas ini.</td></tr>`;
-    }
-
-    function downloadTemplateAdmGabunganPerKelas() {
-      const kelas = document.getElementById("batchKelasSelect").value;
-      const periodeKey = AppState.activePeriode || "ASTS_GANJIL";
-      if (!kelas || !getAllowedClassesForWali().includes(kelas)) {
-        showAlert("warning", "Pilih Kelas", "Pilih kelas wali yang diizinkan terlebih dahulu.");
-        return;
-      }
-      const ta = (AppState.data.sekolah && AppState.data.sekolah.tahun_ajaran) || "2026/2027";
-      const students = AppState.data.siswa.filter(s => s.kelas === kelas);
-
-      const rows = students.map(st => {
-        const abs = (AppState.data.absensi || []).find(a =>
-          String(a.siswa_id) === String(st.id) &&
-          String(a.tahun_ajaran) === String(ta) &&
-          resolveRecordPeriode(a) === periodeKey
-        ) || {};
-        const koku = (AppState.data.kokurikuler || []).find(k =>
-          String(k.siswa_id) === String(st.id) &&
-          resolveRecordPeriode(k) === periodeKey
-        ) || {};
-        const ekskul = (AppState.data.ekskul || []).find(e =>
-          String(e.siswa_id) === String(st.id) &&
-          resolveRecordPeriode(e) === periodeKey
-        ) || {};
-        const pres = (AppState.data.prestasi || []).find(p =>
-          String(p.siswa_id) === String(st.id) &&
-          (!p.periode_rapor || resolveRecordPeriode(p) === periodeKey)
-        ) || {};
-
-        return {
-          nis: String(st.nis || ""),
-          nisn: String(st.nisn || ""),
-          nama_siswa: st.nama_lengkap,
-          nilai_kokurikuler: koku.nilai_kokurikuler || koku.predikat || "",
-          dimensi_kokurikuler: koku.dimensi || "",
-          ket_kokurikuler: koku.keterangan || "",
-          nama_ekskul: ekskul.nama_ekskul || "",
-          predikat_ekskul: ekskul.predikat || "Baik",
-          ket_ekskul: ekskul.keterangan || "",
-          nama_prestasi: pres.nama_prestasi || "",
-          ket_prestasi: pres.keterangan || "",
-          tinggi_badan: abs.tinggi_badan || "",
-          berat_badan: abs.berat_badan || "",
-          kesehatan_pendengaran: abs.kesehatan_pendengaran || "",
-          kesehatan_penglihatan: abs.kesehatan_penglihatan || "",
-          kesehatan_gigi: abs.kesehatan_gigi || "",
-          kondisi_fisik: abs.kondisi_fisik || "",
-          sakit: abs.sakit ?? 0,
-          izin: abs.izin ?? 0,
-          alpa: abs.alpa ?? 0,
-          kepribadian_sikap: abs.kepribadian_sikap || "A",
-          kepribadian_kerajinan: abs.kepribadian_kerajinan || "A",
-          kepribadian_kerapian: abs.kepribadian_kerapian || "A",
-          kepribadian_akhlak: abs.kepribadian_akhlak || "A",
-          catatan_walas: abs.catatan_walas || ""
-        };
-      });
-
-      const ws = XLSX.utils.json_to_sheet(rows);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "Template_Administrasi");
-      XLSX.writeFile(wb, `Template_Administrasi_${periodeKey}_Kelas_${kelas}.xlsx`.replace(/\s+/g, "_"));
-    }
-
-    async function handleImportExcelAdmGabungan(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const kelas = document.getElementById("batchKelasSelect").value;
-      const periodeKey = AppState.activePeriode || "ASTS_GANJIL";
-      const pMeta = getPeriodeMeta(periodeKey);
-
-      try {
-        if (!kelas || !getAllowedClassesForWali().includes(kelas)) throw new Error("Pilih kelas wali yang diizinkan terlebih dahulu.");
-        setLoading(true, "Membaca file Excel Administrasi...");
-        const rawRows = await readExcelRows(file);
-        const ta = (AppState.data.sekolah && AppState.data.sekolah.tahun_ajaran) || "2026/2027";
-
-        const absRecords = [];
-        const kokuRecords = [];
-        const ekskulRecords = [];
-        const prestasiRecords = [];
-
-        rawRows.forEach(r => {
-          const st = findStudentInClass(r, kelas);
-          if (!st) return;
-
-          const existingAbs = (AppState.data.absensi || []).find(a =>
-            String(a.siswa_id) === String(st.id) &&
-            String(a.tahun_ajaran) === String(ta) &&
-            resolveRecordPeriode(a) === periodeKey
-          );
-
-          absRecords.push({
-            id: existingAbs ? existingAbs.id : undefined,
+          const rec = {
             siswa_id: st.id,
+            kelas,
+            kode_mapel: mapelKode,
+            periode_rapor: periode,
             tahun_ajaran: ta,
-            semester: pMeta.semester,
-            periode_rapor: periodeKey,
-            sakit: Number(r.sakit ?? 0) || 0,
-            izin: Number(r.izin ?? 0) || 0,
-            alpa: Number(r.alpa ?? 0) || 0,
-            tinggi_badan: String(r.tinggi_badan || "").trim(),
-            berat_badan: String(r.berat_badan || "").trim(),
-            kesehatan_pendengaran: String(r.kesehatan_pendengaran || "").trim(),
-            kesehatan_penglihatan: String(r.kesehatan_penglihatan || "").trim(),
-            kesehatan_gigi: String(r.kesehatan_gigi || "").trim(),
-            kondisi_fisik: String(r.kondisi_fisik || "").trim(),
-            kepribadian_sikap: String(r.kepribadian_sikap || "A").trim().toUpperCase(),
-            kepribadian_kerajinan: String(r.kepribadian_kerajinan || "A").trim().toUpperCase(),
-            kepribadian_kerapian: String(r.kepribadian_kerapian || "A").trim().toUpperCase(),
-            kepribadian_akhlak: String(r.kepribadian_akhlak || "A").trim().toUpperCase(),
-            catatan_walas: String(r.catatan_walas || "").trim()
-          });
-
-          const nilaiKoku = String(r.nilai_kokurikuler || "").trim();
-          const dimKoku = String(r.dimensi_kokurikuler || r.dimensi || "").trim();
-          const ketKoku = String(r.ket_kokurikuler || r.keterangan || "").trim();
-          if (nilaiKoku || dimKoku || ketKoku) {
-            const existingKoku = (AppState.data.kokurikuler || []).find(k =>
-              String(k.siswa_id) === String(st.id) && resolveRecordPeriode(k) === periodeKey
-            );
-            kokuRecords.push({
-              id: existingKoku ? existingKoku.id : undefined,
-              siswa_id: st.id,
-              tahun_ajaran: ta,
-              semester: pMeta.semester,
-              periode_rapor: periodeKey,
-              nilai_kokurikuler: nilaiKoku,
-              dimensi: dimKoku || "Kokurikuler",
-              keterangan: ketKoku
-            });
-          }
-
-          const namaEkskul = String(r.nama_ekskul || "").trim();
-          if (namaEkskul) {
-            const existingEkskul = (AppState.data.ekskul || []).find(ex =>
-              String(ex.siswa_id) === String(st.id) && resolveRecordPeriode(ex) === periodeKey
-            );
-            ekskulRecords.push({
-              id: existingEkskul ? existingEkskul.id : undefined,
-              siswa_id: st.id,
-              tahun_ajaran: ta,
-              semester: pMeta.semester,
-              periode_rapor: periodeKey,
-              nama_ekskul: namaEkskul,
-              predikat: String(r.predikat_ekskul || r.predikat || "Baik").trim(),
-              keterangan: String(r.ket_ekskul || "").trim()
-            });
-          }
-
-          const namaPres = String(r.nama_prestasi || r.prestasi || "").trim();
-          if (namaPres) {
-            const existingPres = (AppState.data.prestasi || []).find(pr =>
-              String(pr.siswa_id) === String(st.id) && (!pr.periode_rapor || resolveRecordPeriode(pr) === periodeKey)
-            );
-            prestasiRecords.push({
-              id: existingPres ? existingPres.id : undefined,
-              siswa_id: st.id,
-              tahun_ajaran: ta,
-              semester: pMeta.semester,
-              periode_rapor: periodeKey,
-              nama_prestasi: namaPres,
-              keterangan: String(r.ket_prestasi || "").trim()
-            });
-          }
+            semester,
+            nilai_tugas_json: JSON.stringify(taskScores),
+            nilai_formatif: avgTugas,
+            nilai_sumatif: mode === "ASTS" ? "" : examNum,
+            nilai_asts: mode === "ASTS" ? examNum : "",
+            nilai_akhir: finalScore === "" ? "" : Number(finalScore)
+          };
+          for (let i = 0; i < 10; i++) rec[`tugas_${i + 1}`] = taskScores[i];
+          records.push(rec);
         });
 
-        if (!absRecords.length) throw new Error(`Tidak ada data siswa cocok untuk Kelas ${kelas}.`);
+        if (!records.length) throw new Error("Tidak ada data siswa yang cocok dengan kelas terpilih.");
 
-        setLoading(true, "Menyimpan data Administrasi ke Google Sheets...");
-        await apiPost({ action: "bulkUpsert", sheet: "Absensi_Catatan", records: absRecords, keyField: "id" });
-        if (kokuRecords.length) await apiPost({ action: "bulkUpsert", sheet: "Kokurikuler", records: kokuRecords, keyField: "id" });
-        if (ekskulRecords.length) await apiPost({ action: "bulkUpsert", sheet: "Ekskul", records: ekskulRecords, keyField: "id" });
-        if (prestasiRecords.length) await apiPost({ action: "bulkUpsert", sheet: "Prestasi", records: prestasiRecords, keyField: "id" });
-
+        setLoading(true, "Menyimpan hasil import nilai...");
+        await apiPost({ action: "bulkUpsert", sheet: "Nilai_Intrakurikuler", records, keyField: "siswa_id" });
         await syncAllData(false);
-        showAlert("success", "Import Berhasil", `${absRecords.length} data administrasi kelas ${kelas} tersimpan.`);
+        showAlert("success", "Import Berhasil", `${records.length} baris nilai berhasil diimpor.`);
       } catch (err) {
         showAlert("error", "Import Gagal", err.message);
       } finally {
@@ -3879,199 +3436,862 @@
       }
     }
 
-    function getRekapKelasData(kelas, periodeKey = "ASTS_GANJIL") {
-      const sek = AppState.data.sekolah || {};
-      const ta = sek.tahun_ajaran || "2026/2027";
-      const periodeMeta = getPeriodeMeta(periodeKey);
-      const sem = periodeMeta.semester;
-      const { allowedClasses, mapelSorted, isWalas } = getLegerAccessScope();
-
-      if (!allowedClasses.includes(String(kelas || "").trim())) {
-        return { unauthorized: true, kelas, ta, sem, periodeKey, periodeMeta, mapelSorted, isWalas, rows: [] };
-      }
-
-      const siswaKelas = AppState.data.siswa.filter(s => String(s.kelas).trim() === String(kelas).trim());
-
-      const rows = siswaKelas.map((st, idx) => {
-        const scoresByMapel = {};
-        const validNumbers = [];
-
-        mapelSorted.forEach(m => {
-          const found = AppState.data.nilai_intra.find(n =>
-            String(n.siswa_id) === String(st.id) &&
-            String(n.kode_mapel) === String(m.kode_mapel) &&
-            String(n.tahun_ajaran) === String(ta) &&
-            resolveRecordPeriode(n) === periodeKey
-          );
-          const rawNa = found && found.nilai_akhir !== "" && found.nilai_akhir !== undefined ? Number(found.nilai_akhir) : null;
-          scoresByMapel[m.kode_mapel] = rawNa !== null && !isNaN(rawNa) ? rawNa : "";
-          if (rawNa !== null && !isNaN(rawNa)) validNumbers.push(rawNa);
-        });
-
-        const jumlah = validNumbers.length
-          ? Number(validNumbers.reduce((acc, v) => acc + v, 0).toFixed(1))
-          : "";
-
-        const rataRata = validNumbers.length
-          ? Number((validNumbers.reduce((acc, v) => acc + v, 0) / validNumbers.length).toFixed(1))
-          : "";
-
-        return {
-          no: idx + 1,
-          nis: String(st.nis || ""),
-          nisn: String(st.nisn || ""),
-          nama_lengkap: st.nama_lengkap,
-          jk: st.jk,
-          scoresByMapel,
-          jumlah,
-          rataRata,
-          ranking: "-"
-        };
-      });
-
-      const rankedCandidates = rows
-        .filter(r => r.rataRata !== "" && !isNaN(Number(r.rataRata)))
-        .sort((a, b) => (Number(b.rataRata) - Number(a.rataRata)) || (Number(b.jumlah) - Number(a.jumlah)));
-
-      let currentRank = 0;
-      let prevKey = null;
-      rankedCandidates.forEach((r, idx) => {
-        const key = `${r.rataRata}|${r.jumlah}`;
-        if (key !== prevKey) {
-          currentRank = idx + 1;
-          prevKey = key;
-        }
-        r.ranking = currentRank;
-      });
-
-      return { unauthorized: false, kelas, ta, sem, periodeKey, periodeMeta, mapelSorted, isWalas, rows };
+    function pMetaExamKey(periodeKey) {
+      return getPeriodeMeta(periodeKey).examColumnLabel;
     }
 
-    function renderRekapKelas(showValidationAlert = true) {
-      const kelas = document.getElementById("rekapKelasSelect").value;
+    function getStudentAdmSnapshot(siswaId, periodeKey) {
+      const pMeta = getPeriodeMeta(periodeKey);
+      const matchesPeriode = (arr) => (arr || []).filter(x =>
+        String(x.siswa_id) === String(siswaId) && resolveRecordPeriode(x) === periodeKey
+      );
+      const matchesSemester = (arr) => (arr || []).filter(x =>
+        String(x.siswa_id) === String(siswaId) &&
+        String(x.semester || "Ganjil").toLowerCase() === pMeta.semester.toLowerCase()
+      );
+
+      const pickLatest = (arr) => {
+        const pList = matchesPeriode(arr);
+        if (pList.length) return pList[pList.length - 1];
+        const sList = matchesSemester(arr);
+        return sList[sList.length - 1] || null;
+      };
+
+      const koku = pickLatest(AppState.data.kokurikuler);
+      const eksk = pickLatest(AppState.data.ekskul);
+      const pres = pickLatest(AppState.data.prestasi);
+      const abs = pickLatest(AppState.data.absensi);
+
+      return { koku, eksk, pres, abs };
+    }
+
+    function prefillAdmGabunganForm() {
+      const form = document.getElementById("admGabunganForm");
+      if (!form) return;
+      const siswaId = document.getElementById("admSiswaSelect")?.value;
       const periodeKey = AppState.activePeriode || "ASTS_GANJIL";
-      syncPeriodeControlsForPage("rekap_kelas", periodeKey);
-      updateSidebarActiveState("rekap_kelas", periodeKey);
+      if (!siswaId) return;
 
-      const { allowedClasses } = getLegerAccessScope();
-      const exportBtn = document.getElementById("exportRekapExcelBtn");
-      const infoEl = document.getElementById("rekapInfoText");
-      const cardEl = document.getElementById("rekapTableCard");
+      const { koku, eksk, pres, abs } = getStudentAdmSnapshot(siswaId, periodeKey);
 
-      if (!kelas) {
-        if (showValidationAlert) showAlert("warning", "Pilih Kelas", "Silakan pilih kelas terlebih dahulu.");
-        cardEl.classList.add("hidden");
-        exportBtn.disabled = true;
-        infoEl.textContent = allowedClasses.length
-          ? `Kelas tersedia: ${allowedClasses.join(", ")}`
-          : "Tidak ada kelas wali terdaftar untuk akun ini.";
+      form.elements.nilai_kokurikuler.value = (koku && (koku.nilai_kokurikuler || koku.predikat)) || "";
+      form.elements.dimensi_kokurikuler.value = (koku && koku.dimensi) || "";
+      form.elements.ket_kokurikuler.value = (koku && koku.deskripsi) || "";
+
+      form.elements.nama_ekskul.value = (eksk && eksk.nama_ekskul) || "";
+      form.elements.predikat_ekskul.value = (eksk && eksk.predikat) || "Baik";
+      form.elements.ket_ekskul.value = (eksk && eksk.keterangan) || "";
+
+      form.elements.nama_prestasi.value = (pres && (pres.nama_prestasi || pres.jenis_prestasi)) || "";
+      form.elements.ket_prestasi.value = (pres && (pres.keterangan || pres.tingkat)) || "";
+
+      form.elements.tinggi_badan.value = (abs && abs.tinggi_badan) || "";
+      form.elements.berat_badan.value = (abs && abs.berat_badan) || "";
+      form.elements.kesehatan_pendengaran.value = (abs && abs.kesehatan_pendengaran) || "";
+      form.elements.kesehatan_penglihatan.value = (abs && abs.kesehatan_penglihatan) || "";
+      form.elements.kesehatan_gigi.value = (abs && abs.kesehatan_gigi) || "";
+      form.elements.kondisi_fisik.value = (abs && abs.kondisi_fisik) || "";
+
+      form.elements.sakit.value = (abs && abs.sakit !== undefined && abs.sakit !== "") ? abs.sakit : 0;
+      form.elements.izin.value = (abs && abs.izin !== undefined && abs.izin !== "") ? abs.izin : 0;
+      form.elements.alpa.value = (abs && abs.alpa !== undefined && abs.alpa !== "") ? abs.alpa : 0;
+
+      form.elements.kepribadian_sikap.value = (abs && abs.kepribadian_sikap) || "A";
+      form.elements.kepribadian_kerajinan.value = (abs && abs.kepribadian_kerajinan) || "A";
+      form.elements.kepribadian_kerapian.value = (abs && abs.kepribadian_kerapian) || "A";
+      form.elements.kepribadian_akhlak.value = (abs && abs.kepribadian_akhlak) || "A";
+      form.elements.catatan_walas.value = (abs && abs.catatan_walas) || "";
+    }
+
+    async function saveAdmGabunganForm(e) {
+      e.preventDefault();
+      const form = e.target;
+      const fd = new FormData(form);
+      const siswaId = fd.get("siswa_id");
+      if (!siswaId) {
+        showAlert("warning", "Pilih Siswa", "Silakan pilih siswa terlebih dahulu.");
         return;
       }
 
-      const result = getRekapKelasData(kelas, periodeKey);
-      if (result.unauthorized) {
-        if (showValidationAlert) showAlert("error", "Akses Ditolak", `Kelas ${kelas} tidak termasuk dalam daftar kelas wali yang diizinkan untuk akun Anda.`);
-        cardEl.classList.add("hidden");
-        exportBtn.disabled = true;
-        return;
+      const student = AppState.data.siswa.find(s => String(s.id) === String(siswaId));
+      const kelas = (student && student.kelas) || document.getElementById("batchKelasSelect")?.value || "";
+      const periodeKey = AppState.activePeriode || "ASTS_GANJIL";
+      const pMeta = getPeriodeMeta(periodeKey);
+      const ta = (AppState.data.sekolah && AppState.data.sekolah.tahun_ajaran) || "2026/2027";
+
+      const existing = getStudentAdmSnapshot(siswaId, periodeKey);
+
+      const kokuRecord = {
+        id: existing.koku && existing.koku.id ? existing.koku.id : "",
+        siswa_id: siswaId,
+        kelas,
+        periode_rapor: periodeKey,
+        tahun_ajaran: ta,
+        semester: pMeta.semester,
+        dimensi: fd.get("dimensi_kokurikuler") || "",
+        nilai_kokurikuler: fd.get("nilai_kokurikuler") || "",
+        predikat: fd.get("nilai_kokurikuler") || "",
+        deskripsi: fd.get("ket_kokurikuler") || ""
+      };
+
+      const ekskRecord = {
+        id: existing.eksk && existing.eksk.id ? existing.eksk.id : "",
+        siswa_id: siswaId,
+        kelas,
+        periode_rapor: periodeKey,
+        tahun_ajaran: ta,
+        semester: pMeta.semester,
+        nama_ekskul: fd.get("nama_ekskul") || "",
+        predikat: fd.get("predikat_ekskul") || "Baik",
+        keterangan: fd.get("ket_ekskul") || ""
+      };
+
+      const presRecord = {
+        id: existing.pres && existing.pres.id ? existing.pres.id : "",
+        siswa_id: siswaId,
+        kelas,
+        periode_rapor: periodeKey,
+        tahun_ajaran: ta,
+        semester: pMeta.semester,
+        nama_prestasi: fd.get("nama_prestasi") || "",
+        jenis_prestasi: fd.get("nama_prestasi") || "",
+        keterangan: fd.get("ket_prestasi") || ""
+      };
+
+      const absRecord = {
+        id: existing.abs && existing.abs.id ? existing.abs.id : "",
+        siswa_id: siswaId,
+        kelas,
+        periode_rapor: periodeKey,
+        tahun_ajaran: ta,
+        semester: pMeta.semester,
+        tinggi_badan: fd.get("tinggi_badan") || "",
+        berat_badan: fd.get("berat_badan") || "",
+        kesehatan_pendengaran: fd.get("kesehatan_pendengaran") || "",
+        kesehatan_penglihatan: fd.get("kesehatan_penglihatan") || "",
+        kesehatan_gigi: fd.get("kesehatan_gigi") || "",
+        kondisi_fisik: fd.get("kondisi_fisik") || "",
+        sakit: Number(fd.get("sakit") || 0),
+        izin: Number(fd.get("izin") || 0),
+        alpa: Number(fd.get("alpa") || 0),
+        kepribadian_sikap: fd.get("kepribadian_sikap") || "A",
+        kepribadian_kerajinan: fd.get("kepribadian_kerajinan") || "A",
+        kepribadian_kerapian: fd.get("kepribadian_kerapian") || "A",
+        kepribadian_akhlak: fd.get("kepribadian_akhlak") || "A",
+        catatan_walas: fd.get("catatan_walas") || ""
+      };
+
+      try {
+        setLoading(true, "Menyimpan data administrasi siswa...");
+        await apiPost({ action: "upsert", sheet: "Kokurikuler", data: kokuRecord });
+        await apiPost({ action: "upsert", sheet: "Ekstrakurikuler", data: ekskRecord });
+        await apiPost({ action: "upsert", sheet: "Prestasi", data: presRecord });
+        await apiPost({ action: "upsert", sheet: "Absensi", data: absRecord });
+        await syncAllData(false);
+        prefillAdmGabunganForm();
+        showAlert("success", "Tersimpan", `Administrasi ${pMeta.shortLabel} untuk ${student ? student.nama_lengkap : "siswa"} berhasil disimpan.`);
+      } catch (err) {
+        showAlert("error", "Gagal Simpan", err.message);
+      } finally {
+        setLoading(false);
       }
+    }
 
-      const { ta, sem, periodeMeta, mapelSorted, rows } = result;
-      infoEl.textContent =
-        `${periodeMeta.navLegerLabel} • Kelas ${kelas} • ${periodeMeta.label} • TA ${ta} • Semester ${sem} • Semua Mapel (${mapelSorted.length}) • Siswa: ${rows.length}`;
+    function renderAdmGabunganTable() {
+      const tbody = document.getElementById("admGabunganTableBody");
+      if (!tbody) return;
+      const periodeKey = AppState.activePeriode || "ASTS_GANJIL";
+      const kelasFilter = (document.getElementById("batchKelasSelect")?.value || "").trim().toLowerCase();
+      const allowedClasses = getAllowedClassesForWali().map(c => c.toLowerCase());
 
-      let headHtml = `
-        <th class="p-2.5">No</th>
-        <th class="p-2.5">NIS</th>
-        <th class="p-2.5">NISN</th>
-        <th class="p-2.5">Nama Siswa</th>
-        <th class="p-2.5 text-center">L/P</th>
-      `;
-      mapelSorted.forEach(m => {
-        headHtml += `<th class="p-2.5 text-center" title="${m.nama_mapel}">${m.kode_mapel}</th>`;
+      const students = AppState.data.siswa.filter(s => {
+        const sClass = String(s.kelas || "").trim().toLowerCase();
+        if (!allowedClasses.includes(sClass)) return false;
+        if (kelasFilter && sClass !== kelasFilter) return false;
+        return true;
       });
-      headHtml += `
-        <th class="p-2.5 text-center">Jumlah</th>
-        <th class="p-2.5 text-center">Rata-rata</th>
-        <th class="p-2.5 text-center">Ranking</th>
-      `;
-      document.getElementById("rekapTableHead").innerHTML = headHtml;
 
-      document.getElementById("rekapTableBody").innerHTML = rows.map(r => {
-        const mapelCells = mapelSorted.map(m => {
-          const val = r.scoresByMapel[m.kode_mapel];
-          return `<td class="p-2.5 text-center ${val !== "" ? "font-semibold text-slate-800" : "text-slate-400"}">${val !== "" ? val : "-"}</td>`;
-        }).join("");
+      tbody.innerHTML = students.map(s => {
+        const ibk = isSiswaIbk(s);
+        const { koku, eksk, pres, abs } = getStudentAdmSnapshot(s.id, periodeKey);
+        const kokuText = koku
+          ? `${koku.nilai_kokurikuler || koku.predikat || "-"} (${koku.dimensi || koku.deskripsi || "-"})`
+          : "-";
+        const ekskText = eksk && eksk.nama_ekskul
+          ? `${eksk.nama_ekskul} (${eksk.predikat || "-"})`
+          : "-";
+        const presText = pres && (pres.nama_prestasi || pres.jenis_prestasi)
+          ? `${pres.nama_prestasi || pres.jenis_prestasi}${pres.keterangan ? ` - ${pres.keterangan}` : ""}`
+          : "-";
+        const tbBb = `${abs && abs.tinggi_badan ? abs.tinggi_badan : "-"} / ${abs && abs.berat_badan ? abs.berat_badan : "-"}`;
+        const sia = `${abs ? (abs.sakit || 0) : 0}/${abs ? (abs.izin || 0) : 0}/${abs ? (abs.alpa || 0) : 0}`;
+        const kep = abs
+          ? `S:${abs.kepribadian_sikap || "A"} Raj:${abs.kepribadian_kerajinan || "A"} Rap:${abs.kepribadian_kerapian || "A"} Ber:${abs.kepribadian_akhlak || "A"}`
+          : "-";
+        const cat = (abs && abs.catatan_walas) || "-";
 
         return `
-          <tr>
-            <td class="p-2.5">${r.no}</td>
-            <td class="p-2.5">${r.nis}</td>
-            <td class="p-2.5">${r.nisn}</td>
-            <td class="p-2.5 font-medium">${r.nama_lengkap}</td>
-            <td class="p-2.5 text-center">${r.jk}</td>
-            ${mapelCells}
-            <td class="p-2.5 text-center font-semibold text-slate-800">${r.jumlah !== "" ? r.jumlah : "-"}</td>
-            <td class="p-2.5 text-center font-bold text-indigo-700">${r.rataRata !== "" ? r.rataRata : "-"}</td>
-            <td class="p-2.5 text-center font-bold text-emerald-700">${r.ranking}</td>
+          <tr onclick="selectSiswaInAdm('${s.id}')" class="cursor-pointer ${ibk ? "ibk-row hover:bg-amber-200/60" : "hover:bg-indigo-50/40"}">
+            <td class="p-2 font-medium ${ibk ? "bg-amber-200/70 text-amber-950 font-bold" : ""}">
+              ${s.nama_lengkap} ${ibk ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-500 text-white text-[10px] font-bold">IBK</span>` : ""}
+            </td>
+            <td class="p-2">${kokuText}</td>
+            <td class="p-2">${ekskText}</td>
+            <td class="p-2">${presText}</td>
+            <td class="p-2 whitespace-nowrap">${tbBb}</td>
+            <td class="p-2 whitespace-nowrap">${sia}</td>
+            <td class="p-2 whitespace-nowrap">${kep}</td>
+            <td class="p-2 max-w-48 truncate" title="${cat}">${cat}</td>
           </tr>
         `;
-      }).join("") || `<tr><td colspan="${mapelSorted.length + 8}" class="p-4 text-center text-slate-400">Tidak ada siswa pada kelas ini.</td></tr>`;
-
-      cardEl.classList.remove("hidden");
-      exportBtn.disabled = rows.length === 0 || mapelSorted.length === 0;
+      }).join("") || `<tr><td colspan="8" class="p-4 text-center text-slate-400">Belum ada data siswa.</td></tr>`;
     }
 
-    function exportRekapKelasToExcel() {
+    function selectSiswaInAdm(siswaId) {
+      const sel = document.getElementById("admSiswaSelect");
+      if (!sel) return;
+      sel.value = siswaId;
+      prefillAdmGabunganForm();
+    }
+
+    function downloadTemplateAdmGabungan() {
+      const kelas = document.getElementById("batchKelasSelect")?.value || "";
+      const periodeKey = AppState.activePeriode || "ASTS_GANJIL";
+      const pMeta = getPeriodeMeta(periodeKey);
+      const students = AppState.data.siswa.filter(s => !kelas || String(s.kelas).trim() === String(kelas).trim());
+
+      const rows = students.map(s => {
+        const { koku, eksk, pres, abs } = getStudentAdmSnapshot(s.id, periodeKey);
+        return {
+          nis: s.nis,
+          nisn: s.nisn,
+          nama_siswa: s.nama_lengkap,
+          status_ibk: isSiswaIbk(s) ? "IBK" : "Reguler",
+          nilai_kokurikuler: (koku && (koku.nilai_kokurikuler || koku.predikat)) || "Baik",
+          dimensi_kokurikuler: (koku && koku.dimensi) || "Bergotong Royong",
+          ket_kokurikuler: (koku && koku.deskripsi) || "",
+          nama_ekskul: (eksk && eksk.nama_ekskul) || "Pramuka",
+          predikat_ekskul: (eksk && eksk.predikat) || "Baik",
+          ket_ekskul: (eksk && eksk.keterangan) || "",
+          nama_prestasi: (pres && (pres.nama_prestasi || pres.jenis_prestasi)) || "",
+          ket_prestasi: (pres && (pres.keterangan || pres.tingkat)) || "",
+          tinggi_badan: (abs && abs.tinggi_badan) || "",
+          berat_badan: (abs && abs.berat_badan) || "",
+          kesehatan_pendengaran: (abs && abs.kesehatan_pendengaran) || "Normal",
+          kesehatan_penglihatan: (abs && abs.kesehatan_penglihatan) || "Normal",
+          kesehatan_gigi: (abs && abs.kesehatan_gigi) || "Baik",
+          kondisi_fisik: (abs && abs.kondisi_fisik) || "",
+          sakit: (abs && abs.sakit) || 0,
+          izin: (abs && abs.izin) || 0,
+          alpa: (abs && abs.alpa) || 0,
+          kepribadian_sikap: (abs && abs.kepribadian_sikap) || "A",
+          kepribadian_kerajinan: (abs && abs.kepribadian_kerajinan) || "A",
+          kepribadian_kerapian: (abs && abs.kepribadian_kerapian) || "A",
+          kepribadian_akhlak: (abs && abs.kepribadian_akhlak) || "A",
+          catatan_walas: (abs && abs.catatan_walas) || ""
+        };
+      });
+
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Template_Adm_Rapor");
+      XLSX.writeFile(wb, `Template_Adm_${pMeta.key}_${kelas || "Semua"}.xlsx`);
+    }
+
+    async function handleImportExcelAdmGabungan(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const kelas = document.getElementById("batchKelasSelect")?.value || "";
+      const periodeKey = AppState.activePeriode || "ASTS_GANJIL";
+      const pMeta = getPeriodeMeta(periodeKey);
+      const ta = (AppState.data.sekolah && AppState.data.sekolah.tahun_ajaran) || "2026/2027";
+
+      try {
+        setLoading(true, "Membaca file Excel administrasi...");
+        const rawRows = await readExcelRows(file);
+        const kokuRows = [];
+        const ekskRows = [];
+        const presRows = [];
+        const absRows = [];
+
+        rawRows.forEach(r => {
+          const st = findStudentInClass(r, kelas || r.kelas || "");
+          if (!st) return;
+          const stKelas = st.kelas || kelas;
+          const existing = getStudentAdmSnapshot(st.id, periodeKey);
+
+          kokuRows.push({
+            id: existing.koku && existing.koku.id ? existing.koku.id : "",
+            siswa_id: st.id,
+            kelas: stKelas,
+            periode_rapor: periodeKey,
+            tahun_ajaran: ta,
+            semester: pMeta.semester,
+            dimensi: r.dimensi_kokurikuler || r.dimensi || "",
+            nilai_kokurikuler: r.nilai_kokurikuler || r.predikat_kokurikuler || "",
+            predikat: r.nilai_kokurikuler || r.predikat_kokurikuler || "",
+            deskripsi: r.ket_kokurikuler || r.deskripsi_kokurikuler || ""
+          });
+
+          ekskRows.push({
+            id: existing.eksk && existing.eksk.id ? existing.eksk.id : "",
+            siswa_id: st.id,
+            kelas: stKelas,
+            periode_rapor: periodeKey,
+            tahun_ajaran: ta,
+            semester: pMeta.semester,
+            nama_ekskul: r.nama_ekskul || r.ekskul || "",
+            predikat: r.predikat_ekskul || r.predikat || "Baik",
+            keterangan: r.ket_ekskul || r.keterangan_ekskul || ""
+          });
+
+          presRows.push({
+            id: existing.pres && existing.pres.id ? existing.pres.id : "",
+            siswa_id: st.id,
+            kelas: stKelas,
+            periode_rapor: periodeKey,
+            tahun_ajaran: ta,
+            semester: pMeta.semester,
+            nama_prestasi: r.nama_prestasi || r.prestasi || "",
+            jenis_prestasi: r.nama_prestasi || r.prestasi || "",
+            keterangan: r.ket_prestasi || r.keterangan_prestasi || ""
+          });
+
+          absRows.push({
+            id: existing.abs && existing.abs.id ? existing.abs.id : "",
+            siswa_id: st.id,
+            kelas: stKelas,
+            periode_rapor: periodeKey,
+            tahun_ajaran: ta,
+            semester: pMeta.semester,
+            tinggi_badan: r.tinggi_badan || "",
+            berat_badan: r.berat_badan || "",
+            kesehatan_pendengaran: r.kesehatan_pendengaran || "",
+            kesehatan_penglihatan: r.kesehatan_penglihatan || "",
+            kesehatan_gigi: r.kesehatan_gigi || "",
+            kondisi_fisik: r.kondisi_fisik || "",
+            sakit: Number(r.sakit || 0),
+            izin: Number(r.izin || 0),
+            alpa: Number(r.alpa || 0),
+            kepribadian_sikap: r.kepribadian_sikap || "A",
+            kepribadian_kerajinan: r.kepribadian_kerajinan || "A",
+            kepribadian_kerapian: r.kepribadian_kerapian || "A",
+            kepribadian_akhlak: r.kepribadian_akhlak || "A",
+            catatan_walas: r.catatan_walas || ""
+          });
+        });
+
+        if (!absRows.length) throw new Error("Tidak ada baris siswa yang cocok untuk diimpor.");
+
+        setLoading(true, "Menyimpan hasil import administrasi...");
+        await apiPost({ action: "bulkUpsert", sheet: "Kokurikuler", records: kokuRows, keyField: "siswa_id" });
+        await apiPost({ action: "bulkUpsert", sheet: "Ekstrakurikuler", records: ekskRows, keyField: "siswa_id" });
+        await apiPost({ action: "bulkUpsert", sheet: "Prestasi", records: presRows, keyField: "siswa_id" });
+        await apiPost({ action: "bulkUpsert", sheet: "Absensi", records: absRows, keyField: "siswa_id" });
+        await syncAllData(false);
+        prefillAdmGabunganForm();
+        showAlert("success", "Import Berhasil", `${absRows.length} data administrasi siswa berhasil diimpor.`);
+      } catch (err) {
+        showAlert("error", "Import Gagal", err.message);
+      } finally {
+        e.target.value = "";
+        setLoading(false);
+      }
+    }
+
+    let lastRekapExportRows = [];
+
+    function renderRekapKelas(showWarningIfEmpty = true) {
       const kelas = document.getElementById("rekapKelasSelect").value;
       const periodeKey = AppState.activePeriode || "ASTS_GANJIL";
-      const result = getRekapKelasData(kelas, periodeKey);
-      if (result.unauthorized || !kelas) return;
+      const pMeta = getPeriodeMeta(periodeKey);
+      const exportBtn = document.getElementById("exportRekapExcelBtn");
+      const infoEl = document.getElementById("rekapInfoText");
 
-      const { periodeMeta, mapelSorted, rows } = result;
-      if (!rows.length || !mapelSorted.length) {
-        showAlert("info", "Data Kosong", "Tidak ada data siswa atau mata pelajaran untuk diekspor.");
+      if (!kelas) {
+        if (showWarningIfEmpty) showAlert("warning", "Pilih Kelas", "Silakan pilih kelas terlebih dahulu.");
+        if (exportBtn) exportBtn.disabled = true;
         return;
       }
 
-      const excelRows = rows.map(r => {
-        const rowObj = {
-          "No": r.no,
-          "NIS": r.nis,
-          "NISN": r.nisn,
-          "Nama Peserta Didik": r.nama_lengkap,
-          "L/P": r.jk
+      const { allowedClasses, mapelSorted } = getLegerAccessScope();
+      if (!allowedClasses.map(c => c.toLowerCase()).includes(String(kelas).trim().toLowerCase())) {
+        showAlert("error", "Akses Ditolak", "Anda tidak memiliki akses leger untuk kelas ini.");
+        if (exportBtn) exportBtn.disabled = true;
+        return;
+      }
+
+      const students = AppState.data.siswa.filter(s => String(s.kelas).trim() === String(kelas).trim());
+
+      document.getElementById("rekapTableHead").innerHTML =
+        `<th class="p-2">No</th><th class="p-2">Nama Siswa</th>` +
+        mapelSorted.map(m => `<th class="p-2 text-center">${m.kode_mapel}</th>`).join("") +
+        `<th class="p-2 text-center">Rata-rata</th>`;
+
+      lastRekapExportRows = [];
+
+      document.getElementById("rekapTableBody").innerHTML = students.map((s, i) => {
+        const ibk = isSiswaIbk(s);
+        let sum = 0, cnt = 0;
+        const exportObj = {
+          No: i + 1,
+          NIS: s.nis,
+          NISN: s.nisn,
+          "Nama Siswa": s.nama_lengkap,
+          Kelas: s.kelas,
+          "Status IBK": ibk ? "IBK" : "Reguler"
         };
-        mapelSorted.forEach(m => {
-          rowObj[`${m.kode_mapel} (${m.nama_mapel})`] = r.scoresByMapel[m.kode_mapel];
-        });
-        rowObj["Jumlah"] = r.jumlah;
-        rowObj["Rata-rata"] = r.rataRata;
-        rowObj["Ranking"] = r.ranking;
-        return rowObj;
-      });
 
-      const ws = XLSX.utils.json_to_sheet(excelRows);
+        const cells = mapelSorted.map(m => {
+          const rec = getExistingNilaiRecord(s.id, kelas, m.kode_mapel, periodeKey);
+          const tArr = parseTaskScoresArray(rec);
+          const examVal = pMeta.mode === "ASTS"
+            ? (rec && rec.nilai_asts !== undefined ? rec.nilai_asts : (rec && rec.nilai_sumatif !== undefined ? rec.nilai_sumatif : ""))
+            : (rec && rec.nilai_sumatif !== undefined ? rec.nilai_sumatif : (rec && rec.nilai_asts !== undefined ? rec.nilai_asts : ""));
+          const computed = computeRowFinalScore(tArr, examVal, periodeKey);
+          const rawVal = computed !== "" ? computed : (rec && rec.nilai_akhir !== "" && rec.nilai_akhir !== undefined ? rec.nilai_akhir : "");
+          const val = rawVal !== "" && !isNaN(Number(rawVal)) ? Number(rawVal) : null;
+          if (val !== null) { sum += val; cnt++; }
+          exportObj[m.kode_mapel] = val !== null ? val : "-";
+          return `<td class="p-2 text-center">${val !== null ? val : "-"}</td>`;
+        }).join("");
+
+        const avg = cnt ? (sum / cnt).toFixed(1) : "-";
+        exportObj["Rata-rata"] = avg;
+        lastRekapExportRows.push(exportObj);
+
+        return `
+          <tr class="${ibk ? "ibk-row" : ""}">
+            <td class="p-2">${i + 1}</td>
+            <td class="p-2 font-medium whitespace-nowrap ${ibk ? "bg-amber-200/70 text-amber-950 font-bold" : ""}">
+              ${s.nama_lengkap} ${ibk ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-500 text-white text-[10px] font-bold">IBK</span>` : ""}
+            </td>
+            ${cells}
+            <td class="p-2 text-center font-bold text-indigo-700">${avg}</td>
+          </tr>
+        `;
+      }).join("");
+
+      infoEl.textContent = `Menampilkan leger ${pMeta.shortLabel} Kelas ${kelas} (${students.length} siswa, ${mapelSorted.length} mata pelajaran).`;
+      if (exportBtn) exportBtn.disabled = students.length === 0;
+      document.getElementById("rekapTableCard").classList.remove("hidden");
+    }
+
+    function exportRekapToExcel() {
+      const kelas = document.getElementById("rekapKelasSelect").value;
+      const periodeKey = AppState.activePeriode || "ASTS_GANJIL";
+      if (!kelas || !lastRekapExportRows.length) return;
+      const ws = XLSX.utils.json_to_sheet(lastRekapExportRows);
       const wb = XLSX.utils.book_new();
-      const safeSheetName = `${periodeMeta.navLegerLabel}_${kelas}`.replace(/[\\/?*[\]:]/g, "_").slice(0, 31);
-      XLSX.utils.book_append_sheet(wb, ws, safeSheetName);
-
-      const safeFileName = `${periodeMeta.navLegerLabel}_Kelas_${kelas}.xlsx`.replace(/\s+/g, "_");
-      XLSX.writeFile(wb, safeFileName);
+      XLSX.utils.book_append_sheet(wb, ws, `Leger_${kelas}`);
+      XLSX.writeFile(wb, `Leger_${periodeKey}_Kelas_${kelas}.xlsx`);
     }
 <!-- ==================== AKHIR BAGIAN 5 DARI 6 ==================== -->
 
 <!-- ==================== AWAL BAGIAN 6 DARI 6 ==================== -->
+    function renderLogoBlock(logoUrl, position = "left", sizePx = 56) {
+      if (!logoUrl) return "";
+      const imgHtml = `<img src="${logoUrl}" alt="Logo Sekolah" style="width:${sizePx}px;height:${sizePx}px;object-fit:contain;" />`;
+      if (position === "center") {
+        return `<div style="display:flex;justify-content:center;align-items:center;margin-bottom:6px;">${imgHtml}</div>`;
+      }
+      return `<div style="display:flex;align-items:center;gap:10px;">${imgHtml}</div>`;
+    }
+
+    function buildRaporAstsHtml(student, periodeKey, sekolah, waliInfo, tanggalRapor) {
+      const pMeta = getPeriodeMeta(periodeKey);
+      const isIbk = isSiswaIbk(student);
+      const mapelSorted = [...AppState.data.mapel].sort((a, b) => (Number(a.urutan) || 99) - (Number(b.urutan) || 99));
+      const { abs, eksk } = getStudentAdmSnapshot(student.id, periodeKey);
+      const logoUrl = (sekolah && sekolah.logo_sekolah) || "";
+
+      const rowsHtml = mapelSorted.map((m, idx) => {
+        const rec = getExistingNilaiRecord(student.id, student.kelas, m.kode_mapel, periodeKey);
+        const tArr = parseTaskScoresArray(rec);
+        const astsVal = rec && rec.nilai_asts !== undefined && rec.nilai_asts !== "" ? rec.nilai_asts : (rec && rec.nilai_sumatif !== undefined ? rec.nilai_sumatif : "");
+        const computed = computeRowFinalScore(tArr, astsVal, periodeKey);
+        const finalVal = computed !== "" ? computed : (rec && rec.nilai_akhir !== "" && rec.nilai_akhir !== undefined ? rec.nilai_akhir : "-");
+        const kktpVal = getKktpForClass(m, student.kelas, isIbk);
+
+        return `
+          <tr>
+            <td style="text-align:center;">${idx + 1}</td>
+            <td>${m.nama_mapel}</td>
+            <td style="text-align:center;">${kktpVal}</td>
+            <td style="text-align:center;">${finalVal}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const ekskText = eksk && eksk.nama_ekskul
+        ? `${eksk.nama_ekskul} (${eksk.predikat || "-"})`
+        : "-";
+
+      const sakit = abs && abs.sakit !== undefined ? abs.sakit : 0;
+      const izin = abs && abs.izin !== undefined ? abs.izin : 0;
+      const alpa = abs && abs.alpa !== undefined ? abs.alpa : 0;
+      const catatan = (abs && abs.catatan_walas) || "-";
+
+      const headerTitle = isIbk
+        ? `LAPORAN HASIL BELAJAR PESERTA DIDIK BERKEBUTUHAN KHUSUS (IBK) - ${pMeta.shortLabel.toUpperCase()}`
+        : `LAPORAN HASIL BELAJAR PESERTA DIDIK - ${pMeta.shortLabel.toUpperCase()}`;
+
+      const ibkBannerHtml = isIbk
+        ? `<div style="margin-bottom:8px;padding:4px 8px;border:1px solid #d97706;background:#fef3c7;font-size:10.5pt;font-weight:700;color:#78350f;text-align:center;">
+             RAPOR KHUSUS SISWA BERKEBUTUHAN KHUSUS (IBK) • MENGGUNAKAN KKTP KHUSUS IBK
+           </div>`
+        : "";
+
+      return `
+        <div class="rapor-asts-single" style="font-size:12pt;line-height:1.25;">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;border-bottom:2px solid #1e293b;padding-bottom:6px;">
+            ${renderLogoBlock(logoUrl, "left", 52)}
+            <div style="flex:1;text-align:center;">
+              <div style="font-weight:700;font-size:12pt;">${headerTitle}</div>
+              <div style="font-weight:600;font-size:12pt;">${sekolah.nama_sekolah || "SMPIT DAUROH"}</div>
+            </div>
+          </div>
+
+          ${ibkBannerHtml}
+
+          <table style="width:100%;border-collapse:collapse;margin-bottom:8px;font-size:12pt;">
+            <tr>
+              <td style="width:18%;padding:2px 4px;">Nama Peserta Didik</td>
+              <td style="width:2%;padding:2px 4px;">:</td>
+              <td style="width:34%;padding:2px 4px;font-weight:700;">${student.nama_lengkap}${isIbk ? " (IBK)" : ""}</td>
+              <td style="width:18%;padding:2px 4px;">Kelas</td>
+              <td style="width:2%;padding:2px 4px;">:</td>
+              <td style="width:26%;padding:2px 4px;">${student.kelas}</td>
+            </tr>
+            <tr>
+              <td style="padding:2px 4px;">NIS / NISN</td>
+              <td style="padding:2px 4px;">:</td>
+              <td style="padding:2px 4px;">${student.nis} / ${student.nisn}</td>
+              <td style="padding:2px 4px;">Tahun Ajaran</td>
+              <td style="padding:2px 4px;">:</td>
+              <td style="padding:2px 4px;">${sekolah.tahun_ajaran || "-"}</td>
+            </tr>
+          </table>
+
+          <table class="rapor-table" style="margin-bottom:8px;">
+            <thead>
+              <tr>
+                <th style="width:6%;">No</th>
+                <th style="width:54%;">Mata Pelajaran</th>
+                <th style="width:18%;">${isIbk ? "KKTP IBK" : "KKTP"}</th>
+                <th style="width:22%;">Nilai ${pMeta.shortLabel}</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+            </tbody>
+          </table>
+
+          <table class="rapor-table" style="margin-bottom:8px;">
+            <tr>
+              <th style="width:28%;">Ekstrakurikuler</th>
+              <td style="width:72%;">${ekskText}</td>
+            </tr>
+            <tr>
+              <th>Ketidakhadiran</th>
+              <td>Sakit: ${sakit} hari &nbsp;|&nbsp; Izin: ${izin} hari &nbsp;|&nbsp; Alpa: ${alpa} hari</td>
+            </tr>
+            <tr>
+              <th>Catatan Wali Kelas</th>
+              <td>${catatan}</td>
+            </tr>
+          </table>
+
+          <table style="width:100%;border-collapse:collapse;margin-top:10px;font-size:12pt;">
+            <tr>
+              <td style="width:50%;text-align:center;vertical-align:top;padding:4px;">
+                <div>Mengetahui,</div>
+                <div>Kepala Sekolah</div>
+                <div style="height:52px;"></div>
+                <div style="font-weight:700;text-decoration:underline;">${sekolah.kepala_sekolah || "_________________"}</div>
+                <div>NIP. ${sekolah.nip_kepsek || "-"}</div>
+              </td>
+              <td style="width:50%;text-align:center;vertical-align:top;padding:4px;">
+                <div>${sekolah.tempat_rapor || "Tangerang"}, ${tanggalRapor}</div>
+                <div>Wali Kelas</div>
+                <div style="height:52px;"></div>
+                <div style="font-weight:700;text-decoration:underline;">${waliInfo.nama || "_________________"}</div>
+                <div>NIP. ${waliInfo.nip || "-"}</div>
+              </td>
+            </tr>
+          </table>
+        </div>
+      `;
+    }
+
+    function buildRaporUtuhHtml(student, periodeKey) {
+      const pMeta = getPeriodeMeta(periodeKey);
+      const isIbk = isSiswaIbk(student);
+      const sekolah = AppState.data.sekolah || {};
+      const waliInfo = getWaliKelasForStudent(student);
+      const tanggalRapor = getTanggalRaporByPeriode(periodeKey);
+
+      if (pMeta.mode === "ASTS") {
+        return buildRaporAstsHtml(student, periodeKey, sekolah, waliInfo, tanggalRapor);
+      }
+
+      const mapelSorted = [...AppState.data.mapel].sort((a, b) => (Number(a.urutan) || 99) - (Number(b.urutan) || 99));
+      const { koku, eksk, pres, abs } = getStudentAdmSnapshot(student.id, periodeKey);
+      const logoUrl = sekolah.logo_sekolah || "";
+      const astsKey = pMeta.linkedAstsPeriode || (pMeta.semester === "Genap" ? "ASTS_GENAP" : "ASTS_GANJIL");
+
+      const intraRows = mapelSorted.map((m, idx) => {
+        const rec = getExistingNilaiRecord(student.id, student.kelas, m.kode_mapel, periodeKey);
+        const tArr = parseTaskScoresArray(rec);
+        const examVal = rec && rec.nilai_sumatif !== undefined && rec.nilai_sumatif !== "" ? rec.nilai_sumatif : "";
+        const computed = computeRowFinalScore(tArr, examVal, periodeKey);
+        const finalVal = computed !== "" ? computed : (rec && rec.nilai_akhir !== "" && rec.nilai_akhir !== undefined ? rec.nilai_akhir : "-");
+
+        const astsRec = getExistingNilaiRecord(student.id, student.kelas, m.kode_mapel, astsKey);
+        const astsArr = parseTaskScoresArray(astsRec);
+        const astsExam = astsRec && astsRec.nilai_asts !== undefined && astsRec.nilai_asts !== "" ? astsRec.nilai_asts : (astsRec && astsRec.nilai_sumatif !== undefined ? astsRec.nilai_sumatif : "");
+        const astsComp = computeRowFinalScore(astsArr, astsExam, astsKey);
+        const astsVal = astsComp !== "" ? astsComp : (astsRec && astsRec.nilai_akhir !== "" && astsRec.nilai_akhir !== undefined ? astsRec.nilai_akhir : "-");
+
+        const kktpVal = getKktpForClass(m, student.kelas, isIbk);
+
+        const tps = (AppState.data.tp || []).filter(t =>
+          String(t.kode_mapel || "").trim().toLowerCase() === String(m.kode_mapel || "").trim().toLowerCase() &&
+          String(t.semester || "Ganjil").toLowerCase() === pMeta.semester.toLowerCase()
+        );
+        const deskTp = tps.length
+          ? tps.map(t => t.deskripsi_tp).filter(Boolean).join("; ")
+          : `Menunjukkan capaian pembelajaran ${m.nama_mapel} sesuai fase D${isIbk ? " dengan penyesuaian program IBK" : ""}.`;
+
+        return `
+          <tr>
+            <td style="text-align:center;">${idx + 1}</td>
+            <td>${m.nama_mapel}</td>
+            <td style="text-align:center;">${kktpVal}</td>
+            <td style="text-align:center;">${astsVal}</td>
+            <td style="text-align:center;">${finalVal}</td>
+            <td class="top-align">${deskTp}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const kokuRows = koku ? `
+        <tr>
+          <td style="text-align:center;">1</td>
+          <td>${koku.dimensi || "Kokurikuler"}</td>
+          <td style="text-align:center;">${koku.nilai_kokurikuler || koku.predikat || "-"}</td>
+          <td class="top-align">${koku.deskripsi || "-"}</td>
+        </tr>
+      ` : `<tr><td colspan="4" style="text-align:center;">-</td></tr>`;
+
+      const ekskRows = eksk && eksk.nama_ekskul ? `
+        <tr>
+          <td style="text-align:center;">1</td>
+          <td>${eksk.nama_ekskul}</td>
+          <td style="text-align:center;">${eksk.predikat || "-"}</td>
+          <td class="top-align">${eksk.keterangan || "-"}</td>
+        </tr>
+      ` : `<tr><td colspan="4" style="text-align:center;">-</td></tr>`;
+
+      const presRows = pres && (pres.nama_prestasi || pres.jenis_prestasi) ? `
+        <tr>
+          <td style="text-align:center;">1</td>
+          <td>${pres.nama_prestasi || pres.jenis_prestasi}</td>
+          <td class="top-align">${pres.keterangan || pres.tingkat || "-"}</td>
+        </tr>
+      ` : `<tr><td colspan="3" style="text-align:center;">-</td></tr>`;
+
+      const sakit = abs && abs.sakit !== undefined ? abs.sakit : 0;
+      const izin = abs && abs.izin !== undefined ? abs.izin : 0;
+      const alpa = abs && abs.alpa !== undefined ? abs.alpa : 0;
+
+      const raporTitle = isIbk
+        ? `LAPORAN HASIL BELAJAR PESERTA DIDIK BERKEBUTUHAN KHUSUS (IBK) - ${pMeta.shortLabel.toUpperCase()}`
+        : `LAPORAN HASIL BELAJAR - ${pMeta.shortLabel.toUpperCase()}`;
+
+      const ibkBannerHtml = isIbk
+        ? `<div style="margin-bottom:8px;padding:4px 8px;border:1px solid #d97706;background:#fef3c7;font-size:10.5pt;font-weight:700;color:#78350f;text-align:center;">
+             RAPOR KHUSUS SISWA BERKEBUTUHAN KHUSUS (IBK) • MENGGUNAKAN KKTP KHUSUS IBK
+           </div>`
+        : "";
+
+      return `
+        <div class="space-y-4" style="font-size:12pt;line-height:1.25;">
+          <div style="text-align:center;border-bottom:2px solid #1e293b;padding-bottom:8px;">
+            ${renderLogoBlock(logoUrl, "center", 60)}
+            <div style="font-weight:700;font-size:12pt;">${raporTitle}</div>
+            <div style="font-weight:600;font-size:12pt;">${sekolah.nama_sekolah || "SMPIT DAUROH"}</div>
+          </div>
+
+          ${ibkBannerHtml}
+
+          <table style="width:100%;border-collapse:collapse;font-size:12pt;">
+            <tr>
+              <td style="width:18%;padding:2px 4px;">Nama</td>
+              <td style="width:2%;padding:2px 4px;">:</td>
+              <td style="width:32%;padding:2px 4px;font-weight:700;">${student.nama_lengkap}${isIbk ? " (IBK)" : ""}</td>
+              <td style="width:18%;padding:2px 4px;">Kelas</td>
+              <td style="width:2%;padding:2px 4px;">:</td>
+              <td style="width:28%;padding:2px 4px;">${student.kelas}</td>
+            </tr>
+            <tr>
+              <td style="padding:2px 4px;">NIS / NISN</td>
+              <td style="padding:2px 4px;">:</td>
+              <td style="padding:2px 4px;">${student.nis} / ${student.nisn}</td>
+              <td style="padding:2px 4px;">Tahun Ajaran</td>
+              <td style="padding:2px 4px;">:</td>
+              <td style="padding:2px 4px;">${sekolah.tahun_ajaran || "-"} (${pMeta.semester})</td>
+            </tr>
+          </table>
+
+          <div class="avoid-break">
+            <div style="font-weight:700;margin-bottom:4px;">A. Nilai Intrakurikuler</div>
+            <table class="rapor-table">
+              <thead>
+                <tr>
+                  <th style="width:5%;">No</th>
+                  <th style="width:24%;">Mata Pelajaran</th>
+                  <th style="width:9%;">${isIbk ? "KKTP IBK" : "KKTP"}</th>
+                  <th style="width:11%;">${pMeta.astsColumnLabel}</th>
+                  <th style="width:11%;">${pMeta.examColumnLabel}</th>
+                  <th style="width:40%;">Capaian Kompetensi</th>
+                </tr>
+              </thead>
+              <tbody>${intraRows}</tbody>
+            </table>
+          </div>
+
+          <div class="avoid-break">
+            <div style="font-weight:700;margin-bottom:4px;">B. Kokurikuler</div>
+            <table class="rapor-table">
+              <thead>
+                <tr>
+                  <th style="width:5%;">No</th>
+                  <th style="width:25%;">Dimensi / Kegiatan</th>
+                  <th style="width:15%;">Nilai</th>
+                  <th style="width:55%;">Deskripsi</th>
+                </tr>
+              </thead>
+              <tbody>${kokuRows}</tbody>
+            </table>
+          </div>
+
+          <div class="avoid-break">
+            <div style="font-weight:700;margin-bottom:4px;">C. Ekstrakurikuler</div>
+            <table class="rapor-table">
+              <thead>
+                <tr>
+                  <th style="width:5%;">No</th>
+                  <th style="width:25%;">Kegiatan Ekstrakurikuler</th>
+                  <th style="width:15%;">Predikat</th>
+                  <th style="width:55%;">Keterangan</th>
+                </tr>
+              </thead>
+              <tbody>${ekskRows}</tbody>
+            </table>
+          </div>
+
+          <div class="avoid-break">
+            <div style="font-weight:700;margin-bottom:4px;">D. Prestasi</div>
+            <table class="rapor-table">
+              <thead>
+                <tr>
+                  <th style="width:5%;">No</th>
+                  <th style="width:35%;">Jenis Prestasi</th>
+                  <th style="width:60%;">Keterangan</th>
+                </tr>
+              </thead>
+              <tbody>${presRows}</tbody>
+            </table>
+          </div>
+
+          <div class="avoid-break">
+            <div style="font-weight:700;margin-bottom:4px;">E. Ketidakhadiran & Catatan Wali Kelas</div>
+            <table class="rapor-table">
+              <tr>
+                <th style="width:28%;">Ketidakhadiran</th>
+                <td>Sakit: ${sakit} hari &nbsp;|&nbsp; Izin: ${izin} hari &nbsp;|&nbsp; Alpa: ${alpa} hari</td>
+              </tr>
+              <tr>
+                <th>Catatan Wali Kelas</th>
+                <td>${(abs && abs.catatan_walas) || "-"}</td>
+              </tr>
+            </table>
+          </div>
+
+          <table class="avoid-break" style="width:100%;border-collapse:collapse;margin-top:14px;font-size:12pt;">
+            <tr>
+              <td style="width:50%;text-align:center;vertical-align:top;padding:4px;">
+                <div>Mengetahui,</div>
+                <div>Kepala Sekolah</div>
+                <div style="height:56px;"></div>
+                <div style="font-weight:700;text-decoration:underline;">${sekolah.kepala_sekolah || "_________________"}</div>
+                <div>NIP. ${sekolah.nip_kepsek || "-"}</div>
+              </td>
+              <td style="width:50%;text-align:center;vertical-align:top;padding:4px;">
+                <div>${sekolah.tempat_rapor || "Tangerang"}, ${tanggalRapor}</div>
+                <div>Wali Kelas</div>
+                <div style="height:56px;"></div>
+                <div style="font-weight:700;text-decoration:underline;">${waliInfo.nama || "_________________"}</div>
+                <div>NIP. ${waliInfo.nip || "-"}</div>
+              </td>
+            </tr>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderSingleRaporById(studentId) {
+      const area = document.getElementById("raporPrintArea");
+      const periodeKey = AppState.activePeriode || "ASTS_GANJIL";
+      if (!studentId) {
+        area.innerHTML = `<p class="text-center text-sm text-slate-400 py-12 no-print">Pilih <b>Kelas</b> dan <b>Nama Siswa</b> untuk langsung menampilkan preview rapor.</p>`;
+        return;
+      }
+      const student = AppState.data.siswa.find(s => String(s.id) === String(studentId));
+      if (!student) return;
+
+      const { allowedClasses } = getLegerAccessScope();
+      if (!allowedClasses.map(c => c.toLowerCase()).includes(String(student.kelas || "").trim().toLowerCase())) {
+        showAlert("error", "Akses Ditolak", "Anda tidak memiliki akses rapor untuk siswa kelas ini.");
+        return;
+      }
+
+      area.innerHTML = buildRaporUtuhHtml(student, periodeKey);
+    }
+
+    function renderAllKelasRapor() {
+      const kelas = document.getElementById("cetakKelasSelect").value;
+      const periodeKey = AppState.activePeriode || "ASTS_GANJIL";
+      if (!kelas) return showAlert("warning", "Pilih Kelas", "Pilih kelas terlebih dahulu.");
+
+      const { allowedClasses } = getLegerAccessScope();
+      if (!allowedClasses.map(c => c.toLowerCase()).includes(String(kelas).trim().toLowerCase())) {
+        showAlert("error", "Akses Ditolak", "Anda tidak memiliki akses rapor untuk kelas ini.");
+        return;
+      }
+
+      const students = AppState.data.siswa.filter(s => String(s.kelas).trim() === String(kelas).trim());
+      if (!students.length) return showAlert("info", "Kosong", "Tidak ada siswa di kelas ini.");
+
+      const area = document.getElementById("raporPrintArea");
+      area.innerHTML = students.map((st, idx) => {
+        const breakClass = idx < students.length - 1 ? "rapor-page-break" : "";
+        return `<div class="${breakClass}">${buildRaporUtuhHtml(st, periodeKey)}</div>`;
+      }).join("");
+    }
+
     async function deleteItem(sheet, id) {
-      const confirm = await Swal.fire({
+      const res = await Swal.fire({
         title: "Hapus data ini?",
-        text: "Tindakan ini akan menghapus baris dari Google Sheets.",
+        text: "Tindakan ini tidak dapat dibatalkan.",
         icon: "warning",
         showCancelButton: true,
         confirmButtonColor: "#e11d48",
-        confirmButtonText: "Ya, Hapus"
+        confirmButtonText: "Ya, Hapus",
+        cancelButtonText: "Batal"
       });
-      if (!confirm.isConfirmed) return;
+      if (!res.isConfirmed) return;
 
       try {
         setLoading(true, "Menghapus data...");
@@ -4085,1097 +4305,431 @@
       }
     }
 
-    function formatPredikatHuruf(val) {
-      const v = String(val || "").trim().toUpperCase();
-      if (["A", "B", "C", "D"].includes(v)) return v;
-      if (v.includes("SANGAT")) return "A";
-      if (v === "BAIK") return "B";
-      if (v === "CUKUP") return "C";
-      if (v) return "B";
-      return "-";
-    }
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const username = document.getElementById("loginUsername").value.trim();
+      const password = document.getElementById("loginPassword").value;
 
-    function formatKepalaSekolahLabel(namaSekolah) {
-      const cleanNama = String(namaSekolah || "").trim();
-      if (!cleanNama) return "Kepala Sekolah";
-      if (/^kepala\b/i.test(cleanNama)) return cleanNama;
-      return `Kepala ${cleanNama}`;
-    }
+      try {
+        setLoading(true, "Memverifikasi akun...");
+        const data = await apiGet("getAllData");
+        AppState.data = { ...AppState.data, ...data };
+        if (!Array.isArray(AppState.data.prestasi)) AppState.data.prestasi = [];
+        if (!Array.isArray(AppState.data.kokurikuler)) AppState.data.kokurikuler = [];
+        if (!Array.isArray(AppState.data.deskripsi_rapor)) AppState.data.deskripsi_rapor = [];
+        AppState.masterKelasDraft = getMasterClassList();
 
-    function getRaporSemesterText(periodeKey) {
-      return periodeKey === "ASTS_GANJIL" ? "Ganjil" : getPeriodeMeta(periodeKey).semester;
-    }
+        const users = Array.isArray(AppState.data.users) ? AppState.data.users : [];
+        const matchedUser = users.find(u =>
+          String(u.username || "").trim().toLowerCase() === username.toLowerCase() &&
+          String(u.password || "") === password
+        );
 
-    // KOP & IDENTITAS RAPOR A4 (FONT 12pt, 1 SPASI, BLOK KELAS & SEMESTER MENYATU SAAT NAMA KELAS PANJANG)
-    function buildRaporHeaderAndIdentitasHtml(siswa, periodeKey) {
-      const sek = AppState.data.sekolah || {};
-      const ta = sek.tahun_ajaran || "2026/2027";
-      const periodeMeta = getPeriodeMeta(periodeKey);
-      const semText = getRaporSemesterText(periodeKey);
-      const namaSekolah = sek.nama_sekolah || "SMPIT DAUROH";
-      const alamatSekolah = sek.alamat || "Jl. Raya Kukun-Daon Km. 01 Ds. Sukatani Kec. Rajeg Kab. Tangerang";
-      const hasLogo = Boolean(sek.logo_sekolah && String(sek.logo_sekolah).trim());
+        if (!matchedUser) {
+          throw new Error("Username atau password tidak sesuai dengan data di sheet Users.");
+        }
 
-      if (periodeMeta.mode === "ASTS") {
-        // ASTS: Logo di kiri, judul kop di tengah, tanpa garis bawah kop, blok kanan melebar ke kiri bila kelas panjang
-        return `
-          <div class="pb-2 mb-2 flex items-center gap-3" style="line-height: 1.25;">
-            ${hasLogo ? `
-              <div class="shrink-0">
-                <img src="${sek.logo_sekolah}" alt="Logo Sekolah" class="w-14 h-14 object-contain" />
-              </div>
-            ` : ""}
-            <div class="flex-1 text-center">
-              <div class="font-bold uppercase" style="font-size: 12pt; line-height: 1.25;">LEMBAR HASIL ASESMEN SUMATIF TENGAH SEMESTER</div>
-              <div class="font-bold uppercase" style="font-size: 12pt; line-height: 1.25;">${namaSekolah}</div>
-              <div class="font-bold uppercase" style="font-size: 12pt; line-height: 1.25;">TAHUN AJARAN ${ta}</div>
-            </div>
-            ${hasLogo ? `<div class="w-14 shrink-0 hidden sm:block"></div>` : ""}
-          </div>
-
-          <table class="w-full mb-2.5" style="font-size: 12pt; line-height: 1.25; border-collapse: collapse;">
-            <tr>
-              <td class="p-0 align-top">
-                <div class="flex items-start">
-                  <span class="w-20 inline-block shrink-0 whitespace-nowrap">NIS</span>
-                  <span class="whitespace-nowrap">: ${siswa.nis || "-"}</span>
-                </div>
-              </td>
-              <td class="p-0 align-top" rowspan="2">
-                <div class="ml-auto w-fit min-w-[19rem] text-left">
-                  <div class="flex items-start">
-                    <span class="w-32 inline-block shrink-0 whitespace-nowrap">Kelas</span>
-                    <span class="whitespace-nowrap">: ${siswa.kelas || "-"}</span>
-                  </div>
-                  <div class="flex items-start">
-                    <span class="w-32 inline-block shrink-0 whitespace-nowrap">Semester</span>
-                    <span class="whitespace-nowrap">: ${semText}</span>
-                  </div>
-                </div>
-              </td>
-            </tr>
-            <tr>
-              <td class="p-0 align-top">
-                <div class="flex items-start">
-                  <span class="w-20 inline-block shrink-0 whitespace-nowrap">NISN</span>
-                  <span class="whitespace-nowrap">: ${siswa.nisn || "-"}</span>
-                </div>
-              </td>
-            </tr>
-            <tr>
-              <td class="p-0 align-top" colspan="2">
-                <div class="flex items-start">
-                  <span class="w-20 inline-block shrink-0 whitespace-nowrap">NAMA</span>
-                  <span class="font-bold whitespace-nowrap">: ${siswa.nama_lengkap || "-"}</span>
-                </div>
-              </td>
-            </tr>
-          </table>
-        `;
+        AppState.user = matchedUser;
+        updatePeriodBadge();
+        enterApp();
+      } catch (err) {
+        showAlert("error", "Login Gagal", err.message);
+      } finally {
+        setLoading(false);
       }
+    });
 
-      // ASAS & ASAT: Kop LAPORAN CAPAIAN KOMPETENSI MURID & tabel identitas 2 kolom
-      return `
-        <div class="border-b-2 border-slate-800 pb-3 mb-3 text-center">
-          ${hasLogo ? `
-            <div class="flex justify-center mb-2">
-              <img src="${sek.logo_sekolah}" alt="Logo Sekolah" class="w-16 h-16 object-contain" />
-            </div>
-          ` : ""}
-          <div class="font-bold uppercase leading-snug" style="font-size: 12pt;">LAPORAN CAPAIAN KOMPETENSI MURID</div>
-        </div>
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      AppState.user = null;
+      document.getElementById("loginForm").reset();
+      document.getElementById("appShell").classList.add("hidden");
+      document.getElementById("loginView").classList.remove("hidden");
+    });
 
-        <table class="w-full mb-4" style="font-size: 12pt;">
-          <tr>
-            <td class="py-0.5 w-28">Nama</td>
-            <td class="py-0.5 font-bold">: ${siswa.nama_lengkap || "-"}</td>
-            <td class="py-0.5 w-32">Kelas</td>
-            <td class="py-0.5 whitespace-nowrap">: ${siswa.kelas || "-"}</td>
-          </tr>
-          <tr>
-            <td class="py-0.5">NIS/NISN</td>
-            <td class="py-0.5">: ${siswa.nis || "-"} / ${siswa.nisn || "-"}</td>
-            <td class="py-0.5">Fase</td>
-            <td class="py-0.5">: D</td>
-          </tr>
-          <tr>
-            <td class="py-0.5">Sekolah</td>
-            <td class="py-0.5">: ${namaSekolah}</td>
-            <td class="py-0.5">Semester</td>
-            <td class="py-0.5 whitespace-nowrap">: ${semText}</td>
-          </tr>
-          <tr>
-            <td class="py-0.5 align-top">Alamat</td>
-            <td class="py-0.5 align-top">: ${alamatSekolah}</td>
-            <td class="py-0.5 align-top">Tahun Ajaran</td>
-            <td class="py-0.5 align-top whitespace-nowrap">: ${ta}</td>
-          </tr>
-        </table>
-      `;
-    }
+    document.querySelectorAll(".nav-btn, .nav-sub-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const page = btn.dataset.nav;
+        const periode = btn.dataset.periode || null;
+        const refJenis = btn.dataset.refJenis || null;
+        if (page) navigateTo(page, periode, refJenis);
+      });
+    });
 
-    // RAPOR A4 UTUH TANPA PEMBAGIAN 6 BAGIAN
-    function buildRaporUtuhHtml(siswa, periodeKey = "ASTS_GANJIL") {
-      const sek = AppState.data.sekolah || {};
-      const ta = sek.tahun_ajaran || "2026/2027";
-      const periodeMeta = getPeriodeMeta(periodeKey);
-      const sem = periodeMeta.semester;
-      const tempatRapor = sek.tempat_rapor || "Tangerang";
-      const tglRapor = formatTanggalIndonesia(getTanggalRaporByPeriode(periodeKey));
+    document.querySelectorAll("[data-group-toggle]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const groupId = btn.dataset.groupToggle;
+        if (groupId) toggleNavGroup(groupId);
+      });
+    });
 
-      const mapelSorted = [...AppState.data.mapel].sort((a, b) => (Number(a.urutan) || 99) - (Number(b.urutan) || 99));
-      const abs = AppState.data.absensi.find(a =>
-        String(a.siswa_id) === String(siswa.id) &&
-        String(a.tahun_ajaran) === String(ta) &&
-        resolveRecordPeriode(a) === periodeKey
-      ) || {};
+    document.querySelectorAll(".periode-aktif-cb").forEach(cb => {
+      cb.addEventListener("change", () => handlePeriodeCheckboxChange(cb));
+    });
 
-      const waliKelas = getWaliKelasForStudent(siswa);
-      const kepsekLabel = formatKepalaSekolahLabel(sek.nama_sekolah);
-      const kepsekNama = sek.kepala_sekolah || "....................";
-      const walasNama = waliKelas.nama || "....................";
+    document.getElementById("openSidebarBtn").addEventListener("click", () => {
+      document.getElementById("sidebar").classList.remove("-translate-x-full");
+      document.getElementById("sidebarBackdrop").classList.remove("hidden");
+    });
+    document.getElementById("closeSidebarBtn").addEventListener("click", () => {
+      document.getElementById("sidebar").classList.add("-translate-x-full");
+      document.getElementById("sidebarBackdrop").classList.add("hidden");
+    });
+    document.getElementById("sidebarBackdrop").addEventListener("click", () => {
+      document.getElementById("sidebar").classList.add("-translate-x-full");
+      document.getElementById("sidebarBackdrop").classList.add("hidden");
+    });
 
-      const header = buildRaporHeaderAndIdentitasHtml(siswa, periodeKey);
+    document.getElementById("refreshDataBtn").addEventListener("click", () => syncAllData(true));
 
-      if (periodeMeta.mode === "ASTS") {
-        const rowsMapel = mapelSorted.map((m, idx) => {
-          const rec = AppState.data.nilai_intra.find(n =>
-            String(n.siswa_id) === String(siswa.id) &&
-            String(n.kode_mapel) === String(m.kode_mapel) &&
-            String(n.tahun_ajaran) === String(ta) &&
-            resolveRecordPeriode(n) === periodeKey
-          ) || {};
-
-          let harian = "";
-          let tugas = "";
-          let asts = rec.nilai_sas !== undefined && rec.nilai_sas !== "" ? rec.nilai_sas : "";
-          try {
-            if (rec.nilai_lm_json) {
-              const parsed = JSON.parse(rec.nilai_lm_json);
-              if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-                harian = parsed.nh !== undefined ? parsed.nh : "";
-                tugas = parsed.nt !== undefined ? parsed.nt : "";
-                if (parsed.asts !== undefined) asts = parsed.asts;
-              } else if (Array.isArray(parsed)) {
-                harian = parsed[0] !== undefined ? parsed[0] : "";
-                tugas = parsed[1] !== undefined ? parsed[1] : "";
-              }
-            }
-          } catch (_) {}
-
-          const kktpSiswa = getKktpForClass(m, siswa.kelas);
-
-          return `
-            <tr>
-              <td class="text-center">${idx + 1}</td>
-              <td>${m.nama_mapel}</td>
-              <td class="text-center">${kktpSiswa}</td>
-              <td class="text-center">${harian !== "" ? harian : "-"}</td>
-              <td class="text-center">${tugas !== "" ? tugas : "-"}</td>
-              <td class="text-center font-semibold">${asts !== "" ? asts : "-"}</td>
-            </tr>
-          `;
-        }).join("");
-
-        return `
-          <div class="rapor-asts-single" style="font-size: 12pt; line-height: 1.25;">
-            ${header}
-            <div class="mb-2.5">
-              <p class="font-bold mb-1" style="font-size: 12pt; line-height: 1.25;">A. NILAI INTRAKURIKULER</p>
-              <table class="rapor-table">
-                <thead>
-                  <tr>
-                    <th rowspan="2" class="w-10">No</th>
-                    <th rowspan="2">Mata Pelajaran</th>
-                    <th rowspan="2" class="w-16">KKTP</th>
-                    <th colspan="3">Nilai</th>
-                  </tr>
-                  <tr>
-                    <th class="w-16">Harian</th>
-                    <th class="w-16">Tugas</th>
-                    <th class="w-16">ASTS</th>
-                  </tr>
-                </thead>
-                <tbody>${rowsMapel}</tbody>
-              </table>
-            </div>
-
-            <div class="grid grid-cols-2 gap-4 mb-2 avoid-break" style="line-height: 1.25;">
-              <div>
-                <p class="font-bold mb-1" style="font-size: 12pt; line-height: 1.25;">B. KETIDAKHADIRAN</p>
-                <table class="rapor-table">
-                  <thead>
-                    <tr>
-                      <th class="w-10">No</th>
-                      <th>Alasan</th>
-                      <th class="w-24">Jumlah</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr><td class="text-center">1</td><td>Sakit</td><td class="text-center">${abs.sakit ?? 0} Hari</td></tr>
-                    <tr><td class="text-center">2</td><td>Izin</td><td class="text-center">${abs.izin ?? 0} Hari</td></tr>
-                    <tr><td class="text-center">3</td><td>Tanpa Keterangan</td><td class="text-center">${abs.alpa ?? 0} Hari</td></tr>
-                  </tbody>
-                </table>
-              </div>
-
-              <div>
-                <p class="font-bold mb-1" style="font-size: 12pt; line-height: 1.25;">C. KEPRIBADIAN</p>
-                <table class="rapor-table">
-                  <thead>
-                    <tr>
-                      <th class="w-10">No</th>
-                      <th>Aspek</th>
-                      <th class="w-20">Predikat</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr><td class="text-center">1</td><td>Kepribadian</td><td class="text-center">${formatPredikatHuruf(abs.kepribadian_sikap)}</td></tr>
-                    <tr><td class="text-center">2</td><td>Kerajinan</td><td class="text-center">${formatPredikatHuruf(abs.kepribadian_kerajinan)}</td></tr>
-                    <tr><td class="text-center">3</td><td>Kerapihan</td><td class="text-center">${formatPredikatHuruf(abs.kepribadian_kerapian)}</td></tr>
-                    <tr><td class="text-center">4</td><td>Kebersihan</td><td class="text-center">${formatPredikatHuruf(abs.kepribadian_akhlak)}</td></tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <div class="mb-2.5 text-left avoid-break" style="font-size: 12pt; line-height: 1.25;">
-              <p class="font-semibold">Catatan :</p>
-              <p>A = Sangat Baik, B = Baik, C = Cukup, D = Perlu Bimbingan</p>
-            </div>
-
-            <!-- BLOK TANDA TANGAN ASTS: SEJAJAR & SIMETRIS MARGIN KANAN (1 SPASI) -->
-            <table class="w-full mt-2 avoid-break" style="font-size: 12pt; line-height: 1.25; border-collapse: collapse;">
-              <tr>
-                <td class="p-0 align-top text-left">
-                  <p class="font-bold">Mengetahui,</p>
-                  <p class="whitespace-nowrap">${kepsekLabel}</p>
-                </td>
-                <td class="p-0 align-top">
-                  <div class="ml-auto w-fit min-w-[19rem] text-left">
-                    <div class="flex"><span class="w-32 inline-block shrink-0 whitespace-nowrap">Diberikan di</span><span class="whitespace-nowrap">: ${tempatRapor}</span></div>
-                    <div class="flex"><span class="w-32 inline-block shrink-0 whitespace-nowrap">Pada Tanggal</span><span class="whitespace-nowrap">: ${tglRapor}</span></div>
-                    <p class="whitespace-nowrap">Wali Kelas</p>
-                  </div>
-                </td>
-              </tr>
-              <tr>
-                <td class="p-0 align-top text-left">
-                  <div class="h-14"></div>
-                  <p class="font-bold whitespace-nowrap">(${kepsekNama})</p>
-                  <p class="whitespace-nowrap">NIP. ${sek.nip_kepsek || "-"}</p>
-                </td>
-                <td class="p-0 align-top">
-                  <div class="ml-auto w-fit min-w-[19rem] text-left">
-                    <div class="h-14"></div>
-                    <p class="font-bold whitespace-nowrap">(${walasNama})</p>
-                    <p class="whitespace-nowrap">NIP. ${waliKelas.nip || "-"}</p>
-                  </div>
-                </td>
-              </tr>
-            </table>
-          </div>
-        `;
+    document.getElementById("logoSekolahInput").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        setLoading(true, "Memproses logo sekolah...");
+        const dataUrl = await compressLogoFile(file, 180);
+        updateLogoSekolahPreview(dataUrl);
+      } catch (err) {
+        showAlert("error", "Logo Gagal Diproses", err.message);
+      } finally {
+        e.target.value = "";
+        setLoading(false);
       }
+    });
 
-      const kokuList = (AppState.data.kokurikuler || []).filter(k =>
-        String(k.siswa_id) === String(siswa.id) &&
-        resolveRecordPeriode(k) === periodeKey
-      );
-      const kokuSource = kokuList.length > 0
-        ? kokuList
-        : (AppState.data.kokurikuler || []).filter(k => String(k.siswa_id) === String(siswa.id));
+    document.getElementById("hapusLogoSekolahBtn").addEventListener("click", () => {
+      updateLogoSekolahPreview("");
+    });
 
-      const ekskulList = AppState.data.ekskul.filter(e =>
-        String(e.siswa_id) === String(siswa.id) &&
-        resolveRecordPeriode(e) === periodeKey
-      );
-      const ekskulSource = ekskulList.length > 0
-        ? ekskulList
-        : AppState.data.ekskul.filter(e => String(e.siswa_id) === String(siswa.id));
+    document.getElementById("addKelasMasterBtn").addEventListener("click", () => {
+      const inp = document.getElementById("newKelasInput");
+      const val = String(inp.value || "").trim();
+      if (!val) return;
+      val.split(",").map(x => x.trim()).filter(Boolean).forEach(k => {
+        if (!AppState.masterKelasDraft.includes(k)) {
+          AppState.masterKelasDraft.push(k);
+        }
+      });
+      inp.value = "";
+      renderMasterKelasTags();
+      populateKelasDropdowns();
+    });
 
-      const prestasiList = (AppState.data.prestasi || []).filter(p =>
-        String(p.siswa_id) === String(siswa.id) &&
-        (!p.periode_rapor || resolveRecordPeriode(p) === periodeKey)
-      );
+    document.getElementById("newKelasInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        document.getElementById("addKelasMasterBtn").click();
+      }
+    });
 
-      const rowsIntra = mapelSorted.map((m, idx) => {
-        const val = AppState.data.nilai_intra.find(n =>
-          String(n.siswa_id) === String(siswa.id) &&
-          String(n.kode_mapel) === String(m.kode_mapel) &&
-          String(n.tahun_ajaran) === String(ta) &&
-          resolveRecordPeriode(n) === periodeKey
-        ) || {};
-        const desc = `${val.deskripsi_tinggi || ""} ${val.deskripsi_rendah || ""}`.trim() || "-";
-        return `
-          <tr>
-            <td class="text-center top-align">${idx + 1}</td>
-            <td class="top-align">${m.nama_mapel}</td>
-            <td class="text-center top-align font-semibold">${val.nilai_akhir !== undefined && val.nilai_akhir !== "" ? val.nilai_akhir : "-"}</td>
-            <td class="top-align">${desc}</td>
-          </tr>
-        `;
-      }).join("");
+    document.getElementById("sekolahForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      renderMasterKelasTags();
+      const cutoffPeriode = getCheckedPeriodeCutoffFromForm();
+      const periodeHidden = document.getElementById("periodeAktifHidden");
+      if (periodeHidden) periodeHidden.value = cutoffPeriode;
 
-      const intraSectionHtml = `
-        <div class="mb-5">
-          <p class="font-bold mb-1" style="font-size: 12pt;">A. NILAI INTRAKURIKULER</p>
-          <table class="rapor-table">
-            <thead>
-              <tr>
-                <th class="w-12">No</th>
-                <th class="w-48">Muatan Pelajaran</th>
-                <th class="w-24">Nilai Akhir</th>
-                <th>Capaian Kompetensi</th>
-              </tr>
-            </thead>
-            <tbody>${rowsIntra}</tbody>
-          </table>
-        </div>
-      `;
+      const obj = Object.fromEntries(new FormData(e.target).entries());
+      obj.daftar_kelas = AppState.masterKelasDraft.join(", ");
+      obj.logo_sekolah = document.getElementById("logoSekolahData").value || "";
+      obj.periode_aktif = cutoffPeriode;
 
-      const rowsKoku = kokuSource.map((k, idx) => `
-        <tr>
-          <td class="text-center top-align">${idx + 1}</td>
-          <td class="top-align">${k.dimensi || "-"}</td>
-          <td class="text-center top-align font-semibold">${k.nilai_kokurikuler || k.predikat || "-"}</td>
-          <td class="top-align">${k.keterangan || "-"}</td>
-        </tr>
-      `).join("") || `<tr><td class="text-center">-</td><td>-</td><td class="text-center">-</td><td>-</td></tr>`;
+      try {
+        setLoading(true, "Menyimpan identitas sekolah & pengaturan rapor...");
+        await apiPost({ action: "saveSekolah", data: obj });
+        AppState.data.sekolah = { ...(AppState.data.sekolah || {}), ...obj };
+        syncPeriodeCheckboxGroupUI(cutoffPeriode);
+        await syncAllData(false);
+        showAlert("success", "Tersimpan", "Identitas sekolah dan pengaturan rapor berhasil disimpan.");
+      } catch (err) {
+        showAlert("error", "Gagal Simpan", err.message);
+      } finally {
+        setLoading(false);
+      }
+    });
 
-      const rowsEkskul = ekskulSource.map((e, idx) => `
-        <tr>
-          <td class="text-center top-align">${idx + 1}</td>
-          <td class="top-align">${e.nama_ekskul || "-"}</td>
-          <td class="text-center top-align font-semibold">${e.predikat || "-"}</td>
-          <td class="top-align">${e.keterangan || "-"}</td>
-        </tr>
-      `).join("") || `<tr><td class="text-center">-</td><td>-</td><td class="text-center">-</td><td>-</td></tr>`;
+    document.getElementById("siswaForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const obj = Object.fromEntries(new FormData(form).entries());
+      const isIbkChecked = !!document.getElementById("siswaIsIbkCheckbox")?.checked;
+      obj.is_ibk = isIbkChecked ? "1" : "0";
+      obj.ibk = isIbkChecked ? "IBK" : "";
 
-      const rowsPrestasi = prestasiList.map((p, idx) => `
-        <tr>
-          <td class="text-center">${idx + 1}</td>
-          <td>${p.nama_prestasi || "-"}</td>
-          <td>${p.keterangan || "-"}</td>
-        </tr>
-      `).join("") || `<tr><td class="text-center">1</td><td>-</td><td>-</td></tr>`;
+      try {
+        setLoading(true, "Menyimpan data siswa...");
+        await apiPost({ action: "upsert", sheet: "Siswa", data: obj });
+        form.reset();
+        form.elements.id.value = "";
+        if (document.getElementById("siswaIsIbkCheckbox")) {
+          document.getElementById("siswaIsIbkCheckbox").checked = false;
+        }
+        await syncAllData(false);
+        showAlert("success", "Tersimpan", "Data siswa berhasil disimpan.");
+      } catch (err) {
+        showAlert("error", "Gagal Simpan", err.message);
+      } finally {
+        setLoading(false);
+      }
+    });
 
-      return `
-        <div style="font-size: 12pt;">
-          ${header}
-          ${intraSectionHtml}
+    document.getElementById("resetSiswaFormBtn").addEventListener("click", () => {
+      const form = document.getElementById("siswaForm");
+      form.reset();
+      form.elements.id.value = "";
+      if (document.getElementById("siswaIsIbkCheckbox")) {
+        document.getElementById("siswaIsIbkCheckbox").checked = false;
+      }
+    });
 
-          <div class="mb-5 avoid-break">
-            <p class="font-bold mb-1" style="font-size: 12pt;">B. KOKURIKULER</p>
-            <table class="rapor-table">
-              <thead>
-                <tr>
-                  <th class="w-12">No</th>
-                  <th class="w-48">Dimensi</th>
-                  <th class="w-28">Nilai</th>
-                  <th>Keterangan</th>
-                </tr>
-              </thead>
-              <tbody>${rowsKoku}</tbody>
-            </table>
-          </div>
+    document.getElementById("searchSiswa").addEventListener("input", renderSiswaTable);
+    document.getElementById("filterKelasSiswa").addEventListener("change", renderSiswaTable);
 
-          <div class="mb-5 avoid-break">
-            <p class="font-bold mb-1" style="font-size: 12pt;">C. EKSTRAKURIKULER</p>
-            <table class="rapor-table">
-              <thead>
-                <tr>
-                  <th class="w-12">No</th>
-                  <th class="w-48">Ekstrakurikuler</th>
-                  <th class="w-28">Predikat</th>
-                  <th>Keterangan</th>
-                </tr>
-              </thead>
-              <tbody>${rowsEkskul}</tbody>
-            </table>
-          </div>
+    document.getElementById("downloadTemplateSiswaBtn").addEventListener("click", () => {
+      const sample = [
+        { nis: "2026001", nisn: "0123456789", nama_lengkap: "Ahmad Fauzi", jk: "L", kelas: "7A", is_ibk: "Tidak" },
+        { nis: "2026002", nisn: "0123456790", nama_lengkap: "Aisyah Putri", jk: "P", kelas: "7A", is_ibk: "IBK" }
+      ];
+      const ws = XLSX.utils.json_to_sheet(sample);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Template_Siswa");
+      XLSX.writeFile(wb, "Template_Data_Siswa_SMP.xlsx");
+    });
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5 avoid-break">
-            <div>
-              <p class="font-bold mb-1" style="font-size: 12pt;">D. PRESTASI</p>
-              <table class="rapor-table">
-                <thead>
-                  <tr>
-                    <th class="w-12">No</th>
-                    <th>Prestasi</th>
-                    <th>Keterangan</th>
-                  </tr>
-                </thead>
-                <tbody>${rowsPrestasi}</tbody>
-              </table>
-            </div>
+    document.getElementById("importExcelSiswaInput").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        setLoading(true, "Membaca file Excel siswa...");
+        const rows = await readExcelRows(file);
+        const records = rows.map(r => {
+          const rawIbk = r.is_ibk ?? r.ibk ?? r.status_ibk ?? r.IBK ?? "";
+          const ibkFlag = isSiswaIbk({ is_ibk: rawIbk });
+          return {
+            nis: String(r.nis || r.NIS || "").trim(),
+            nisn: String(r.nisn || r.NISN || "").trim(),
+            nama_lengkap: String(r.nama_lengkap || r.nama || r.Nama || "").trim(),
+            jk: String(r.jk || r.JK || "L").trim(),
+            kelas: String(r.kelas || r.Kelas || "").trim(),
+            fase: "Fase D",
+            is_ibk: ibkFlag ? "1" : "0",
+            ibk: ibkFlag ? "IBK" : ""
+          };
+        }).filter(r => r.nama_lengkap);
 
-            <div>
-              <p class="font-bold mb-1" style="font-size: 12pt;">E. TINGGI DAN BERAT BADAN</p>
-              <table class="rapor-table">
-                <thead>
-                  <tr>
-                    <th class="w-12">No</th>
-                    <th>Aspek</th>
-                    <th class="w-32">Semester ${sem === "Genap" ? "2" : "1"}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr><td class="text-center">1</td><td>Tinggi Badan</td><td class="text-center">${abs.tinggi_badan || "-"}</td></tr>
-                  <tr><td class="text-center">2</td><td>Berat Badan</td><td class="text-center">${abs.berat_badan || "-"}</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
+        if (!records.length) throw new Error("Tidak ada baris valid pada file Excel.");
+        setLoading(true, "Mengimpor data siswa...");
+        await apiPost({ action: "bulkUpsert", sheet: "Siswa", records, keyField: "nisn" });
+        await syncAllData(false);
+        showAlert("success", "Import Berhasil", `${records.length} data siswa berhasil diimpor.`);
+      } catch (err) {
+        showAlert("error", "Import Gagal", err.message);
+      } finally {
+        e.target.value = "";
+        setLoading(false);
+      }
+    });
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5 avoid-break">
-            <div>
-              <p class="font-bold mb-1" style="font-size: 12pt;">F. KESEHATAN</p>
-              <table class="rapor-table">
-                <thead>
-                  <tr>
-                    <th class="w-12">No</th>
-                    <th>Aspek</th>
-                    <th class="w-36">Keterangan</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr><td class="text-center">1</td><td>Pendengaran</td><td class="text-center">${abs.kesehatan_pendengaran || "-"}</td></tr>
-                  <tr><td class="text-center">2</td><td>Penglihatan</td><td class="text-center">${abs.kesehatan_penglihatan || "-"}</td></tr>
-                  <tr><td class="text-center">3</td><td>Gigi</td><td class="text-center">${abs.kesehatan_gigi || "-"}</td></tr>
-                  <tr><td class="text-center">4</td><td>Lainnya</td><td class="text-center">${abs.kondisi_fisik || "-"}</td></tr>
-                </tbody>
-              </table>
-            </div>
+    document.getElementById("mapelForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      ensureMapelFormLayout();
+      const form = e.target;
+      const obj = Object.fromEntries(new FormData(form).entries());
 
-            <div>
-              <p class="font-bold mb-1" style="font-size: 12pt;">G. KETIDAKHADIRAN</p>
-              <table class="rapor-table">
-                <thead>
-                  <tr>
-                    <th class="w-12">No</th>
-                    <th>Alasan</th>
-                    <th class="w-28">Jumlah</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr><td class="text-center">1</td><td>Sakit</td><td class="text-center">${abs.sakit ?? 0} Hari</td></tr>
-                  <tr><td class="text-center">2</td><td>Izin</td><td class="text-center">${abs.izin ?? 0} Hari</td></tr>
-                  <tr><td class="text-center">3</td><td>Tanpa Keterangan</td><td class="text-center">${abs.alpa ?? 0} Hari</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
+      const k7 = Number(obj.kktp_kls_7 !== "" && obj.kktp_kls_7 !== undefined ? obj.kktp_kls_7 : (obj.kktp || 80));
+      const k8 = Number(obj.kktp_kls_8 !== "" && obj.kktp_kls_8 !== undefined ? obj.kktp_kls_8 : (obj.kktp || 80));
+      const k9 = Number(obj.kktp_kls_9 !== "" && obj.kktp_kls_9 !== undefined ? obj.kktp_kls_9 : (obj.kktp || 80));
+      const kIbk = Number(obj.kktp_ibk !== "" && obj.kktp_ibk !== undefined ? obj.kktp_ibk : Math.max(50, k7 - 15));
 
-          <div class="mb-5 avoid-break">
-            <p class="font-bold mb-1" style="font-size: 12pt;">H. KEPRIBADIAN</p>
-            <table class="rapor-table max-w-lg mb-2">
-              <thead>
-                <tr>
-                  <th class="w-12">No</th>
-                  <th>Aspek</th>
-                  <th class="w-24">Predikat</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td class="text-center">1</td><td>Kepribadian</td><td class="text-center">${formatPredikatHuruf(abs.kepribadian_sikap)}</td></tr>
-                <tr><td class="text-center">2</td><td>Kerajinan</td><td class="text-center">${formatPredikatHuruf(abs.kepribadian_kerajinan)}</td></tr>
-                <tr><td class="text-center">3</td><td>Kerapihan</td><td class="text-center">${formatPredikatHuruf(abs.kepribadian_kerapian)}</td></tr>
-                <tr><td class="text-center">4</td><td>Kebersihan</td><td class="text-center">${formatPredikatHuruf(abs.kepribadian_akhlak)}</td></tr>
-              </tbody>
-            </table>
-            <div class="text-left" style="font-size: 12pt;">
-              <p class="font-semibold">Catatan :</p>
-              <p>A = Sangat Baik, B = Baik, C = Cukup, D = Perlu Bimbingan</p>
-            </div>
-          </div>
+      obj.kktp_kls_7 = isNaN(k7) ? 80 : k7;
+      obj.kktp_kls_8 = isNaN(k8) ? 80 : k8;
+      obj.kktp_kls_9 = isNaN(k9) ? 80 : k9;
+      obj.kktp_ibk = isNaN(kIbk) ? 65 : kIbk;
+      obj.kktp = obj.kktp_kls_7;
+      obj.urutan = Number(obj.urutan || 1);
 
-          <div class="mb-6 avoid-break">
-            <p class="font-bold mb-1" style="font-size: 12pt;">I. CATATAN WALI KELAS</p>
-            <table class="rapor-table">
-              <tbody>
-                <tr>
-                  <td class="p-3">${abs.catatan_walas || "-"}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+      try {
+        setLoading(true, "Menyimpan mata pelajaran & KKTP...");
+        await apiPost({ action: "upsert", sheet: "Mapel", data: obj });
+        resetMapelForm();
+        await syncAllData(false);
+        showAlert("success", "Tersimpan", "Mata pelajaran dan KKTP (Kelas 7, 8, 9 & IBK) berhasil disimpan.");
+      } catch (err) {
+        showAlert("error", "Gagal Simpan", err.message);
+      } finally {
+        setLoading(false);
+      }
+    });
 
-          <div class="grid grid-cols-2 gap-6 mt-6 avoid-break" style="font-size: 12pt;">
-            <div class="text-center">
-              <p>Mengetahui,</p>
-              <p>${kepsekLabel}</p>
-              <div class="h-20"></div>
-              <p class="font-bold underline">${kepsekNama}</p>
-              <p>NIP. ${sek.nip_kepsek || "-"}</p>
-            </div>
-            <div class="text-center">
-              <p>${tempatRapor}, ${tglRapor}</p>
-              <p>Wali Kelas</p>
-              <div class="h-20"></div>
-              <p class="font-bold underline">${walasNama}</p>
-              <p>NIP. ${waliKelas.nip || "-"}</p>
-            </div>
-          </div>
-        </div>
-      `;
-    }
+    document.getElementById("adminRefJenisSelect").addEventListener("change", (e) => {
+      AppState.activeRefJenis = e.target.value;
+      populateAdminRefControls();
+      renderAdminRefTable();
+    });
 
-    function renderRapor(allInClass = false) {
-      const kelas = document.getElementById("cetakKelasSelect").value;
-      const siswaId = document.getElementById("cetakSiswaSelect").value;
-      const periodeKey = AppState.activePeriode || "ASTS_GANJIL";
+    document.getElementById("adminRefFormJenis").addEventListener("change", (e) => {
+      AppState.activeRefJenis = e.target.value;
+      populateAdminRefControls();
+      renderAdminRefTable();
+    });
 
-      syncPeriodeControlsForPage("cetak_rapor", periodeKey);
-      updateSidebarActiveState("cetak_rapor", periodeKey);
+    document.getElementById("adminRefKelasSelect").addEventListener("change", renderAdminRefTable);
+    document.getElementById("adminRefSubKategoriSelect").addEventListener("change", syncAdminRefSubKategoriUI);
+    document.getElementById("downloadTemplateAdminRefBtn").addEventListener("click", downloadTemplateAdminRefPerKelas);
+    document.getElementById("importExcelAdminRefInput").addEventListener("change", handleImportExcelAdminRef);
+
+    document.getElementById("resetAdminRefFormBtn").addEventListener("click", () => {
+      const form = document.getElementById("adminRefForm");
+      form.reset();
+      form.elements.id.value = "";
+      populateAdminRefControls();
+    });
+
+    document.getElementById("adminRefForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const fd = new FormData(form);
+      const jenisKey = fd.get("jenis_data") || AppState.activeRefJenis || "TP_ASAS_DESC";
+      const ctx = getAdminRefContext(jenisKey);
+      const kelas = fd.get("kelas");
+      const subKategori = fd.get("sub_kategori") || "TP";
+      const judulKode = String(fd.get("judul_kode") || "").trim();
+      const deskripsi = String(fd.get("deskripsi") || "").trim();
+      const ta = (AppState.data.sekolah && AppState.data.sekolah.tahun_ajaran) || "2026/2027";
 
       if (!kelas) {
-        if (!allInClass) {
-          document.getElementById("raporPrintArea").innerHTML =
-            `<p class="text-center text-sm text-slate-400 py-12 no-print">Pilih <b>Kelas</b> dan <b>Nama Siswa</b> untuk langsung menampilkan preview rapor.</p>`;
-          return;
-        }
         showAlert("warning", "Pilih Kelas", "Silakan pilih kelas terlebih dahulu.");
         return;
       }
-      if (!getAllowedClassesForWali().includes(kelas)) {
-        showAlert("error", "Akses Ditolak", `Kelas ${kelas} tidak termasuk dalam daftar kelas wali yang diizinkan untuk akun Anda.`);
-        return;
-      }
 
-      let targets = [];
-      if (allInClass) {
-        targets = AppState.data.siswa.filter(s => s.kelas === kelas);
-      } else {
-        if (!siswaId) {
-          document.getElementById("raporPrintArea").innerHTML =
-            `<p class="text-center text-sm text-slate-400 py-12 no-print">Pilih <b>Nama Siswa</b> untuk langsung menampilkan preview rapor.</p>`;
-          return;
-        }
-        const st = AppState.data.siswa.find(s => String(s.id) === String(siswaId));
-        if (st) targets = [st];
-      }
-
-      if (!targets.length) {
-        showAlert("info", "Data Kosong", "Tidak ada data siswa untuk dicetak.");
-        return;
-      }
-
-      document.getElementById("raporPrintArea").innerHTML = targets
-        .map((st, idx) => {
-          const breakClass = (allInClass && idx < targets.length - 1) ? "rapor-page-break pb-6 mb-6" : "";
-          return `<div class="${breakClass}">${buildRaporUtuhHtml(st, periodeKey)}</div>`;
-        })
-        .join("");
-    }
-
-    document.addEventListener("DOMContentLoaded", () => {
-      document.querySelectorAll("[data-group-toggle]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          toggleNavGroup(btn.dataset.groupToggle);
-        });
-      });
-
-      document.querySelectorAll("[data-nav]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          navigateTo(btn.dataset.nav, btn.dataset.periode || null, btn.dataset.refJenis || null);
-        });
-      });
-
-      document.getElementById("openSidebarBtn").addEventListener("click", () => {
-        document.getElementById("sidebar").classList.remove("-translate-x-full");
-        document.getElementById("sidebarBackdrop").classList.remove("hidden");
-      });
-      document.getElementById("closeSidebarBtn").addEventListener("click", () => {
-        document.getElementById("sidebar").classList.add("-translate-x-full");
-        document.getElementById("sidebarBackdrop").classList.add("hidden");
-      });
-      document.getElementById("sidebarBackdrop").addEventListener("click", () => {
-        document.getElementById("sidebar").classList.add("-translate-x-full");
-        document.getElementById("sidebarBackdrop").classList.add("hidden");
-      });
-
-      document.getElementById("refreshDataBtn").addEventListener("click", () => syncAllData(true));
-
-      document.getElementById("loginForm").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const username = document.getElementById("loginUsername").value.trim();
-        const password = document.getElementById("loginPassword").value;
-        try {
-          setLoading(true, "Memeriksa akun...");
-          const res = await apiPost({ action: "login", username, password });
-          AppState.user = res.user;
-          await syncAllData(false);
-          enterApp();
-        } catch (err) {
-          showAlert("error", "Login Gagal", err.message);
-        } finally {
-          setLoading(false);
-        }
-      });
-
-      document.getElementById("logoutBtn").addEventListener("click", () => {
-        AppState.user = null;
-        document.getElementById("loginForm").reset();
-        document.getElementById("appShell").classList.add("hidden");
-        document.getElementById("loginView").classList.remove("hidden");
-      });
-
-      document.querySelectorAll(".periode-aktif-cb").forEach(cb => {
-        cb.addEventListener("change", () => handlePeriodeCheckboxChange(cb));
-      });
-
-      document.getElementById("addKelasMasterBtn").addEventListener("click", () => {
-        const inp = document.getElementById("newKelasInput");
-        const raw = String(inp.value || "").trim();
-        if (!raw) return;
-        raw.split(",").map(part => part.trim()).filter(Boolean).forEach(clsName => {
-          if (!AppState.masterKelasDraft.includes(clsName)) {
-            AppState.masterKelasDraft.push(clsName);
-          }
-        });
-        inp.value = "";
-        renderMasterKelasTags();
-        populateKelasDropdowns();
-      });
-
-      document.getElementById("newKelasInput").addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          document.getElementById("addKelasMasterBtn").click();
-        }
-      });
-
-      document.getElementById("logoSekolahInput").addEventListener("change", async (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        try {
-          setLoading(true, "Memproses & membuat background logo transparan...");
-          const compressedDataUrl = await compressLogoFile(file, 180);
-          updateLogoSekolahPreview(compressedDataUrl);
-        } catch (err) {
-          showAlert("error", "Logo Gagal Diproses", err.message);
-        } finally {
-          e.target.value = "";
-          setLoading(false);
-        }
-      });
-
-      document.getElementById("hapusLogoSekolahBtn").addEventListener("click", () => {
-        updateLogoSekolahPreview("");
-      });
-
-      document.getElementById("sekolahForm").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        renderMasterKelasTags();
-        const pAktif = getCheckedPeriodeCutoffFromForm();
-        syncPeriodeCheckboxGroupUI(pAktif);
-
-        const fd = new FormData(e.target);
-        const record = Object.fromEntries(fd.entries());
-        delete record.periode_aktif_cb;
-
-        const existingSek = AppState.data.sekolah || {};
-        record.id = existingSek.id || "SEK-001";
-        record.periode_aktif = pAktif;
-        record.logo_sekolah = document.getElementById("logoSekolahData")?.value ?? existingSek.logo_sekolah ?? "";
-
-        if (pAktif === "ASTS_GANJIL" || pAktif === "ASAS_GANJIL") {
-          record.semester = "Ganjil";
-          if (pAktif === "ASTS_GANJIL" && record.tanggal_rapor_asts_ganjil) {
-            record.tanggal_rapor = record.tanggal_rapor_asts_ganjil;
-          } else if (pAktif === "ASAS_GANJIL" && record.tanggal_rapor_asas) {
-            record.tanggal_rapor = record.tanggal_rapor_asas;
-          }
-        } else if (pAktif === "ASTS_GENAP" || pAktif === "ASAT_GENAP") {
-          record.semester = "Genap";
-          if (pAktif === "ASTS_GENAP" && record.tanggal_rapor_asts_genap) {
-            record.tanggal_rapor = record.tanggal_rapor_asts_genap;
-          } else if (pAktif === "ASAT_GENAP" && record.tanggal_rapor_asat) {
-            record.tanggal_rapor = record.tanggal_rapor_asat;
-          }
+      try {
+        setLoading(true, `Menyimpan ${ctx.label}...`);
+        if (subKategori === "TP") {
+          const kodeMapel = fd.get("kode_mapel");
+          if (!kodeMapel) throw new Error("Pilih mata pelajaran untuk TP.");
+          await apiPost({
+            action: "upsert",
+            sheet: "TP",
+            data: {
+              id: fd.get("id") || "",
+              kode_mapel: kodeMapel,
+              kelas,
+              kelas_tingkat: kelas,
+              semester: ctx.semester,
+              jenis_asesmen: ctx.jenisAsesmen,
+              kode_tp: judulKode || "Tugas 1",
+              deskripsi_tp: deskripsi
+            }
+          });
+        } else {
+          const jData = subKategori === "KOKURIKULER" ? ctx.kokuJenis : ctx.ekskulJenis;
+          await apiPost({
+            action: "upsert",
+            sheet: "Deskripsi_Rapor",
+            data: {
+              id: fd.get("id") || "",
+              jenis_data: jData,
+              kelas,
+              semester: ctx.semester,
+              tahun_ajaran: ta,
+              judul_kode: judulKode || (subKategori === "KOKURIKULER" ? "Kokurikuler" : "Ekstrakurikuler"),
+              deskripsi
+            }
+          });
         }
 
-        try {
-          setLoading(true, "Menyimpan data sekolah & logo...");
-          await apiPost({ action: "upsert", sheet: "Sekolah", record, keyField: "id" });
-          await syncAllData(false);
-          showAlert("success", "Tersimpan", "Logo, identitas sekolah, periode aktif & tanggal rapor diperbarui.");
-        } catch (err) {
-          showAlert("error", "Gagal Simpan", err.message);
-        } finally {
-          setLoading(false);
-        }
-      });
-
-      document.getElementById("siswaForm").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const fd = new FormData(e.target);
-        const record = Object.fromEntries(fd.entries());
-        try {
-          setLoading(true, "Menyimpan data siswa...");
-          await apiPost({ action: "upsert", sheet: "Siswa", record, keyField: "id" });
-          e.target.reset();
-          e.target.elements.id.value = "";
-          await syncAllData(false);
-          showAlert("success", "Berhasil", "Data siswa disimpan.");
-        } catch (err) {
-          showAlert("error", "Gagal", err.message);
-        } finally {
-          setLoading(false);
-        }
-      });
-
-      document.getElementById("resetSiswaFormBtn").addEventListener("click", () => {
-        const f = document.getElementById("siswaForm");
-        f.reset();
-        f.elements.id.value = "";
-      });
-
-      document.getElementById("filterKelasSiswa").addEventListener("change", renderSiswaTable);
-      document.getElementById("searchSiswa").addEventListener("input", renderSiswaTable);
-
-      document.getElementById("downloadTemplateSiswaBtn").addEventListener("click", () => {
-        const sample = [
-          { nis: "2026001", nisn: "0123456789", nama_lengkap: "Ahmad Fauzi", jk: "L", kelas: "7A" },
-          { nis: "2026002", nisn: "0123456790", nama_lengkap: "Aisyah Putri", jk: "P", kelas: "7A" }
-        ];
-        const ws = XLSX.utils.json_to_sheet(sample);
-        const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, "Template_Siswa");
-        XLSX.writeFile(wb, "Template_Data_Siswa_SMP.xlsx");
-      });
-
-      document.getElementById("importExcelSiswaInput").addEventListener("change", async (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        try {
-          setLoading(true, "Membaca file Excel...");
-          const rows = await readExcelRows(file);
-          const records = rows
-            .filter(r => r.nama_lengkap || r.nama)
-            .map(r => ({
-              nis: String(r.nis || "").trim(),
-              nisn: String(r.nisn || "").trim(),
-              nama_lengkap: String(r.nama_lengkap || r.nama || "").trim(),
-              jk: String(r.jk || "L").trim().toUpperCase(),
-              kelas: String(r.kelas || "7A").trim(),
-              fase: "Fase D"
-            }));
-          if (!records.length) throw new Error("Tidak ada baris valid pada file Excel.");
-          setLoading(true, `Mengimpor ${records.length} siswa...`);
-          await apiPost({ action: "bulkUpsert", sheet: "Siswa", records, keyField: "id" });
-          await syncAllData(false);
-          showAlert("success", "Import Berhasil", `${records.length} data siswa diimpor.`);
-        } catch (err) {
-          showAlert("error", "Import Gagal", err.message);
-        } finally {
-          e.target.value = "";
-          setLoading(false);
-        }
-      });
-
-      document.getElementById("mapelForm").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const fd = new FormData(e.target);
-        const raw = Object.fromEntries(fd.entries());
-
-        const k7 = raw.kktp_kls_7 !== undefined && String(raw.kktp_kls_7).trim() !== ""
-          ? Number(raw.kktp_kls_7)
-          : (Number(raw.kktp) || 80);
-        const k8 = raw.kktp_kls_8 !== undefined && String(raw.kktp_kls_8).trim() !== ""
-          ? Number(raw.kktp_kls_8)
-          : k7;
-        const k9 = raw.kktp_kls_9 !== undefined && String(raw.kktp_kls_9).trim() !== ""
-          ? Number(raw.kktp_kls_9)
-          : k8;
-
-        const record = {
-          id: raw.id && String(raw.id).trim() !== "" ? String(raw.id).trim() : undefined,
-          kode_mapel: String(raw.kode_mapel || "").trim(),
-          nama_mapel: String(raw.nama_mapel || "").trim(),
-          urutan: Number(raw.urutan) || 1,
-          kktp: k7,
-          kktp_kls_7: k7,
-          kktp_kls_8: k8,
-          kktp_kls_9: k9
-        };
-
-        try {
-          setLoading(true, "Menyimpan mata pelajaran & KKTP...");
-          await apiPost({ action: "upsert", sheet: "Mapel", record, keyField: "id" });
-          resetMapelForm();
-          await syncAllData(false);
-          showAlert("success", "Berhasil", "Mata pelajaran & KKTP Kelas 7, 8, dan 9 tersimpan.");
-        } catch (err) {
-          showAlert("error", "Gagal", err.message);
-        } finally {
-          setLoading(false);
-        }
-      });
-
-      document.getElementById("adminRefJenisSelect").addEventListener("change", (e) => {
-        AppState.activeRefJenis = e.target.value;
+        form.reset();
+        form.elements.id.value = "";
         populateAdminRefControls();
-        renderAdminRefTable();
-      });
-      document.getElementById("adminRefKelasSelect").addEventListener("change", renderAdminRefTable);
-      document.getElementById("adminRefSubKategoriSelect").addEventListener("change", syncAdminRefSubKategoriUI);
-      document.getElementById("downloadTemplateAdminRefBtn").addEventListener("click", downloadTemplateAdminRefPerKelas);
-      document.getElementById("importExcelAdminRefInput").addEventListener("change", handleImportExcelAdminRef);
-
-      document.getElementById("resetAdminRefFormBtn").addEventListener("click", () => {
-        const f = document.getElementById("adminRefForm");
-        f.reset();
-        f.elements.id.value = "";
-        f.elements.jenis_data.value = AppState.activeRefJenis;
-        syncAdminRefSubKategoriUI();
-      });
-
-      document.getElementById("adminRefForm").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const fd = new FormData(e.target);
-        const data = Object.fromEntries(fd.entries());
-        const ctx = getAdminRefContext(data.jenis_data || AppState.activeRefJenis);
-        const sub = data.sub_kategori || "TP";
-        const ta = (AppState.data.sekolah && AppState.data.sekolah.tahun_ajaran) || "2026/2027";
-
-        try {
-          setLoading(true, "Menyimpan data TP & Deskripsi...");
-          if (sub === "TP") {
-            const kodeMapel = data.kode_mapel || "UMUM";
-            await apiPost({
-              action: "upsert",
-              sheet: "TP",
-              record: {
-                id: data.id || undefined,
-                kode_mapel: kodeMapel,
-                kelas: data.kelas,
-                kelas_tingkat: data.kelas,
-                semester: ctx.semester,
-                jenis_asesmen: ctx.jenisAsesmen,
-                kode_tp: data.judul_kode,
-                deskripsi_tp: data.deskripsi
-              },
-              keyField: "id"
-            });
-          } else {
-            const jenisData = sub === "KOKURIKULER" ? ctx.kokuJenis : ctx.ekskulJenis;
-            await apiPost({
-              action: "upsert",
-              sheet: "Deskripsi_Rapor",
-              record: {
-                id: data.id || undefined,
-                jenis_data: jenisData,
-                kelas: data.kelas,
-                semester: ctx.semester,
-                tahun_ajaran: ta,
-                judul_kode: data.judul_kode,
-                deskripsi: data.deskripsi
-              },
-              keyField: "id"
-            });
-          }
-          e.target.reset();
-          e.target.elements.id.value = "";
-          e.target.elements.jenis_data.value = ctx.key;
-          syncAdminRefSubKategoriUI();
-          await syncAllData(false);
-          showAlert("success", "Berhasil", "Data tersimpan.");
-        } catch (err) {
-          showAlert("error", "Gagal Simpan", err.message);
-        } finally {
-          setLoading(false);
-        }
-      });
-
-      document.getElementById("guruRoleSelect").addEventListener("change", () => {
-        syncGuruRoleFields(
-          document.getElementById("guruKelasWaliSelect")?.value || "",
-          document.getElementById("guruKelasAmpuInput")?.value || ""
-        );
-      });
-
-      document.getElementById("resetGuruFormBtn").addEventListener("click", resetGuruFormState);
-
-      document.getElementById("guruForm").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        syncGuruKelasAmpuValue();
-        const fd = new FormData(e.target);
-        const record = Object.fromEntries(fd.entries());
-        record.username = String(record.username || "").trim();
-        record.kelas_wali = isWalasRole(record.role) ? String(record.kelas_wali || "").trim() : "";
-        record.kelas_ampu = String(record.kelas_ampu || "").trim();
-
-        if (!record.id && !String(record.password || "").trim()) {
-          showAlert("warning", "Password Wajib", "Isi password untuk akun baru.");
-          return;
-        }
-        if (isWalasRole(record.role) && !record.kelas_wali) {
-          showAlert("warning", "Pilih Kelas Wali", "Pilih kelas wali kelas untuk akun Wali Kelas.");
-          return;
-        }
-
-        try {
-          setLoading(true, "Menyimpan akun guru...");
-          await apiPost({ action: "upsert", sheet: "Users", record, keyField: "id" });
-          resetGuruFormState();
-          await syncAllData(false);
-          showAlert("success", "Berhasil", "Data akun tersimpan.");
-        } catch (err) {
-          showAlert("error", "Gagal Simpan", err.message);
-        } finally {
-          setLoading(false);
-        }
-      });
-
-      document.getElementById("nilaiKelasSelect").addEventListener("change", autoBuildNilaiMatrixIfReady);
-      document.getElementById("nilaiMapelSelect").addEventListener("change", autoBuildNilaiMatrixIfReady);
-      document.getElementById("saveNilaiIntraBtn").addEventListener("click", saveNilaiMatrix);
-      document.getElementById("downloadTemplateIntraBtn").addEventListener("click", downloadTemplateIntraPerKelas);
-      document.getElementById("importExcelIntraInput").addEventListener("change", handleImportExcelIntra);
-
-      document.getElementById("batchKelasSelect").addEventListener("change", () => {
-        populateSiswaSelect("admSiswaSelect");
-        prefillAdmGabunganForm();
-        renderAdmGabunganTable();
-      });
-
-      document.getElementById("admSiswaSelect").addEventListener("change", prefillAdmGabunganForm);
-
-      document.getElementById("admGabunganForm").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const fd = new FormData(e.target);
-        const d = Object.fromEntries(fd.entries());
-        const periodeKey = AppState.activePeriode || "ASTS_GANJIL";
-        const pMeta = getPeriodeMeta(periodeKey);
-        const ta = (AppState.data.sekolah && AppState.data.sekolah.tahun_ajaran) || "2026/2027";
-        const siswaId = d.siswa_id;
-
-        if (!siswaId) {
-          showAlert("warning", "Pilih Siswa", "Pilih siswa terlebih dahulu.");
-          return;
-        }
-
-        const existingAbs = (AppState.data.absensi || []).find(a =>
-          String(a.siswa_id) === String(siswaId) &&
-          String(a.tahun_ajaran) === String(ta) &&
-          resolveRecordPeriode(a) === periodeKey
-        );
-
-        const absRecord = {
-          id: existingAbs ? existingAbs.id : undefined,
-          siswa_id: siswaId,
-          tahun_ajaran: ta,
-          semester: pMeta.semester,
-          periode_rapor: periodeKey,
-          sakit: Number(d.sakit) || 0,
-          izin: Number(d.izin) || 0,
-          alpa: Number(d.alpa) || 0,
-          tinggi_badan: String(d.tinggi_badan || "").trim(),
-          berat_badan: String(d.berat_badan || "").trim(),
-          kesehatan_pendengaran: String(d.kesehatan_pendengaran || "").trim(),
-          kesehatan_penglihatan: String(d.kesehatan_penglihatan || "").trim(),
-          kesehatan_gigi: String(d.kesehatan_gigi || "").trim(),
-          kondisi_fisik: String(d.kondisi_fisik || "").trim(),
-          kepribadian_sikap: String(d.kepribadian_sikap || "A").trim().toUpperCase(),
-          kepribadian_kerajinan: String(d.kepribadian_kerajinan || "A").trim().toUpperCase(),
-          kepribadian_kerapian: String(d.kepribadian_kerapian || "A").trim().toUpperCase(),
-          kepribadian_akhlak: String(d.kepribadian_akhlak || "A").trim().toUpperCase(),
-          catatan_walas: String(d.catatan_walas || "").trim()
-        };
-
-        try {
-          setLoading(true, "Menyimpan data Administrasi...");
-          await apiPost({ action: "upsert", sheet: "Absensi_Catatan", record: absRecord, keyField: "id" });
-
-          const nilaiKoku = String(d.nilai_kokurikuler || "").trim();
-          const dimKoku = String(d.dimensi_kokurikuler || "").trim();
-          const ketKoku = String(d.ket_kokurikuler || "").trim();
-          if (nilaiKoku || dimKoku || ketKoku) {
-            const existingKoku = (AppState.data.kokurikuler || []).find(k =>
-              String(k.siswa_id) === String(siswaId) && resolveRecordPeriode(k) === periodeKey
-            );
-            await apiPost({
-              action: "upsert",
-              sheet: "Kokurikuler",
-              record: {
-                id: existingKoku ? existingKoku.id : undefined,
-                siswa_id: siswaId,
-                tahun_ajaran: ta,
-                semester: pMeta.semester,
-                periode_rapor: periodeKey,
-                nilai_kokurikuler: nilaiKoku,
-                dimensi: dimKoku || "Kokurikuler",
-                keterangan: ketKoku
-              },
-              keyField: "id"
-            });
-          }
-
-          const namaEkskul = String(d.nama_ekskul || "").trim();
-          if (namaEkskul) {
-            const existingEkskul = (AppState.data.ekskul || []).find(ex =>
-              String(ex.siswa_id) === String(siswaId) && resolveRecordPeriode(ex) === periodeKey
-            );
-            await apiPost({
-              action: "upsert",
-              sheet: "Ekskul",
-              record: {
-                id: existingEkskul ? existingEkskul.id : undefined,
-                siswa_id: siswaId,
-                tahun_ajaran: ta,
-                semester: pMeta.semester,
-                periode_rapor: periodeKey,
-                nama_ekskul: namaEkskul,
-                predikat: String(d.predikat_ekskul || "Baik").trim(),
-                keterangan: String(d.ket_ekskul || "").trim()
-              },
-              keyField: "id"
-            });
-          }
-
-          const namaPres = String(d.nama_prestasi || "").trim();
-          if (namaPres) {
-            const existingPres = (AppState.data.prestasi || []).find(pr =>
-              String(pr.siswa_id) === String(siswaId) && (!pr.periode_rapor || resolveRecordPeriode(pr) === periodeKey)
-            );
-            await apiPost({
-              action: "upsert",
-              sheet: "Prestasi",
-              record: {
-                id: existingPres ? existingPres.id : undefined,
-                siswa_id: siswaId,
-                tahun_ajaran: ta,
-                semester: pMeta.semester,
-                periode_rapor: periodeKey,
-                nama_prestasi: namaPres,
-                keterangan: String(d.ket_prestasi || "").trim()
-              },
-              keyField: "id"
-            });
-          }
-
-          await syncAllData(false);
-          showAlert("success", "Berhasil", "Semua data administrasi siswa tersimpan.");
-        } catch (err) {
-          showAlert("error", "Gagal Simpan", err.message);
-        } finally {
-          setLoading(false);
-        }
-      });
-
-      document.getElementById("downloadTemplateAdmGabunganBtn").addEventListener("click", downloadTemplateAdmGabunganPerKelas);
-      document.getElementById("importExcelAdmGabunganInput").addEventListener("change", handleImportExcelAdmGabungan);
-
-      document.getElementById("rekapKelasSelect").addEventListener("change", () => renderRekapKelas(false));
-      document.getElementById("renderRekapKelasBtn").addEventListener("click", () => renderRekapKelas(true));
-      document.getElementById("exportRekapExcelBtn").addEventListener("click", exportRekapKelasToExcel);
-
-      document.getElementById("cetakSiswaSelect").addEventListener("change", () => renderRapor(false));
-      document.getElementById("renderAllKelasRaporBtn").addEventListener("click", () => renderRapor(true));
-      document.getElementById("printRaporBtn").addEventListener("click", () => window.print());
+        await syncAllData(false);
+        showAlert("success", "Tersimpan", "Data referensi rapor berhasil disimpan.");
+      } catch (err) {
+        showAlert("error", "Gagal Simpan", err.message);
+      } finally {
+        setLoading(false);
+      }
     });
+
+    document.getElementById("guruRoleSelect").addEventListener("change", () => {
+      syncGuruRoleFields(
+        document.getElementById("guruKelasWaliSelect")?.value || "",
+        document.getElementById("guruKelasAmpuInput")?.value || ""
+      );
+    });
+
+    document.getElementById("resetGuruFormBtn").addEventListener("click", resetGuruFormState);
+
+    document.getElementById("guruForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      syncGuruKelasAmpuValue();
+      syncGuruMapelValue();
+      const form = e.target;
+      const obj = Object.fromEntries(new FormData(form).entries());
+      const roleVal = obj.role || "Guru";
+
+      if (isWalasRole(roleVal)) {
+        if (!obj.kelas_wali) {
+          showAlert("warning", "Kelas Wali Wajib Diisi", "Pilih Kelas Wali Kelas untuk akun dengan role Wali Kelas.");
+          return;
+        }
+        const ampuSet = new Set(
+          String(obj.kelas_ampu || "")
+            .split(",")
+            .map(x => x.trim())
+            .filter(Boolean)
+        );
+        ampuSet.add(String(obj.kelas_wali).trim());
+        obj.kelas_ampu = [...ampuSet].join(", ");
+      } else {
+        obj.kelas_wali = "";
+      }
+
+      if (!obj.id && !obj.password) {
+        showAlert("warning", "Password Wajib Diisi", "Masukkan password untuk akun baru.");
+        return;
+      }
+
+      try {
+        setLoading(true, "Menyimpan akun guru / wali kelas...");
+        await apiPost({ action: "upsert", sheet: "Users", data: obj });
+        resetGuruFormState();
+        await syncAllData(false);
+        showAlert("success", "Tersimpan", "Akun pengguna berhasil disimpan.");
+      } catch (err) {
+        showAlert("error", "Gagal Simpan", err.message);
+      } finally {
+        setLoading(false);
+      }
+    });
+
+    document.getElementById("nilaiKelasSelect").addEventListener("change", autoBuildNilaiMatrixIfReady);
+    document.getElementById("nilaiMapelSelect").addEventListener("change", autoBuildNilaiMatrixIfReady);
+    document.getElementById("saveNilaiIntraBtn").addEventListener("click", saveNilaiMatrix);
+    document.getElementById("downloadTemplateIntraBtn").addEventListener("click", downloadTemplateIntra);
+    document.getElementById("importExcelIntraInput").addEventListener("change", handleImportExcelIntra);
+
+    document.getElementById("batchKelasSelect").addEventListener("change", () => {
+      populateSiswaSelect("admSiswaSelect");
+      prefillAdmGabunganForm();
+      renderAdmGabunganTable();
+    });
+    document.getElementById("admSiswaSelect").addEventListener("change", prefillAdmGabunganForm);
+    document.getElementById("admGabunganForm").addEventListener("submit", saveAdmGabunganForm);
+    document.getElementById("downloadTemplateAdmGabunganBtn").addEventListener("click", downloadTemplateAdmGabungan);
+    document.getElementById("importExcelAdmGabunganInput").addEventListener("change", handleImportExcelAdmGabungan);
+
+    document.getElementById("renderRekapKelasBtn").addEventListener("click", () => renderRekapKelas(true));
+    document.getElementById("exportRekapExcelBtn").addEventListener("click", exportRekapToExcel);
+
+    document.getElementById("cetakSiswaSelect").addEventListener("change", (e) => {
+      renderSingleRaporById(e.target.value);
+    });
+    document.getElementById("renderAllKelasRaporBtn").addEventListener("click", renderAllKelasRapor);
+    document.getElementById("printRaporBtn").addEventListener("click", () => window.print());
+
+    ensureMapelFormLayout();
+    ensureGuruMapelPickerElements();
+    renderMasterKelasTags();
+    syncGuruRoleFields("", "");
   </script>
 </body>
 </html>
