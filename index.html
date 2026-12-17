@@ -1208,7 +1208,6 @@
       const str = String(rawDate).trim();
       if (!str || str === "-") return null;
 
-      // Format YYYY-MM-DD murni
       const isoDateOnly = str.match(/^(\d{4})-(\d{2})-(\d{2})$/);
       if (isoDateOnly) {
         return {
@@ -1218,7 +1217,6 @@
         };
       }
 
-      // Format ISO timestamp dari Google Sheets (misal 2026-12-19T17:00:00.000Z untuk 20 Des WIB)
       const dt = new Date(str);
       if (!isNaN(dt.getTime())) {
         try {
@@ -1581,6 +1579,133 @@
       hiddenInput.value = checkedVals.join(", ");
     }
 
+    // Menyiapkan wadah checkbox Mata Pelajaran secara otomatis jika belum ada di HTML form guru
+    function ensureGuruMapelPickerElements() {
+      let picker = document.getElementById("guruMapelPicker");
+      let hidden = document.getElementById("guruMapelInput");
+      if (picker && hidden) return { picker, hidden };
+
+      const legacySelect = document.getElementById("guruMapelSelect");
+      if (!legacySelect) return { picker: null, hidden: null };
+
+      const parent = legacySelect.parentElement;
+      hidden = document.createElement("input");
+      hidden.type = "hidden";
+      hidden.name = "mapel_kode";
+      hidden.id = "guruMapelInput";
+
+      picker = document.createElement("div");
+      picker.id = "guruMapelPicker";
+      picker.className = "flex flex-wrap gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50/70";
+
+      legacySelect.replaceWith(picker);
+      if (parent) parent.appendChild(hidden);
+      return { picker, hidden };
+    }
+
+    function renderGuruMapelPicker(selectedRaw = "") {
+      const { picker, hidden } = ensureGuruMapelPickerElements();
+      if (!picker || !hidden) return;
+
+      const sortedMapel = [...(AppState.data.mapel || [])].sort(
+        (a, b) => (Number(a.urutan) || 99) - (Number(b.urutan) || 99)
+      );
+
+      const tokens = String(selectedRaw || "")
+        .split(",")
+        .map(x => x.trim())
+        .filter(Boolean);
+
+      const isAll = tokens.some(t => t.toUpperCase() === "ALL");
+      const selectedCodes = new Set(
+        isAll ? [] : tokens.map(t => t.toUpperCase())
+      );
+
+      const items = [
+        { code: "ALL", label: "ALL (Semua Mapel)", isAllItem: true },
+        ...sortedMapel.map(m => ({
+          code: String(m.kode_mapel || "").trim(),
+          label: `${m.kode_mapel} - ${m.nama_mapel}`,
+          isAllItem: false
+        })).filter(it => it.code)
+      ];
+
+      picker.innerHTML = items.map(it => {
+        const isChecked = it.isAllItem ? isAll : selectedCodes.has(it.code.toUpperCase());
+        const isDisabled = !it.isAllItem && isAll;
+        return `
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-indigo-400 text-xs font-medium text-slate-700 cursor-pointer select-none ${isDisabled ? "opacity-50" : ""}">
+            <input
+              type="checkbox"
+              value="${it.code}"
+              data-mapel-all="${it.isAllItem ? "1" : "0"}"
+              ${isChecked ? "checked" : ""}
+              ${isDisabled ? "disabled" : ""}
+              onchange="handleGuruMapelCheckboxChange(this)"
+              class="rounded text-indigo-600"
+            />
+            <span>${it.label}</span>
+          </label>
+        `;
+      }).join("");
+
+      syncGuruMapelValue();
+    }
+
+    function handleGuruMapelCheckboxChange(changedCb) {
+      const container = document.getElementById("guruMapelPicker");
+      if (!container) return;
+
+      const allCb = container.querySelector('input[type="checkbox"][data-mapel-all="1"]');
+      const itemCbs = Array.from(container.querySelectorAll('input[type="checkbox"][data-mapel-all="0"]'));
+
+      if (changedCb && changedCb.dataset.mapelAll === "1") {
+        if (changedCb.checked) {
+          itemCbs.forEach(cb => {
+            cb.checked = false;
+            cb.disabled = true;
+            cb.closest("label")?.classList.add("opacity-50");
+          });
+        } else {
+          itemCbs.forEach(cb => {
+            cb.disabled = false;
+            cb.closest("label")?.classList.remove("opacity-50");
+          });
+        }
+      } else if (allCb && allCb.checked) {
+        allCb.checked = false;
+        itemCbs.forEach(cb => {
+          cb.disabled = false;
+          cb.closest("label")?.classList.remove("opacity-50");
+        });
+      }
+
+      syncGuruMapelValue();
+    }
+
+    function syncGuruMapelValue() {
+      const container = document.getElementById("guruMapelPicker");
+      const { hidden } = ensureGuruMapelPickerElements();
+      if (!container || !hidden) return;
+
+      const allCb = container.querySelector('input[type="checkbox"][data-mapel-all="1"]');
+      if (allCb && allCb.checked) {
+        hidden.value = "ALL";
+        return;
+      }
+
+      const checkedCodes = Array.from(container.querySelectorAll('input[type="checkbox"][data-mapel-all="0"]:checked'))
+        .map(cb => String(cb.value || "").trim())
+        .filter(Boolean);
+
+      hidden.value = checkedCodes.join(", ");
+    }
+
+    function populateGuruMapelDropdown(selectedRaw = "") {
+      const currentVal = selectedRaw || document.getElementById("guruMapelInput")?.value || "";
+      renderGuruMapelPicker(currentVal);
+    }
+
     function updateLogoSekolahPreview(dataUrl) {
       const cleanUrl = String(dataUrl || "").trim();
       const hiddenInput = document.getElementById("logoSekolahData");
@@ -1606,12 +1731,10 @@
       }
     }
 
-    // Menghapus background putih/terang pada gambar logo secara otomatis & menyimpan sebagai PNG transparan
     function makeImageBackgroundTransparent(ctx, width, height) {
       const imgData = ctx.getImageData(0, 0, width, height);
       const data = imgData.data;
 
-      // Sampel warna background dari 4 sudut gambar
       const corners = [
         [0, 0],
         [width - 1, 0],
@@ -1635,7 +1758,6 @@
         bgB = Math.round((bgB - 255) / bgCount);
       }
 
-      // Hanya hapus piksel apabila background terdeteksi putih / terang (luminance >= 220)
       const bgLum = 0.299 * bgR + 0.587 * bgG + 0.114 * bgB;
       if (bgLum < 220) return;
 
@@ -1662,7 +1784,6 @@
         }
       };
 
-      // Flood-fill dari seluruh tepi luar logo agar bagian putih di dalam objek logo tidak ikut terhapus
       for (let x = 0; x < width; x++) {
         enqueue(x, 0);
         enqueue(x, height - 1);
@@ -1685,7 +1806,6 @@
         enqueue(x, y - 1);
       }
 
-      // Haluskan tepi anti-aliasing di sekitar piksel yang baru ditransparankan
       for (let y = 1; y < height - 1; y++) {
         for (let x = 1; x < width - 1; x++) {
           const idx = y * width + x;
@@ -2078,7 +2198,7 @@
         case "mapel_tp": renderMapelTable(); break;
         case "tp_deskripsi_admin": populateAdminRefControls(); renderAdminRefTable(); break;
         case "manajemen_guru":
-          populateGuruMapelDropdown();
+          populateGuruMapelDropdown(document.getElementById("guruMapelInput")?.value || "");
           syncGuruRoleFields(
             document.getElementById("guruKelasWaliSelect")?.value || "",
             document.getElementById("guruKelasAmpuInput")?.value || ""
@@ -2115,7 +2235,6 @@
       const allSiswa = Array.isArray(siswa) ? siswa : [];
       const allUsers = Array.isArray(users) ? users : [];
       const jumlahWalas = allUsers.filter(u => isWalasRole(u.role)).length;
-      // Wali kelas juga diinkludkan ke jumlah guru di dashboard
       const jumlahGuru = allUsers.filter(u => isGuruMapelRole(u.role) || isWalasRole(u.role)).length;
       const jumlahMapel = (mapel || []).length;
 
@@ -2639,14 +2758,6 @@
       }
     }
 
-    function populateGuruMapelDropdown() {
-      const sel = document.getElementById("guruMapelSelect");
-      if (!sel) return;
-      const options = AppState.data.mapel.map(m => `<option value="${m.kode_mapel}">${m.kode_mapel} - ${m.nama_mapel}</option>`);
-      options.push(`<option value="ALL">ALL (Semua Mapel)</option>`);
-      sel.innerHTML = options.join("");
-    }
-
     function resetGuruFormState() {
       const form = document.getElementById("guruForm");
       if (!form) return;
@@ -2655,6 +2766,7 @@
       form.elements.role.value = "Guru";
       form.elements.password.type = "password";
       form.elements.password.placeholder = "Isi password";
+      renderGuruMapelPicker("");
       syncGuruRoleFields("", "");
     }
 
@@ -2714,7 +2826,7 @@
       form.elements.password.value = "";
       form.elements.password.type = "password";
       form.elements.password.placeholder = "Kosongkan jika tidak diubah";
-      form.elements.mapel_kode.value = found.mapel_kode || "ALL";
+      renderGuruMapelPicker(found.mapel_kode || "");
       syncGuruRoleFields(found.kelas_wali || "", found.kelas_ampu || "");
     }
 <!-- ==================== AKHIR BAGIAN 4 DARI 6 ==================== -->
