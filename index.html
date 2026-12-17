@@ -4263,11 +4263,13 @@
             }
           } catch (_) {}
 
+          const kktpSiswa = getKktpForClass(m, siswa.kelas);
+
           return `
             <tr>
               <td class="text-center">${idx + 1}</td>
               <td>${m.nama_mapel}</td>
-              <td class="text-center">${m.kktp || 80}</td>
+              <td class="text-center">${kktpSiswa}</td>
               <td class="text-center">${harian !== "" ? harian : "-"}</td>
               <td class="text-center">${tugas !== "" ? tugas : "-"}</td>
               <td class="text-center font-semibold">${asts !== "" ? asts : "-"}</td>
@@ -4875,15 +4877,36 @@
 
       document.getElementById("mapelForm").addEventListener("submit", async (e) => {
         e.preventDefault();
-        const record = Object.fromEntries(new FormData(e.target).entries());
-        record.kktp = Number(record.kktp) || 80;
+        const fd = new FormData(e.target);
+        const raw = Object.fromEntries(fd.entries());
+
+        const k7 = raw.kktp_kls_7 !== undefined && String(raw.kktp_kls_7).trim() !== ""
+          ? Number(raw.kktp_kls_7)
+          : (Number(raw.kktp) || 80);
+        const k8 = raw.kktp_kls_8 !== undefined && String(raw.kktp_kls_8).trim() !== ""
+          ? Number(raw.kktp_kls_8)
+          : k7;
+        const k9 = raw.kktp_kls_9 !== undefined && String(raw.kktp_kls_9).trim() !== ""
+          ? Number(raw.kktp_kls_9)
+          : k8;
+
+        const record = {
+          id: raw.id && String(raw.id).trim() !== "" ? String(raw.id).trim() : undefined,
+          kode_mapel: String(raw.kode_mapel || "").trim(),
+          nama_mapel: String(raw.nama_mapel || "").trim(),
+          urutan: Number(raw.urutan) || 1,
+          kktp: k7,
+          kktp_kls_7: k7,
+          kktp_kls_8: k8,
+          kktp_kls_9: k9
+        };
+
         try {
-          setLoading(true, "Menyimpan mata pelajaran...");
+          setLoading(true, "Menyimpan mata pelajaran & KKTP...");
           await apiPost({ action: "upsert", sheet: "Mapel", record, keyField: "id" });
-          e.target.reset();
-          e.target.elements.kktp.value = 80;
+          resetMapelForm();
           await syncAllData(false);
-          showAlert("success", "Berhasil", "Mata pelajaran & KKTP disimpan.");
+          showAlert("success", "Berhasil", "Mata pelajaran & KKTP Kelas 7, 8, dan 9 tersimpan.");
         } catch (err) {
           showAlert("error", "Gagal", err.message);
         } finally {
