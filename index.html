@@ -3830,7 +3830,7 @@
       return periodeKey === "ASTS_GANJIL" ? "Ganjil" : getPeriodeMeta(periodeKey).semester;
     }
 
-    // KOP & IDENTITAS RAPOR A4 (FONT 12pt, 1 SPASI, ANTI-POTONG NAMA KELAS PANJANG)
+    // KOP & IDENTITAS RAPOR A4 (FONT 12pt, 1 SPASI, BLOK KELAS & SEMESTER MENYATU SAAT NAMA KELAS PANJANG)
     function buildRaporHeaderAndIdentitasHtml(siswa, periodeKey) {
       const sek = AppState.data.sekolah || {};
       const ta = sek.tahun_ajaran || "2026/2027";
@@ -3865,10 +3865,16 @@
                   <span class="whitespace-nowrap">: ${siswa.nis || "-"}</span>
                 </div>
               </td>
-              <td class="p-0 align-top">
-                <div class="ml-auto w-fit min-w-[19rem] flex items-start text-left">
-                  <span class="w-32 inline-block shrink-0 whitespace-nowrap">Kelas</span>
-                  <span class="whitespace-nowrap">: ${siswa.kelas || "-"}</span>
+              <td class="p-0 align-top" rowspan="2">
+                <div class="ml-auto w-fit min-w-[19rem] text-left">
+                  <div class="flex items-start">
+                    <span class="w-32 inline-block shrink-0 whitespace-nowrap">Kelas</span>
+                    <span class="whitespace-nowrap">: ${siswa.kelas || "-"}</span>
+                  </div>
+                  <div class="flex items-start">
+                    <span class="w-32 inline-block shrink-0 whitespace-nowrap">Semester</span>
+                    <span class="whitespace-nowrap">: ${semText}</span>
+                  </div>
                 </div>
               </td>
             </tr>
@@ -3877,12 +3883,6 @@
                 <div class="flex items-start">
                   <span class="w-20 inline-block shrink-0 whitespace-nowrap">NISN</span>
                   <span class="whitespace-nowrap">: ${siswa.nisn || "-"}</span>
-                </div>
-              </td>
-              <td class="p-0 align-top">
-                <div class="ml-auto w-fit min-w-[19rem] flex items-start text-left">
-                  <span class="w-32 inline-block shrink-0 whitespace-nowrap">Semester</span>
-                  <span class="whitespace-nowrap">: ${semText}</span>
                 </div>
               </td>
             </tr>
