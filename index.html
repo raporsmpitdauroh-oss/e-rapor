@@ -1431,6 +1431,38 @@
       return n === "admin" || n === "walas";
     }
 
+    // Helper KKTP terpisah untuk Kelas 7, Kelas 8, dan Kelas 9
+    function detectGradeLevel789(kelasName) {
+      const raw = String(kelasName || "").trim().toUpperCase();
+      if (!raw) return null;
+      if (/\b9\b|\bIX\b|^9/.test(raw)) return 9;
+      if (/\b8\b|\bVIII\b|^8/.test(raw)) return 8;
+      if (/\b7\b|\bVII\b|^7/.test(raw)) return 7;
+      return null;
+    }
+
+    function getKktpValuesByMapel(mapelObj) {
+      const m = mapelObj || {};
+      const fallback = Number(m.kktp) || 80;
+      const k7Raw = m.kktp_kls_7 ?? m.kktp_7 ?? m.kktp;
+      const k8Raw = m.kktp_kls_8 ?? m.kktp_8 ?? m.kktp;
+      const k9Raw = m.kktp_kls_9 ?? m.kktp_9 ?? m.kktp;
+      return {
+        kls7: (k7Raw !== undefined && k7Raw !== "" && !isNaN(Number(k7Raw))) ? Number(k7Raw) : fallback,
+        kls8: (k8Raw !== undefined && k8Raw !== "" && !isNaN(Number(k8Raw))) ? Number(k8Raw) : fallback,
+        kls9: (k9Raw !== undefined && k9Raw !== "" && !isNaN(Number(k9Raw))) ? Number(k9Raw) : fallback
+      };
+    }
+
+    function getKktpForClass(mapelObj, kelasName) {
+      const vals = getKktpValuesByMapel(mapelObj);
+      const grade = detectGradeLevel789(kelasName);
+      if (grade === 7) return vals.kls7;
+      if (grade === 8) return vals.kls8;
+      if (grade === 9) return vals.kls9;
+      return (mapelObj && Number(mapelObj.kktp)) || vals.kls7 || 80;
+    }
+
     const AppState = {
       user: null,
       data: {
@@ -2502,6 +2534,9 @@
       form.reset();
       if (form.elements.id) form.elements.id.value = "";
       if (form.elements.kktp) form.elements.kktp.value = 80;
+      if (form.elements.kktp_kls_7) form.elements.kktp_kls_7.value = 80;
+      if (form.elements.kktp_kls_8) form.elements.kktp_kls_8.value = 80;
+      if (form.elements.kktp_kls_9) form.elements.kktp_kls_9.value = 80;
     }
 
     function editMapel(id) {
@@ -2509,28 +2544,49 @@
       if (!found) return;
       const form = document.getElementById("mapelForm");
       if (!form) return;
+
+      const vals = getKktpValuesByMapel(found);
       Array.from(form.elements).forEach(el => {
-        if (el.name && found[el.name] !== undefined) {
+        if (!el.name) return;
+        if (el.name === "kktp_kls_7") {
+          el.value = vals.kls7;
+        } else if (el.name === "kktp_kls_8") {
+          el.value = vals.kls8;
+        } else if (el.name === "kktp_kls_9") {
+          el.value = vals.kls9;
+        } else if (found[el.name] !== undefined) {
           el.value = found[el.name];
         }
       });
+      if (form.elements.kktp && !form.elements.kktp.value) {
+        form.elements.kktp.value = vals.kls7;
+      }
       form.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
     function renderMapelTable() {
       const sorted = [...AppState.data.mapel].sort((a, b) => (Number(a.urutan) || 99) - (Number(b.urutan) || 99));
-      document.getElementById("mapelTableBody").innerHTML = sorted.map(m => `
-        <tr>
-          <td class="p-2">${m.urutan || "-"}</td>
-          <td class="p-2 font-semibold">${m.kode_mapel}</td>
-          <td class="p-2">${m.nama_mapel}</td>
-          <td class="p-2 text-center font-semibold text-indigo-700">${m.kktp || 80}</td>
-          <td class="p-2 text-center space-x-1">
-            <button onclick="editMapel('${m.id}')" class="px-2 py-1 rounded bg-amber-100 text-amber-800 hover:bg-amber-200 cursor-pointer" title="Edit Mapel & KKTP"><i class="fa-solid fa-pen"></i></button>
-            <button onclick="deleteItem('Mapel', '${m.id}')" class="px-2 py-1 rounded bg-rose-100 text-rose-700 hover:bg-rose-200 cursor-pointer" title="Hapus Mapel"><i class="fa-solid fa-trash"></i></button>
-          </td>
-        </tr>
-      `).join("");
+      document.getElementById("mapelTableBody").innerHTML = sorted.map(m => {
+        const vals = getKktpValuesByMapel(m);
+        return `
+          <tr>
+            <td class="p-2">${m.urutan || "-"}</td>
+            <td class="p-2 font-semibold">${m.kode_mapel}</td>
+            <td class="p-2">${m.nama_mapel}</td>
+            <td class="p-2 text-center font-semibold text-indigo-700">
+              <div class="text-[11px] leading-tight">
+                <div>Kls 7: ${vals.kls7}</div>
+                <div>Kls 8: ${vals.kls8}</div>
+                <div>Kls 9: ${vals.kls9}</div>
+              </div>
+            </td>
+            <td class="p-2 text-center space-x-1">
+              <button onclick="editMapel('${m.id}')" class="px-2 py-1 rounded bg-amber-100 text-amber-800 hover:bg-amber-200 cursor-pointer" title="Edit Mapel & KKTP Kelas 7-9"><i class="fa-solid fa-pen"></i></button>
+              <button onclick="deleteItem('Mapel', '${m.id}')" class="px-2 py-1 rounded bg-rose-100 text-rose-700 hover:bg-rose-200 cursor-pointer" title="Hapus Mapel"><i class="fa-solid fa-trash"></i></button>
+            </td>
+          </tr>
+        `;
+      }).join("");
     }
 
     function getAdminRefContext(jenisKey) {
