@@ -3826,17 +3826,22 @@
       const hasLogo = Boolean(sek.logo_sekolah && String(sek.logo_sekolah).trim());
 
       if (periodeMeta.mode === "ASTS") {
-        // ASTS: Kop & Identitas sesuai format NIS / Kelas, NISN / Semester, NAMA
+        // ASTS: Logo di sebelah kiri, judul kop di tengah, identitas NIS/Kelas, NISN/Semester, NAMA
         return `
-          <div class="border-b-2 border-slate-800 pb-3 mb-3 text-center">
-            ${hasLogo ? `
-              <div class="flex justify-center mb-2">
-                <img src="${sek.logo_sekolah}" alt="Logo Sekolah" class="w-16 h-16 object-contain" />
+          <div class="border-b-2 border-slate-800 pb-3 mb-3">
+            <div class="flex items-center gap-3">
+              ${hasLogo ? `
+                <div class="shrink-0">
+                  <img src="${sek.logo_sekolah}" alt="Logo Sekolah" class="w-16 h-16 object-contain" />
+                </div>
+              ` : ""}
+              <div class="flex-1 text-center">
+                <div class="font-bold uppercase leading-snug" style="font-size: 12pt;">LEMBAR HASIL ASESMEN SUMATIF TENGAH SEMESTER</div>
+                <div class="font-bold uppercase leading-snug" style="font-size: 12pt;">${namaSekolah}</div>
+                <div class="font-bold uppercase leading-snug" style="font-size: 12pt;">TAHUN AJARAN ${ta}</div>
               </div>
-            ` : ""}
-            <div class="font-bold uppercase leading-snug" style="font-size: 12pt;">LEMBAR HASIL ASESMEN SUMATIF TENGAH SEMESTER</div>
-            <div class="font-bold uppercase leading-snug" style="font-size: 12pt;">${namaSekolah}</div>
-            <div class="font-bold uppercase leading-snug" style="font-size: 12pt;">TAHUN AJARAN ${ta}</div>
+              ${hasLogo ? `<div class="w-16 shrink-0 hidden sm:block"></div>` : ""}
+            </div>
           </div>
 
           <table class="w-full mb-4" style="font-size: 12pt;">
