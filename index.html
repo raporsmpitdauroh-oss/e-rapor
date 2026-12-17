@@ -30,13 +30,16 @@
     @media print {
       @page {
         size: A4 portrait;
-        margin: 12mm 14mm 14mm 14mm;
+        margin: 10mm 12mm 10mm 12mm;
       }
 
-      body {
+      html, body {
         background: #ffffff !important;
         color: #000000 !important;
         font-size: 12pt !important;
+        line-height: 1.25 !important;
+        margin: 0 !important;
+        padding: 0 !important;
       }
 
       .no-print, #sidebar, #topbar, #loginView, #loadingOverlay {
@@ -59,6 +62,19 @@
         width: 100% !important;
         max-width: 100% !important;
         font-size: 12pt !important;
+        line-height: 1.25 !important;
+      }
+
+      .rapor-sheet .rapor-asts-single {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+
+      .rapor-sheet .rapor-asts-single:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
       }
 
       .rapor-sheet .rapor-table,
@@ -90,12 +106,14 @@
       width: 100%;
       border-collapse: collapse;
       font-size: 12pt;
+      line-height: 1.25;
     }
     .rapor-table th, .rapor-table td {
       border: 1px solid #1e293b;
-      padding: 5px 7px;
+      padding: 3px 6px;
       vertical-align: middle;
       font-size: 12pt;
+      line-height: 1.25;
     }
     .rapor-table td.top-align {
       vertical-align: top;
@@ -3815,7 +3833,7 @@
       return periodeKey === "ASTS_GANJIL" ? "Ganjil" : getPeriodeMeta(periodeKey).semester;
     }
 
-    // KOP & IDENTITAS RAPOR A4 (FONT 12pt)
+    // KOP & IDENTITAS RAPOR A4 (FONT 12pt, 1 SPASI)
     function buildRaporHeaderAndIdentitasHtml(siswa, periodeKey) {
       const sek = AppState.data.sekolah || {};
       const ta = sek.tahun_ajaran || "2026/2027";
@@ -3826,38 +3844,38 @@
       const hasLogo = Boolean(sek.logo_sekolah && String(sek.logo_sekolah).trim());
 
       if (periodeMeta.mode === "ASTS") {
-        // ASTS: Logo di kiri, judul kop di tengah, tanpa garis bawah kop
+        // ASTS: Logo di kiri, judul kop di tengah, tanpa garis bawah kop, 1 spasi
         return `
-          <div class="pb-3 mb-3 flex items-center gap-4">
+          <div class="pb-2 mb-2 flex items-center gap-3" style="line-height: 1.25;">
             ${hasLogo ? `
               <div class="shrink-0">
-                <img src="${sek.logo_sekolah}" alt="Logo Sekolah" class="w-16 h-16 object-contain" />
+                <img src="${sek.logo_sekolah}" alt="Logo Sekolah" class="w-14 h-14 object-contain" />
               </div>
             ` : ""}
             <div class="flex-1 text-center">
-              <div class="font-bold uppercase leading-snug" style="font-size: 12pt;">LEMBAR HASIL ASESMEN SUMATIF TENGAH SEMESTER</div>
-              <div class="font-bold uppercase leading-snug" style="font-size: 12pt;">${namaSekolah}</div>
-              <div class="font-bold uppercase leading-snug" style="font-size: 12pt;">TAHUN AJARAN ${ta}</div>
+              <div class="font-bold uppercase" style="font-size: 12pt; line-height: 1.25;">LEMBAR HASIL ASESMEN SUMATIF TENGAH SEMESTER</div>
+              <div class="font-bold uppercase" style="font-size: 12pt; line-height: 1.25;">${namaSekolah}</div>
+              <div class="font-bold uppercase" style="font-size: 12pt; line-height: 1.25;">TAHUN AJARAN ${ta}</div>
             </div>
-            ${hasLogo ? `<div class="w-16 shrink-0 hidden sm:block"></div>` : ""}
+            ${hasLogo ? `<div class="w-14 shrink-0 hidden sm:block"></div>` : ""}
           </div>
 
-          <table class="w-full mb-4" style="font-size: 12pt;">
+          <table class="w-full mb-2.5" style="font-size: 12pt; line-height: 1.25;">
             <tr>
-              <td class="py-0.5 w-24">NIS</td>
-              <td class="py-0.5">: ${siswa.nis || "-"}</td>
-              <td class="py-0.5 w-28">Kelas</td>
-              <td class="py-0.5">: ${siswa.kelas || "-"}</td>
+              <td class="py-0 w-24">NIS</td>
+              <td class="py-0">: ${siswa.nis || "-"}</td>
+              <td class="py-0 w-28">Kelas</td>
+              <td class="py-0">: ${siswa.kelas || "-"}</td>
             </tr>
             <tr>
-              <td class="py-0.5">NISN</td>
-              <td class="py-0.5">: ${siswa.nisn || "-"}</td>
-              <td class="py-0.5">Semester</td>
-              <td class="py-0.5">: ${semText}</td>
+              <td class="py-0">NISN</td>
+              <td class="py-0">: ${siswa.nisn || "-"}</td>
+              <td class="py-0">Semester</td>
+              <td class="py-0">: ${semText}</td>
             </tr>
             <tr>
-              <td class="py-0.5">NAMA</td>
-              <td colspan="3" class="py-0.5 font-bold">: ${siswa.nama_lengkap || "-"}</td>
+              <td class="py-0">NAMA</td>
+              <td colspan="3" class="py-0 font-bold">: ${siswa.nama_lengkap || "-"}</td>
             </tr>
           </table>
         `;
@@ -3965,37 +3983,37 @@
         }).join("");
 
         return `
-          <div style="font-size: 12pt;">
+          <div class="rapor-asts-single" style="font-size: 12pt; line-height: 1.25;">
             ${header}
-            <div class="mb-5">
-              <p class="font-bold mb-1" style="font-size: 12pt;">A. NILAI INTRAKURIKULER</p>
+            <div class="mb-2.5">
+              <p class="font-bold mb-1" style="font-size: 12pt; line-height: 1.25;">A. NILAI INTRAKURIKULER</p>
               <table class="rapor-table">
                 <thead>
                   <tr>
-                    <th rowspan="2" class="w-12">No</th>
+                    <th rowspan="2" class="w-10">No</th>
                     <th rowspan="2">Mata Pelajaran</th>
-                    <th rowspan="2" class="w-20">KKTP</th>
+                    <th rowspan="2" class="w-16">KKTP</th>
                     <th colspan="3">Nilai</th>
                   </tr>
                   <tr>
-                    <th class="w-20">Harian</th>
-                    <th class="w-20">Tugas</th>
-                    <th class="w-20">ASTS</th>
+                    <th class="w-16">Harian</th>
+                    <th class="w-16">Tugas</th>
+                    <th class="w-16">ASTS</th>
                   </tr>
                 </thead>
                 <tbody>${rowsMapel}</tbody>
               </table>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 avoid-break">
+            <div class="grid grid-cols-2 gap-4 mb-2 avoid-break" style="line-height: 1.25;">
               <div>
-                <p class="font-bold mb-1" style="font-size: 12pt;">B. KETIDAKHADIRAN</p>
+                <p class="font-bold mb-1" style="font-size: 12pt; line-height: 1.25;">B. KETIDAKHADIRAN</p>
                 <table class="rapor-table">
                   <thead>
                     <tr>
-                      <th class="w-12">No</th>
+                      <th class="w-10">No</th>
                       <th>Alasan</th>
-                      <th class="w-28">Jumlah</th>
+                      <th class="w-24">Jumlah</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -4007,13 +4025,13 @@
               </div>
 
               <div>
-                <p class="font-bold mb-1" style="font-size: 12pt;">C. KEPRIBADIAN</p>
-                <table class="rapor-table mb-2">
+                <p class="font-bold mb-1" style="font-size: 12pt; line-height: 1.25;">C. KEPRIBADIAN</p>
+                <table class="rapor-table">
                   <thead>
                     <tr>
-                      <th class="w-12">No</th>
+                      <th class="w-10">No</th>
                       <th>Aspek</th>
-                      <th class="w-24">Predikat</th>
+                      <th class="w-20">Predikat</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -4026,34 +4044,43 @@
               </div>
             </div>
 
-            <div class="mb-6 text-left avoid-break" style="font-size: 12pt;">
+            <div class="mb-3 text-left avoid-break" style="font-size: 12pt; line-height: 1.25;">
               <p class="font-semibold">Catatan :</p>
               <p>A = Sangat Baik, B = Baik, C = Cukup, D = Perlu Bimbingan</p>
             </div>
 
-            <div class="grid grid-cols-2 gap-6 mt-8 avoid-break" style="font-size: 12pt;">
-              <div class="text-left">
-                <p class="font-bold">Mengetahui,</p>
-                <p>${kepsekLabel}</p>
-                <div class="h-20"></div>
-                <p class="font-bold">(${kepsekNama})</p>
-                <p>NIP. ${sek.nip_kepsek || "-"}</p>
+            <div class="grid grid-cols-2 gap-6 mt-2 avoid-break" style="font-size: 12pt; line-height: 1.25;">
+              <div class="text-left flex flex-col justify-between">
+                <div>
+                  <p class="font-bold">Mengetahui,</p>
+                  <p>${kepsekLabel}</p>
+                  <p class="invisible">Wali Kelas</p>
+                </div>
+                <div>
+                  <div class="h-14"></div>
+                  <p class="font-bold">(${kepsekNama})</p>
+                  <p>NIP. ${sek.nip_kepsek || "-"}</p>
+                </div>
               </div>
-              <div class="text-left">
-                <table class="w-full" style="font-size: 12pt;">
-                  <tr>
-                    <td class="py-0.5 w-36 align-top">Diberikan di</td>
-                    <td class="py-0.5 align-top">: ${tempatRapor}</td>
-                  </tr>
-                  <tr>
-                    <td class="py-0.5 align-top">Pada Tanggal</td>
-                    <td class="py-0.5 align-top">: ${tglRapor}</td>
-                  </tr>
-                </table>
-                <p class="mt-0.5">Wali Kelas</p>
-                <div class="h-20"></div>
-                <p class="font-bold">(${walasNama})</p>
-                <p>NIP. ${waliKelas.nip || "-"}</p>
+              <div class="text-left flex flex-col justify-between">
+                <div>
+                  <table class="w-full" style="font-size: 12pt; line-height: 1.25;">
+                    <tr>
+                      <td class="py-0 w-32 align-top">Diberikan di</td>
+                      <td class="py-0 align-top">: ${tempatRapor}</td>
+                    </tr>
+                    <tr>
+                      <td class="py-0 align-top">Pada Tanggal</td>
+                      <td class="py-0 align-top">: ${tglRapor}</td>
+                    </tr>
+                  </table>
+                  <p>Wali Kelas</p>
+                </div>
+                <div>
+                  <div class="h-14"></div>
+                  <p class="font-bold">(${walasNama})</p>
+                  <p>NIP. ${waliKelas.nip || "-"}</p>
+                </div>
               </div>
             </div>
           </div>
