@@ -3841,7 +3841,7 @@
       const hasLogo = Boolean(sek.logo_sekolah && String(sek.logo_sekolah).trim());
 
       if (periodeMeta.mode === "ASTS") {
-        // ASTS: Logo di kiri, judul kop di tengah, tanpa garis bawah kop, blok Kelas & Semester rata kanan
+        // ASTS: Logo di kiri, judul kop di tengah, tanpa garis bawah kop, Kelas & Semester tidak wrap & lebih ke kiri
         return `
           <div class="pb-2 mb-2 flex items-center gap-3" style="line-height: 1.25;">
             ${hasLogo ? `
@@ -3859,27 +3859,27 @@
 
           <table class="w-full mb-2.5" style="font-size: 12pt; line-height: 1.25;">
             <tr>
-              <td class="py-0 w-20 align-top">NIS</td>
+              <td class="py-0 w-20 align-top whitespace-nowrap">NIS</td>
               <td class="py-0 align-top">: ${siswa.nis || "-"}</td>
-              <td class="py-0 w-44 align-top">
-                <div class="flex justify-between">
-                  <span class="w-24 inline-block">Kelas</span>
-                  <span class="flex-1">: ${siswa.kelas || "-"}</span>
+              <td class="py-0 w-56 align-top">
+                <div class="flex items-start justify-end">
+                  <span class="w-24 inline-block shrink-0 whitespace-nowrap">Kelas</span>
+                  <span class="whitespace-nowrap font-normal">: ${siswa.kelas || "-"}</span>
                 </div>
               </td>
             </tr>
             <tr>
-              <td class="py-0 w-20 align-top">NISN</td>
+              <td class="py-0 w-20 align-top whitespace-nowrap">NISN</td>
               <td class="py-0 align-top">: ${siswa.nisn || "-"}</td>
-              <td class="py-0 w-44 align-top">
-                <div class="flex justify-between">
-                  <span class="w-24 inline-block">Semester</span>
-                  <span class="flex-1">: ${semText}</span>
+              <td class="py-0 w-56 align-top">
+                <div class="flex items-start justify-end">
+                  <span class="w-24 inline-block shrink-0 whitespace-nowrap">Semester</span>
+                  <span class="whitespace-nowrap font-normal">: ${semText}</span>
                 </div>
               </td>
             </tr>
             <tr>
-              <td class="py-0 w-20 align-top">NAMA</td>
+              <td class="py-0 w-20 align-top whitespace-nowrap">NAMA</td>
               <td colspan="2" class="py-0 font-bold align-top">: ${siswa.nama_lengkap || "-"}</td>
             </tr>
           </table>
@@ -3902,7 +3902,7 @@
             <td class="py-0.5 w-28">Nama</td>
             <td class="py-0.5 font-bold">: ${siswa.nama_lengkap || "-"}</td>
             <td class="py-0.5 w-32">Kelas</td>
-            <td class="py-0.5">: ${siswa.kelas || "-"}</td>
+            <td class="py-0.5 whitespace-nowrap">: ${siswa.kelas || "-"}</td>
           </tr>
           <tr>
             <td class="py-0.5">NIS/NISN</td>
@@ -3914,13 +3914,13 @@
             <td class="py-0.5">Sekolah</td>
             <td class="py-0.5">: ${namaSekolah}</td>
             <td class="py-0.5">Semester</td>
-            <td class="py-0.5">: ${semText}</td>
+            <td class="py-0.5 whitespace-nowrap">: ${semText}</td>
           </tr>
           <tr>
             <td class="py-0.5 align-top">Alamat</td>
             <td class="py-0.5 align-top">: ${alamatSekolah}</td>
             <td class="py-0.5 align-top">Tahun Ajaran</td>
-            <td class="py-0.5 align-top">: ${ta}</td>
+            <td class="py-0.5 align-top whitespace-nowrap">: ${ta}</td>
           </tr>
         </table>
       `;
@@ -4059,27 +4059,27 @@
               <tr>
                 <td class="p-0 align-top w-1/2 text-left">
                   <p class="font-bold">Mengetahui,</p>
-                  <p>${kepsekLabel}</p>
+                  <p class="whitespace-nowrap">${kepsekLabel}</p>
                 </td>
                 <td class="p-0 align-top w-1/2">
                   <div class="ml-auto w-72 text-left">
-                    <div class="flex"><span class="w-32 inline-block">Diberikan di</span><span>: ${tempatRapor}</span></div>
-                    <div class="flex"><span class="w-32 inline-block">Pada Tanggal</span><span>: ${tglRapor}</span></div>
-                    <p>Wali Kelas</p>
+                    <div class="flex"><span class="w-32 inline-block shrink-0 whitespace-nowrap">Diberikan di</span><span class="whitespace-nowrap">: ${tempatRapor}</span></div>
+                    <div class="flex"><span class="w-32 inline-block shrink-0 whitespace-nowrap">Pada Tanggal</span><span class="whitespace-nowrap">: ${tglRapor}</span></div>
+                    <p class="whitespace-nowrap">Wali Kelas</p>
                   </div>
                 </td>
               </tr>
               <tr>
                 <td class="p-0 align-top w-1/2 text-left">
                   <div class="h-14"></div>
-                  <p class="font-bold">(${kepsekNama})</p>
-                  <p>NIP. ${sek.nip_kepsek || "-"}</p>
+                  <p class="font-bold whitespace-nowrap">(${kepsekNama})</p>
+                  <p class="whitespace-nowrap">NIP. ${sek.nip_kepsek || "-"}</p>
                 </td>
                 <td class="p-0 align-top w-1/2">
                   <div class="ml-auto w-72 text-left">
                     <div class="h-14"></div>
-                    <p class="font-bold">(${walasNama})</p>
-                    <p>NIP. ${waliKelas.nip || "-"}</p>
+                    <p class="font-bold whitespace-nowrap">(${walasNama})</p>
+                    <p class="whitespace-nowrap">NIP. ${waliKelas.nip || "-"}</p>
                   </div>
                 </td>
               </tr>
