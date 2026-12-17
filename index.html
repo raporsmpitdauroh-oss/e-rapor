@@ -3902,15 +3902,29 @@
       const pMeta = getPeriodeMeta(periodeKey);
       const isIbk = isSiswaIbk(student);
       const mapelSorted = [...AppState.data.mapel].sort((a, b) => (Number(a.urutan) || 99) - (Number(b.urutan) || 99));
-      const { abs, eksk } = getStudentAdmSnapshot(student.id, periodeKey);
+      const { abs } = getStudentAdmSnapshot(student.id, periodeKey);
       const logoUrl = (sekolah && sekolah.logo_sekolah) || "";
+      const namaSekolah = sekolah.nama_sekolah || "SMPIT DAUROH";
+      const tahunAjaran = sekolah.tahun_ajaran || "2026/2027";
+      const tempatRapor = sekolah.tempat_rapor || "Tangerang";
 
       const rowsHtml = mapelSorted.map((m, idx) => {
         const rec = getExistingNilaiRecord(student.id, student.kelas, m.kode_mapel, periodeKey);
         const tArr = parseTaskScoresArray(rec);
-        const astsVal = rec && rec.nilai_asts !== undefined && rec.nilai_asts !== "" ? rec.nilai_asts : (rec && rec.nilai_sumatif !== undefined ? rec.nilai_sumatif : "");
-        const computed = computeRowFinalScore(tArr, astsVal, periodeKey);
-        const finalVal = computed !== "" ? computed : (rec && rec.nilai_akhir !== "" && rec.nilai_akhir !== undefined ? rec.nilai_akhir : "-");
+        const validTasks = tArr.filter(v => v !== "" && !isNaN(Number(v))).map(Number);
+
+        const harianVal = (rec && rec.nilai_harian !== undefined && rec.nilai_harian !== "")
+          ? rec.nilai_harian
+          : (validTasks.length ? Math.round(validTasks[0]) : (rec && rec.nilai_formatif !== undefined && rec.nilai_formatif !== "" ? rec.nilai_formatif : "-"));
+
+        const tugasVal = validTasks.length
+          ? Math.round(validTasks.reduce((a, b) => a + b, 0) / validTasks.length)
+          : (rec && rec.nilai_formatif !== undefined && rec.nilai_formatif !== "" ? rec.nilai_formatif : "-");
+
+        const astsVal = (rec && rec.nilai_asts !== undefined && rec.nilai_asts !== "")
+          ? rec.nilai_asts
+          : (rec && rec.nilai_sumatif !== undefined && rec.nilai_sumatif !== "" ? rec.nilai_sumatif : "-");
+
         const kktpVal = getKktpForClass(m, student.kelas, isIbk);
 
         return `
@@ -3918,68 +3932,79 @@
             <td style="text-align:center;">${idx + 1}</td>
             <td>${m.nama_mapel}</td>
             <td style="text-align:center;">${kktpVal}</td>
-            <td style="text-align:center;">${finalVal}</td>
+            <td style="text-align:center;">${harianVal}</td>
+            <td style="text-align:center;">${tugasVal}</td>
+            <td style="text-align:center;">${astsVal}</td>
           </tr>
         `;
       }).join("");
 
-      const ekskText = eksk && eksk.nama_ekskul
-        ? `${eksk.nama_ekskul} (${eksk.predikat || "-"})`
-        : "-";
+      const sakit = abs && Number(abs.sakit) > 0 ? Number(abs.sakit) : "-";
+      const izin = abs && Number(abs.izin) > 0 ? Number(abs.izin) : "-";
+      const alpa = abs && Number(abs.alpa) > 0 ? Number(abs.alpa) : "-";
 
-      const sakit = abs && abs.sakit !== undefined ? abs.sakit : 0;
-      const izin = abs && abs.izin !== undefined ? abs.izin : 0;
-      const alpa = abs && abs.alpa !== undefined ? abs.alpa : 0;
-      const catatan = (abs && abs.catatan_walas) || "-";
-
-      const headerTitle = isIbk
-        ? `LAPORAN HASIL BELAJAR PESERTA DIDIK BERKEBUTUHAN KHUSUS (IBK) - ${pMeta.shortLabel.toUpperCase()}`
-        : `LAPORAN HASIL BELAJAR PESERTA DIDIK - ${pMeta.shortLabel.toUpperCase()}`;
+      const kepSikap = (abs && abs.kepribadian_sikap) || "A";
+      const kepKerajinan = (abs && abs.kepribadian_kerajinan) || "A";
+      const kepKerapian = (abs && abs.kepribadian_kerapian) || "A";
+      const kepKebersihan = (abs && abs.kepribadian_akhlak) || "A";
 
       const ibkBannerHtml = isIbk
-        ? `<div style="margin-bottom:8px;padding:4px 8px;border:1px solid #d97706;background:#fef3c7;font-size:10.5pt;font-weight:700;color:#78350f;text-align:center;">
+        ? `<div style="margin-bottom:6px;padding:3px 8px;border:1px solid #d97706;background:#fef3c7;font-size:10.5pt;font-weight:700;color:#78350f;text-align:center;">
              RAPOR KHUSUS SISWA BERKEBUTUHAN KHUSUS (IBK) • MENGGUNAKAN KKTP KHUSUS IBK
            </div>`
         : "";
 
       return `
         <div class="rapor-asts-single" style="font-size:12pt;line-height:1.25;">
-          <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;border-bottom:2px solid #1e293b;padding-bottom:6px;">
-            ${renderLogoBlock(logoUrl, "left", 52)}
-            <div style="flex:1;text-align:center;">
-              <div style="font-weight:700;font-size:12pt;">${headerTitle}</div>
-              <div style="font-weight:600;font-size:12pt;">${sekolah.nama_sekolah || "SMPIT DAUROH"}</div>
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+            <div style="flex:0 0 auto;">
+              ${renderLogoBlock(logoUrl, "left", 72)}
+            </div>
+            <div style="flex:1;text-align:center;line-height:1.25;">
+              <div style="font-weight:700;font-size:12pt;text-transform:uppercase;">LEMBAR HASIL ASESMEN SUMATIF TENGAH SEMESTER</div>
+              <div style="font-weight:700;font-size:12pt;text-transform:uppercase;">${namaSekolah}</div>
+              <div style="font-weight:700;font-size:12pt;text-transform:uppercase;">TAHUN AJARAN ${tahunAjaran}</div>
             </div>
           </div>
 
           ${ibkBannerHtml}
 
-          <table style="width:100%;border-collapse:collapse;margin-bottom:8px;font-size:12pt;">
+          <table style="width:100%;border-collapse:collapse;margin-bottom:8px;font-size:12pt;line-height:1.25;">
             <tr>
-              <td style="width:18%;padding:2px 4px;">Nama Peserta Didik</td>
-              <td style="width:2%;padding:2px 4px;">:</td>
-              <td style="width:34%;padding:2px 4px;font-weight:700;">${student.nama_lengkap}${isIbk ? " (IBK)" : ""}</td>
-              <td style="width:18%;padding:2px 4px;">Kelas</td>
-              <td style="width:2%;padding:2px 4px;">:</td>
-              <td style="width:26%;padding:2px 4px;">${student.kelas}</td>
+              <td style="width:9%;padding:1px 2px;">NIS</td>
+              <td style="width:2%;padding:1px 2px;">:</td>
+              <td style="width:49%;padding:1px 2px;">${student.nis || "-"}</td>
+              <td style="width:13%;padding:1px 2px;white-space:nowrap;">Kelas</td>
+              <td style="width:2%;padding:1px 2px;">:</td>
+              <td style="width:25%;padding:1px 2px;white-space:nowrap;">${student.kelas || "-"}</td>
             </tr>
             <tr>
-              <td style="padding:2px 4px;">NIS / NISN</td>
-              <td style="padding:2px 4px;">:</td>
-              <td style="padding:2px 4px;">${student.nis} / ${student.nisn}</td>
-              <td style="padding:2px 4px;">Tahun Ajaran</td>
-              <td style="padding:2px 4px;">:</td>
-              <td style="padding:2px 4px;">${sekolah.tahun_ajaran || "-"}</td>
+              <td style="padding:1px 2px;">NISN</td>
+              <td style="padding:1px 2px;">:</td>
+              <td style="padding:1px 2px;">${student.nisn || "-"}</td>
+              <td style="padding:1px 2px;white-space:nowrap;">Semester</td>
+              <td style="padding:1px 2px;">:</td>
+              <td style="padding:1px 2px;white-space:nowrap;">${pMeta.semester}</td>
+            </tr>
+            <tr>
+              <td style="padding:1px 2px;">NAMA</td>
+              <td style="padding:1px 2px;">:</td>
+              <td colspan="4" style="padding:1px 2px;font-weight:700;">${student.nama_lengkap}${isIbk ? " (IBK)" : ""}</td>
             </tr>
           </table>
 
-          <table class="rapor-table" style="margin-bottom:8px;">
+          <table class="rapor-table" style="margin-bottom:14px;">
             <thead>
               <tr>
-                <th style="width:6%;">No</th>
-                <th style="width:54%;">Mata Pelajaran</th>
-                <th style="width:18%;">${isIbk ? "KKTP IBK" : "KKTP"}</th>
-                <th style="width:22%;">Nilai ${pMeta.shortLabel}</th>
+                <th rowspan="2" style="width:6%;">NO</th>
+                <th rowspan="2" style="width:52%;">KOMPONEN</th>
+                <th rowspan="2" style="width:11%;">${isIbk ? "KKTP IBK" : "KKTP"}</th>
+                <th colspan="3" style="width:31%;">NILAI HASIL BELAJAR</th>
+              </tr>
+              <tr>
+                <th style="width:10.33%;">HARIAN</th>
+                <th style="width:10.33%;">TUGAS</th>
+                <th style="width:10.34%;">ASTS</th>
               </tr>
             </thead>
             <tbody>
@@ -3987,37 +4012,120 @@
             </tbody>
           </table>
 
-          <table class="rapor-table" style="margin-bottom:8px;">
+          <table style="width:100%;border-collapse:collapse;margin-bottom:10px;">
             <tr>
-              <th style="width:28%;">Ekstrakurikuler</th>
-              <td style="width:72%;">${ekskText}</td>
-            </tr>
-            <tr>
-              <th>Ketidakhadiran</th>
-              <td>Sakit: ${sakit} hari &nbsp;|&nbsp; Izin: ${izin} hari &nbsp;|&nbsp; Alpa: ${alpa} hari</td>
-            </tr>
-            <tr>
-              <th>Catatan Wali Kelas</th>
-              <td>${catatan}</td>
+              <td style="width:42%;vertical-align:top;padding:0;">
+                <table class="rapor-table">
+                  <thead>
+                    <tr>
+                      <th colspan="3">KETIDAKHADIRAN</th>
+                    </tr>
+                    <tr>
+                      <th style="width:16%;">No</th>
+                      <th style="width:58%;">Alasan</th>
+                      <th style="width:26%;">Jumlah</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td style="text-align:center;">1</td>
+                      <td>Sakit</td>
+                      <td style="text-align:center;">${sakit}</td>
+                    </tr>
+                    <tr>
+                      <td style="text-align:center;">2</td>
+                      <td>Izin</td>
+                      <td style="text-align:center;">${izin}</td>
+                    </tr>
+                    <tr>
+                      <td style="text-align:center;">3</td>
+                      <td>Tanpa Keterangan</td>
+                      <td style="text-align:center;">${alpa}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </td>
+              <td style="width:16%;padding:0;"></td>
+              <td style="width:42%;vertical-align:top;padding:0;">
+                <table class="rapor-table">
+                  <thead>
+                    <tr>
+                      <th colspan="3">KEPRIBADIAN</th>
+                    </tr>
+                    <tr>
+                      <th style="width:16%;">No</th>
+                      <th style="width:58%;">Aspek</th>
+                      <th style="width:26%;">Ket</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td style="text-align:center;">1</td>
+                      <td>Kepribadian</td>
+                      <td style="text-align:center;">${kepSikap}</td>
+                    </tr>
+                    <tr>
+                      <td style="text-align:center;">2</td>
+                      <td>Kerajinan</td>
+                      <td style="text-align:center;">${kepKerajinan}</td>
+                    </tr>
+                    <tr>
+                      <td style="text-align:center;">3</td>
+                      <td>Kerapihan</td>
+                      <td style="text-align:center;">${kepKerapian}</td>
+                    </tr>
+                    <tr>
+                      <td style="text-align:center;">4</td>
+                      <td>Kebersihan</td>
+                      <td style="text-align:center;">${kepKebersihan}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </td>
             </tr>
           </table>
 
-          <table style="width:100%;border-collapse:collapse;margin-top:10px;font-size:12pt;">
+          <div style="margin-top:6px;margin-bottom:8px;font-size:12pt;line-height:1.25;">
+            <div style="font-weight:700;">Catatan:</div>
+            <div>A= Sangat Baik B= Baik C= Cukup D= Perlu Bimbingan</div>
+          </div>
+
+          <table style="width:100%;border-collapse:collapse;margin-top:6px;font-size:12pt;line-height:1.25;">
             <tr>
-              <td style="width:50%;text-align:center;vertical-align:top;padding:4px;">
-                <div>Mengetahui,</div>
-                <div>Kepala Sekolah</div>
-                <div style="height:52px;"></div>
-                <div style="font-weight:700;text-decoration:underline;">${sekolah.kepala_sekolah || "_________________"}</div>
-                <div>NIP. ${sekolah.nip_kepsek || "-"}</div>
+              <td style="width:60%;vertical-align:top;padding:0;"></td>
+              <td style="width:40%;vertical-align:top;padding:0;">
+                <table style="width:100%;border-collapse:collapse;font-size:12pt;line-height:1.25;">
+                  <tr>
+                    <td style="width:36%;padding:0 2px;white-space:nowrap;">Diberikan di</td>
+                    <td style="width:4%;padding:0 2px;">:</td>
+                    <td style="width:60%;padding:0 2px;">${tempatRapor}</td>
+                  </tr>
+                </table>
               </td>
-              <td style="width:50%;text-align:center;vertical-align:top;padding:4px;">
-                <div>${sekolah.tempat_rapor || "Tangerang"}, ${tanggalRapor}</div>
-                <div>Wali Kelas</div>
-                <div style="height:52px;"></div>
-                <div style="font-weight:700;text-decoration:underline;">${waliInfo.nama || "_________________"}</div>
-                <div>NIP. ${waliInfo.nip || "-"}</div>
+            </tr>
+            <tr>
+              <td style="vertical-align:top;padding:0;font-weight:700;">Mengetahui,</td>
+              <td style="vertical-align:top;padding:0;">
+                <table style="width:100%;border-collapse:collapse;font-size:12pt;line-height:1.25;">
+                  <tr>
+                    <td style="width:36%;padding:0 2px;white-space:nowrap;">Pada Tanggal</td>
+                    <td style="width:4%;padding:0 2px;">:</td>
+                    <td style="width:60%;padding:0 2px;">${tanggalRapor}</td>
+                  </tr>
+                </table>
               </td>
+            </tr>
+            <tr>
+              <td style="vertical-align:top;padding:0;">Kepala ${namaSekolah}</td>
+              <td style="vertical-align:top;padding:0;">Wali Kelas</td>
+            </tr>
+            <tr>
+              <td style="height:56px;padding:0;"></td>
+              <td style="height:56px;padding:0;"></td>
+            </tr>
+            <tr>
+              <td style="vertical-align:top;padding:0;font-weight:700;">(${sekolah.kepala_sekolah || "_____________________"})</td>
+              <td style="vertical-align:top;padding:0;font-weight:700;">(${waliInfo.nama || "_____________________"})</td>
             </tr>
           </table>
         </div>
