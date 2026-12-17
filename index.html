@@ -3830,7 +3830,7 @@
       return periodeKey === "ASTS_GANJIL" ? "Ganjil" : getPeriodeMeta(periodeKey).semester;
     }
 
-    // KOP & IDENTITAS RAPOR A4 (FONT 12pt, 1 SPASI, SIMETRIS MARGIN KANAN)
+    // KOP & IDENTITAS RAPOR A4 (FONT 12pt, 1 SPASI, SEJAJAR DENGAN DIBERIKAN DI)
     function buildRaporHeaderAndIdentitasHtml(siswa, periodeKey) {
       const sek = AppState.data.sekolah || {};
       const ta = sek.tahun_ajaran || "2026/2027";
@@ -3841,7 +3841,7 @@
       const hasLogo = Boolean(sek.logo_sekolah && String(sek.logo_sekolah).trim());
 
       if (periodeMeta.mode === "ASTS") {
-        // ASTS: Logo di kiri, judul kop di tengah, tanpa garis bawah kop, Kelas & Semester tidak wrap & lebih ke kiri
+        // ASTS: Logo di kiri, judul kop di tengah, tanpa garis bawah kop, blok kanan sejajar dengan Diberikan di
         return `
           <div class="pb-2 mb-2 flex items-center gap-3" style="line-height: 1.25;">
             ${hasLogo ? `
@@ -3857,30 +3857,42 @@
             ${hasLogo ? `<div class="w-14 shrink-0 hidden sm:block"></div>` : ""}
           </div>
 
-          <table class="w-full mb-2.5" style="font-size: 12pt; line-height: 1.25;">
+          <table class="w-full mb-2.5" style="font-size: 12pt; line-height: 1.25; border-collapse: collapse;">
             <tr>
-              <td class="py-0 w-20 align-top whitespace-nowrap">NIS</td>
-              <td class="py-0 align-top">: ${siswa.nis || "-"}</td>
-              <td class="py-0 w-56 align-top">
-                <div class="flex items-start justify-end">
-                  <span class="w-24 inline-block shrink-0 whitespace-nowrap">Kelas</span>
-                  <span class="whitespace-nowrap font-normal">: ${siswa.kelas || "-"}</span>
+              <td class="p-0 w-1/2 align-top">
+                <div class="flex items-start">
+                  <span class="w-20 inline-block shrink-0 whitespace-nowrap">NIS</span>
+                  <span class="whitespace-nowrap">: ${siswa.nis || "-"}</span>
+                </div>
+              </td>
+              <td class="p-0 w-1/2 align-top">
+                <div class="ml-auto w-72 flex items-start text-left">
+                  <span class="w-32 inline-block shrink-0 whitespace-nowrap">Kelas</span>
+                  <span class="whitespace-nowrap">: ${siswa.kelas || "-"}</span>
                 </div>
               </td>
             </tr>
             <tr>
-              <td class="py-0 w-20 align-top whitespace-nowrap">NISN</td>
-              <td class="py-0 align-top">: ${siswa.nisn || "-"}</td>
-              <td class="py-0 w-56 align-top">
-                <div class="flex items-start justify-end">
-                  <span class="w-24 inline-block shrink-0 whitespace-nowrap">Semester</span>
-                  <span class="whitespace-nowrap font-normal">: ${semText}</span>
+              <td class="p-0 w-1/2 align-top">
+                <div class="flex items-start">
+                  <span class="w-20 inline-block shrink-0 whitespace-nowrap">NISN</span>
+                  <span class="whitespace-nowrap">: ${siswa.nisn || "-"}</span>
+                </div>
+              </td>
+              <td class="p-0 w-1/2 align-top">
+                <div class="ml-auto w-72 flex items-start text-left">
+                  <span class="w-32 inline-block shrink-0 whitespace-nowrap">Semester</span>
+                  <span class="whitespace-nowrap">: ${semText}</span>
                 </div>
               </td>
             </tr>
             <tr>
-              <td class="py-0 w-20 align-top whitespace-nowrap">NAMA</td>
-              <td colspan="2" class="py-0 font-bold align-top">: ${siswa.nama_lengkap || "-"}</td>
+              <td class="p-0 align-top" colspan="2">
+                <div class="flex items-start">
+                  <span class="w-20 inline-block shrink-0 whitespace-nowrap">NAMA</span>
+                  <span class="font-bold whitespace-nowrap">: ${siswa.nama_lengkap || "-"}</span>
+                </div>
+              </td>
             </tr>
           </table>
         `;
