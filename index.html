@@ -1579,11 +1579,13 @@
       hiddenInput.value = checkedVals.join(", ");
     }
 
-    // Menyiapkan wadah checkbox Mata Pelajaran secara otomatis jika belum ada di HTML form guru
     function ensureGuruMapelPickerElements() {
       let picker = document.getElementById("guruMapelPicker");
       let hidden = document.getElementById("guruMapelInput");
-      if (picker && hidden) return { picker, hidden };
+      if (picker && hidden) {
+        picker.className = "flex flex-wrap items-center gap-1.5 p-2 rounded-xl border border-slate-200 bg-slate-50/70";
+        return { picker, hidden };
+      }
 
       const legacySelect = document.getElementById("guruMapelSelect");
       if (!legacySelect) return { picker: null, hidden: null };
@@ -1596,7 +1598,7 @@
 
       picker = document.createElement("div");
       picker.id = "guruMapelPicker";
-      picker.className = "flex flex-wrap gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50/70";
+      picker.className = "flex flex-wrap items-center gap-1.5 p-2 rounded-xl border border-slate-200 bg-slate-50/70";
 
       legacySelect.replaceWith(picker);
       if (parent) parent.appendChild(hidden);
@@ -1630,11 +1632,17 @@
         })).filter(it => it.code)
       ];
 
+      if (items.length === 1) {
+        picker.innerHTML = `<span class="text-xs text-slate-400">Belum ada mata pelajaran. Tambahkan di menu <b>Mapel & KKTP</b>.</span>`;
+        hidden.value = "";
+        return;
+      }
+
       picker.innerHTML = items.map(it => {
         const isChecked = it.isAllItem ? isAll : selectedCodes.has(it.code.toUpperCase());
         const isDisabled = !it.isAllItem && isAll;
         return `
-          <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-indigo-400 text-xs font-medium text-slate-700 cursor-pointer select-none ${isDisabled ? "opacity-50" : ""}">
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-indigo-400 text-xs font-medium text-slate-700 cursor-pointer select-none whitespace-nowrap ${isDisabled ? "opacity-50" : ""}">
             <input
               type="checkbox"
               value="${it.code}"
@@ -2488,6 +2496,27 @@
       }
     }
 
+    function resetMapelForm() {
+      const form = document.getElementById("mapelForm");
+      if (!form) return;
+      form.reset();
+      if (form.elements.id) form.elements.id.value = "";
+      if (form.elements.kktp) form.elements.kktp.value = 80;
+    }
+
+    function editMapel(id) {
+      const found = (AppState.data.mapel || []).find(m => String(m.id) === String(id));
+      if (!found) return;
+      const form = document.getElementById("mapelForm");
+      if (!form) return;
+      Array.from(form.elements).forEach(el => {
+        if (el.name && found[el.name] !== undefined) {
+          el.value = found[el.name];
+        }
+      });
+      form.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
     function renderMapelTable() {
       const sorted = [...AppState.data.mapel].sort((a, b) => (Number(a.urutan) || 99) - (Number(b.urutan) || 99));
       document.getElementById("mapelTableBody").innerHTML = sorted.map(m => `
@@ -2496,8 +2525,9 @@
           <td class="p-2 font-semibold">${m.kode_mapel}</td>
           <td class="p-2">${m.nama_mapel}</td>
           <td class="p-2 text-center font-semibold text-indigo-700">${m.kktp || 80}</td>
-          <td class="p-2 text-center">
-            <button onclick="deleteItem('Mapel', '${m.id}')" class="px-2 py-1 rounded bg-rose-100 text-rose-700 cursor-pointer"><i class="fa-solid fa-trash"></i></button>
+          <td class="p-2 text-center space-x-1">
+            <button onclick="editMapel('${m.id}')" class="px-2 py-1 rounded bg-amber-100 text-amber-800 hover:bg-amber-200 cursor-pointer" title="Edit Mapel & KKTP"><i class="fa-solid fa-pen"></i></button>
+            <button onclick="deleteItem('Mapel', '${m.id}')" class="px-2 py-1 rounded bg-rose-100 text-rose-700 hover:bg-rose-200 cursor-pointer" title="Hapus Mapel"><i class="fa-solid fa-trash"></i></button>
           </td>
         </tr>
       `).join("");
