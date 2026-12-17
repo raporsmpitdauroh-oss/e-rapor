@@ -4029,17 +4029,15 @@
             </div>
 
             <div class="grid grid-cols-2 gap-6 mt-8 avoid-break" style="font-size: 12pt;">
-              <div>
-                <div class="text-center">
-                  <p>Mengetahui,</p>
-                  <p>${kepsekLabel}</p>
-                  <div class="h-20"></div>
-                  <p class="font-bold underline">${kepsekNama}</p>
-                  <p>NIP. ${sek.nip_kepsek || "-"}</p>
-                </div>
+              <div class="text-left">
+                <p class="font-bold">Mengetahui,</p>
+                <p>${kepsekLabel}</p>
+                <div class="h-20"></div>
+                <p class="font-bold">(${kepsekNama})</p>
+                <p>NIP. ${sek.nip_kepsek || "-"}</p>
               </div>
-              <div>
-                <table class="w-full mb-2" style="font-size: 12pt;">
+              <div class="text-left">
+                <table class="w-full" style="font-size: 12pt;">
                   <tr>
                     <td class="py-0.5 w-36 align-top">Diberikan di</td>
                     <td class="py-0.5 align-top">: ${tempatRapor}</td>
@@ -4049,12 +4047,10 @@
                     <td class="py-0.5 align-top">: ${tglRapor}</td>
                   </tr>
                 </table>
-                <div class="text-center mt-2">
-                  <p>Wali Kelas</p>
-                  <div class="h-20"></div>
-                  <p class="font-bold underline">${walasNama}</p>
-                  <p>NIP. ${waliKelas.nip || "-"}</p>
-                </div>
+                <p class="mt-0.5">Wali Kelas</p>
+                <div class="h-20"></div>
+                <p class="font-bold">(${walasNama})</p>
+                <p>NIP. ${waliKelas.nip || "-"}</p>
               </div>
             </div>
           </div>
