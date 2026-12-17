@@ -3830,7 +3830,7 @@
       return periodeKey === "ASTS_GANJIL" ? "Ganjil" : getPeriodeMeta(periodeKey).semester;
     }
 
-    // KOP & IDENTITAS RAPOR A4 (FONT 12pt, 1 SPASI, SEJAJAR DENGAN DIBERIKAN DI)
+    // KOP & IDENTITAS RAPOR A4 (FONT 12pt, 1 SPASI, ANTI-POTONG NAMA KELAS PANJANG)
     function buildRaporHeaderAndIdentitasHtml(siswa, periodeKey) {
       const sek = AppState.data.sekolah || {};
       const ta = sek.tahun_ajaran || "2026/2027";
@@ -3841,7 +3841,7 @@
       const hasLogo = Boolean(sek.logo_sekolah && String(sek.logo_sekolah).trim());
 
       if (periodeMeta.mode === "ASTS") {
-        // ASTS: Logo di kiri, judul kop di tengah, tanpa garis bawah kop, blok kanan sejajar dengan Diberikan di
+        // ASTS: Logo di kiri, judul kop di tengah, tanpa garis bawah kop, blok kanan melebar ke kiri bila kelas panjang
         return `
           <div class="pb-2 mb-2 flex items-center gap-3" style="line-height: 1.25;">
             ${hasLogo ? `
@@ -3859,28 +3859,28 @@
 
           <table class="w-full mb-2.5" style="font-size: 12pt; line-height: 1.25; border-collapse: collapse;">
             <tr>
-              <td class="p-0 w-1/2 align-top">
+              <td class="p-0 align-top">
                 <div class="flex items-start">
                   <span class="w-20 inline-block shrink-0 whitespace-nowrap">NIS</span>
                   <span class="whitespace-nowrap">: ${siswa.nis || "-"}</span>
                 </div>
               </td>
-              <td class="p-0 w-1/2 align-top">
-                <div class="ml-auto w-72 flex items-start text-left">
+              <td class="p-0 align-top">
+                <div class="ml-auto w-fit min-w-[19rem] flex items-start text-left">
                   <span class="w-32 inline-block shrink-0 whitespace-nowrap">Kelas</span>
                   <span class="whitespace-nowrap">: ${siswa.kelas || "-"}</span>
                 </div>
               </td>
             </tr>
             <tr>
-              <td class="p-0 w-1/2 align-top">
+              <td class="p-0 align-top">
                 <div class="flex items-start">
                   <span class="w-20 inline-block shrink-0 whitespace-nowrap">NISN</span>
                   <span class="whitespace-nowrap">: ${siswa.nisn || "-"}</span>
                 </div>
               </td>
-              <td class="p-0 w-1/2 align-top">
-                <div class="ml-auto w-72 flex items-start text-left">
+              <td class="p-0 align-top">
+                <div class="ml-auto w-fit min-w-[19rem] flex items-start text-left">
                   <span class="w-32 inline-block shrink-0 whitespace-nowrap">Semester</span>
                   <span class="whitespace-nowrap">: ${semText}</span>
                 </div>
@@ -4069,12 +4069,12 @@
             <!-- BLOK TANDA TANGAN ASTS: SEJAJAR & SIMETRIS MARGIN KANAN (1 SPASI) -->
             <table class="w-full mt-2 avoid-break" style="font-size: 12pt; line-height: 1.25; border-collapse: collapse;">
               <tr>
-                <td class="p-0 align-top w-1/2 text-left">
+                <td class="p-0 align-top text-left">
                   <p class="font-bold">Mengetahui,</p>
                   <p class="whitespace-nowrap">${kepsekLabel}</p>
                 </td>
-                <td class="p-0 align-top w-1/2">
-                  <div class="ml-auto w-72 text-left">
+                <td class="p-0 align-top">
+                  <div class="ml-auto w-fit min-w-[19rem] text-left">
                     <div class="flex"><span class="w-32 inline-block shrink-0 whitespace-nowrap">Diberikan di</span><span class="whitespace-nowrap">: ${tempatRapor}</span></div>
                     <div class="flex"><span class="w-32 inline-block shrink-0 whitespace-nowrap">Pada Tanggal</span><span class="whitespace-nowrap">: ${tglRapor}</span></div>
                     <p class="whitespace-nowrap">Wali Kelas</p>
@@ -4082,13 +4082,13 @@
                 </td>
               </tr>
               <tr>
-                <td class="p-0 align-top w-1/2 text-left">
+                <td class="p-0 align-top text-left">
                   <div class="h-14"></div>
                   <p class="font-bold whitespace-nowrap">(${kepsekNama})</p>
                   <p class="whitespace-nowrap">NIP. ${sek.nip_kepsek || "-"}</p>
                 </td>
-                <td class="p-0 align-top w-1/2">
-                  <div class="ml-auto w-72 text-left">
+                <td class="p-0 align-top">
+                  <div class="ml-auto w-fit min-w-[19rem] text-left">
                     <div class="h-14"></div>
                     <p class="font-bold whitespace-nowrap">(${walasNama})</p>
                     <p class="whitespace-nowrap">NIP. ${waliKelas.nip || "-"}</p>
