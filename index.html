@@ -883,7 +883,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
               <div>
                 <h3 id="admCardHeading" class="text-base font-bold text-slate-800">Administrasi • Adm ASTS Ganjil</h3>
-                <p class="text-xs text-slate-500 mt-0.5">
+                <p id="admCardSubtitle" class="text-xs text-slate-500 mt-0.5">
                   Kelola Nilai Kokurikuler, Ekstrakurikuler, Prestasi, Tinggi & Berat Badan, Kesehatan, Ketidakhadiran, Kepribadian, dan Catatan Wali Kelas dalam satu form.
                 </p>
               </div>
@@ -903,135 +903,227 @@
 
             <form id="admGabunganForm" class="space-y-5 text-sm">
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                <div class="lg:col-span-2">
+                <div class="lg:col-span-3">
                   <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih Siswa</label>
                   <select id="admSiswaSelect" name="siswa_id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white"></select>
                 </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Nilai Kokurikuler</label>
-                  <input type="text" name="nilai_kokurikuler" placeholder="cth: Baik / 88 / Sangat Baik" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
+
+              <!-- MODE KHUSUS ASTS (GANJIL & GENAP) -->
+              <div id="admAstsSections" class="hidden space-y-5">
+                <div class="space-y-2 pt-2 border-t border-slate-100">
+                  <div class="flex items-center justify-between">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-700">Nilai Hasil Belajar (Harian, Tugas, ASTS)</h4>
+                    <span class="text-[11px] text-slate-500">Kosongkan bila tidak diubah</span>
+                  </div>
+                  <div class="overflow-x-auto rounded-xl border border-slate-200">
+                    <table class="w-full text-left text-xs border-collapse">
+                      <thead>
+                        <tr class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                          <th class="p-2 w-10">No</th>
+                          <th class="p-2">Mata Pelajaran</th>
+                          <th class="p-2 text-center w-28">Harian</th>
+                          <th class="p-2 text-center w-28">Tugas</th>
+                          <th class="p-2 text-center w-28">ASTS</th>
+                        </tr>
+                      </thead>
+                      <tbody id="admAstsNilaiBody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                  </div>
                 </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Dimensi Kokurikuler</label>
-                  <input type="text" name="dimensi_kokurikuler" placeholder="cth: Bergotong Royong" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-                </div>
-                <div class="lg:col-span-2">
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Keterangan Kokurikuler</label>
-                  <input type="text" name="ket_kokurikuler" placeholder="Capaian kokurikuler siswa..." class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-3 border-t border-slate-100">
+                  <div class="space-y-2">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-700">Ketidakhadiran</h4>
+                    <div class="grid grid-cols-3 gap-3">
+                      <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Sakit</label>
+                        <input type="number" name="sakit" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                      </div>
+                      <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Izin</label>
+                        <input type="number" name="izin" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                      </div>
+                      <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Tanpa Keterangan</label>
+                        <input type="number" name="alpa" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="space-y-2">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-700">Kepribadian</h4>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                      <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Kepribadian</label>
+                        <select name="kepribadian_sikap" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                          <option value="A">A</option>
+                          <option value="B">B</option>
+                          <option value="C">C</option>
+                          <option value="D">D</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Kerajinan</label>
+                        <select name="kepribadian_kerajinan" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                          <option value="A">A</option>
+                          <option value="B">B</option>
+                          <option value="C">C</option>
+                          <option value="D">D</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Kerapihan</label>
+                        <select name="kepribadian_kerapian" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                          <option value="A">A</option>
+                          <option value="B">B</option>
+                          <option value="C">C</option>
+                          <option value="D">D</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Kebersihan</label>
+                        <select name="kepribadian_akhlak" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                          <option value="A">A</option>
+                          <option value="B">B</option>
+                          <option value="C">C</option>
+                          <option value="D">D</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-slate-100">
-                <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Ekstrakurikuler</label>
-                  <input type="text" name="nama_ekskul" placeholder="cth: Pramuka" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              <!-- MODE LENGKAP (ASAS & ASAT) -->
+              <div id="admFullSections" class="space-y-5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nilai Kokurikuler</label>
+                    <input type="text" name="nilai_kokurikuler" placeholder="cth: Baik / 88 / Sangat Baik" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Dimensi Kokurikuler</label>
+                    <input type="text" name="dimensi_kokurikuler" placeholder="cth: Bergotong Royong" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Keterangan Kokurikuler</label>
+                    <input type="text" name="ket_kokurikuler" placeholder="Capaian kokurikuler siswa..." class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                  </div>
                 </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Predikat Ekskul</label>
-                  <select name="predikat_ekskul" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
-                    <option value="Sangat Baik">Sangat Baik</option>
-                    <option value="Baik">Baik</option>
-                    <option value="Cukup">Cukup</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Keterangan Ekskul</label>
-                  <input type="text" name="ket_ekskul" placeholder="Keterangan kegiatan ekskul" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-                </div>
-              </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-slate-100">
-                <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Prestasi</label>
-                  <input type="text" name="nama_prestasi" placeholder="Nama / jenis prestasi" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-slate-100">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Ekstrakurikuler</label>
+                    <input type="text" name="nama_ekskul" placeholder="cth: Pramuka" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Predikat Ekskul</label>
+                    <select name="predikat_ekskul" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                      <option value="Sangat Baik">Sangat Baik</option>
+                      <option value="Baik">Baik</option>
+                      <option value="Cukup">Cukup</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Keterangan Ekskul</label>
+                    <input type="text" name="ket_ekskul" placeholder="Keterangan kegiatan ekskul" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                  </div>
                 </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Keterangan Prestasi</label>
-                  <input type="text" name="ket_prestasi" placeholder="Tingkat / kejuaraan" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Tinggi Badan</label>
-                  <input type="text" name="tinggi_badan" placeholder="cth: 145 cm" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Berat Badan</label>
-                  <input type="text" name="berat_badan" placeholder="cth: 38 kg" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-                </div>
-              </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-slate-100">
-                <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Kesehatan Pendengaran</label>
-                  <input type="text" name="kesehatan_pendengaran" placeholder="cth: Normal" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-slate-100">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Prestasi</label>
+                    <input type="text" name="nama_prestasi" placeholder="Nama / jenis prestasi" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Keterangan Prestasi</label>
+                    <input type="text" name="ket_prestasi" placeholder="Tingkat / kejuaraan" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Tinggi Badan</label>
+                    <input type="text" name="tinggi_badan" placeholder="cth: 145 cm" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Berat Badan</label>
+                    <input type="text" name="berat_badan" placeholder="cth: 38 kg" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                  </div>
                 </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Kesehatan Penglihatan</label>
-                  <input type="text" name="kesehatan_penglihatan" placeholder="cth: Normal" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Kesehatan Gigi</label>
-                  <input type="text" name="kesehatan_gigi" placeholder="cth: Baik" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Kesehatan Lainnya</label>
-                  <input type="text" name="kondisi_fisik" placeholder="Kondisi kesehatan lain" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-                </div>
-              </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-7 gap-3 pt-3 border-t border-slate-100">
-                <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Sakit (hari)</label>
-                  <input type="number" name="sakit" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-slate-100">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Kesehatan Pendengaran</label>
+                    <input type="text" name="kesehatan_pendengaran" placeholder="cth: Normal" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Kesehatan Penglihatan</label>
+                    <input type="text" name="kesehatan_penglihatan" placeholder="cth: Normal" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Kesehatan Gigi</label>
+                    <input type="text" name="kesehatan_gigi" placeholder="cth: Baik" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Kesehatan Lainnya</label>
+                    <input type="text" name="kondisi_fisik" placeholder="Kondisi kesehatan lain" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                  </div>
                 </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Izin (hari)</label>
-                  <input type="number" name="izin" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Alpa (hari)</label>
-                  <input type="number" name="alpa" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Kepribadian</label>
-                  <select name="kepribadian_sikap" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
-                    <option value="A">A</option>
-                    <option value="B">B</option>
-                    <option value="C">C</option>
-                    <option value="D">D</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Kerajinan</label>
-                  <select name="kepribadian_kerajinan" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
-                    <option value="A">A</option>
-                    <option value="B">B</option>
-                    <option value="C">C</option>
-                    <option value="D">D</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Kerapihan</label>
-                  <select name="kepribadian_kerapian" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
-                    <option value="A">A</option>
-                    <option value="B">B</option>
-                    <option value="C">C</option>
-                    <option value="D">D</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Kebersihan</label>
-                  <select name="kepribadian_akhlak" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
-                    <option value="A">A</option>
-                    <option value="B">B</option>
-                    <option value="C">C</option>
-                    <option value="D">D</option>
-                  </select>
-                </div>
-              </div>
 
-              <div class="pt-2">
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan Wali Kelas</label>
-                <textarea name="catatan_walas" rows="2" placeholder="Catatan wali kelas untuk rapor siswa..." class="w-full px-3 py-2 rounded-xl border border-slate-300"></textarea>
+                <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-7 gap-3 pt-3 border-t border-slate-100">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Sakit (hari)</label>
+                    <input type="number" name="sakit" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Izin (hari)</label>
+                    <input type="number" name="izin" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Alpa (hari)</label>
+                    <input type="number" name="alpa" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Kepribadian</label>
+                    <select name="kepribadian_sikap" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                      <option value="A">A</option>
+                      <option value="B">B</option>
+                      <option value="C">C</option>
+                      <option value="D">D</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Kerajinan</label>
+                    <select name="kepribadian_kerajinan" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                      <option value="A">A</option>
+                      <option value="B">B</option>
+                      <option value="C">C</option>
+                      <option value="D">D</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Kerapihan</label>
+                    <select name="kepribadian_kerapian" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                      <option value="A">A</option>
+                      <option value="B">B</option>
+                      <option value="C">C</option>
+                      <option value="D">D</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Kebersihan</label>
+                    <select name="kepribadian_akhlak" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                      <option value="A">A</option>
+                      <option value="B">B</option>
+                      <option value="C">C</option>
+                      <option value="D">D</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="pt-2">
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan Wali Kelas</label>
+                  <textarea name="catatan_walas" rows="2" placeholder="Catatan wali kelas untuk rapor siswa..." class="w-full px-3 py-2 rounded-xl border border-slate-300"></textarea>
+                </div>
               </div>
 
               <div class="flex justify-end">
@@ -1045,7 +1137,7 @@
               <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Rekap Administrasi Siswa (Periode Aktif)</h4>
               <div class="overflow-x-auto max-h-64">
                 <table class="w-full text-left text-xs border-collapse">
-                  <thead>
+                  <thead id="admGabunganTableHead">
                     <tr class="bg-slate-50 border-b border-slate-200 text-slate-600">
                       <th class="p-2">Siswa</th>
                       <th class="p-2">Kokurikuler</th>
@@ -3440,6 +3532,95 @@
       return getPeriodeMeta(periodeKey).examColumnLabel;
     }
 
+    function isAstsAdmPeriode(periodeKey) {
+      return getPeriodeMeta(periodeKey).mode === "ASTS";
+    }
+
+    function syncAdmModeUI(periodeKey) {
+      const isAsts = isAstsAdmPeriode(periodeKey);
+      const astsWrap = document.getElementById("admAstsSections");
+      const fullWrap = document.getElementById("admFullSections");
+      const subEl = document.getElementById("admCardSubtitle");
+      const headEl = document.getElementById("admGabunganTableHead");
+
+      if (astsWrap) {
+        astsWrap.classList.toggle("hidden", !isAsts);
+        astsWrap.querySelectorAll("input, select, textarea").forEach(el => { el.disabled = !isAsts; });
+      }
+      if (fullWrap) {
+        fullWrap.classList.toggle("hidden", isAsts);
+        fullWrap.querySelectorAll("input, select, textarea").forEach(el => { el.disabled = isAsts; });
+      }
+
+      if (subEl) {
+        subEl.textContent = isAsts
+          ? "Khusus ASTS: hanya Nilai Hasil Belajar (Harian, Tugas, ASTS), Ketidakhadiran, dan Kepribadian."
+          : "Kelola Nilai Kokurikuler, Ekstrakurikuler, Prestasi, Tinggi & Berat Badan, Kesehatan, Ketidakhadiran, Kepribadian, dan Catatan Wali Kelas dalam satu form.";
+      }
+
+      if (headEl) {
+        headEl.innerHTML = isAsts
+          ? `<tr class="bg-slate-50 border-b border-slate-200 text-slate-600">
+               <th class="p-2">Siswa</th>
+               <th class="p-2">Nilai Hasil Belajar (Harian / Tugas / ASTS)</th>
+               <th class="p-2">S/I/Tanpa Ket</th>
+               <th class="p-2">Kepribadian</th>
+             </tr>`
+          : `<tr class="bg-slate-50 border-b border-slate-200 text-slate-600">
+               <th class="p-2">Siswa</th>
+               <th class="p-2">Kokurikuler</th>
+               <th class="p-2">Ekskul</th>
+               <th class="p-2">Prestasi</th>
+               <th class="p-2">Tinggi/Berat</th>
+               <th class="p-2">S/I/A</th>
+               <th class="p-2">Kepribadian</th>
+               <th class="p-2">Catatan Walas</th>
+             </tr>`;
+      }
+    }
+
+    function renderAdmAstsNilaiRows(student, periodeKey) {
+      const tbody = document.getElementById("admAstsNilaiBody");
+      if (!tbody) return;
+      const mapelSorted = [...(AppState.data.mapel || [])].sort((a, b) => (Number(a.urutan) || 99) - (Number(b.urutan) || 99));
+      const kelas = (student && student.kelas) || document.getElementById("batchKelasSelect")?.value || "";
+
+      tbody.innerHTML = mapelSorted.map((m, idx) => {
+        const rec = student ? getExistingNilaiRecord(student.id, kelas, m.kode_mapel, periodeKey) : null;
+        const tArr = parseTaskScoresArray(rec);
+        const validTasks = tArr.filter(v => v !== "" && !isNaN(Number(v))).map(Number);
+
+        const harianVal = (rec && rec.nilai_harian !== undefined && rec.nilai_harian !== "")
+          ? rec.nilai_harian
+          : (validTasks.length ? Math.round(validTasks[0]) : "");
+        const tugasVal = validTasks.length
+          ? Math.round(validTasks.reduce((a, b) => a + b, 0) / validTasks.length)
+          : (rec && rec.nilai_formatif !== undefined && rec.nilai_formatif !== "" ? rec.nilai_formatif : "");
+        const astsVal = (rec && rec.nilai_asts !== undefined && rec.nilai_asts !== "")
+          ? rec.nilai_asts
+          : (rec && rec.nilai_sumatif !== undefined && rec.nilai_sumatif !== "" ? rec.nilai_sumatif : "");
+
+        return `
+          <tr data-adm-mapel="${m.kode_mapel}">
+            <td class="p-1.5 text-center">${idx + 1}</td>
+            <td class="p-1.5 font-medium">${m.nama_mapel}</td>
+            <td class="p-1.5 text-center">
+              <input type="number" min="0" max="100" data-field="harian" value="${harianVal}"
+                class="w-20 px-2 py-1 rounded border border-slate-300 text-center bg-white" />
+            </td>
+            <td class="p-1.5 text-center">
+              <input type="number" min="0" max="100" data-field="tugas" value="${tugasVal}"
+                class="w-20 px-2 py-1 rounded border border-slate-300 text-center bg-white" />
+            </td>
+            <td class="p-1.5 text-center">
+              <input type="number" min="0" max="100" data-field="asts" value="${astsVal}"
+                class="w-20 px-2 py-1 rounded border border-slate-300 text-center bg-white" />
+            </td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="5" class="p-3 text-center text-slate-400">Belum ada mata pelajaran.</td></tr>`;
+    }
+
     function getStudentAdmSnapshot(siswaId, periodeKey) {
       const pMeta = getPeriodeMeta(periodeKey);
       const matchesPeriode = (arr) => (arr || []).filter(x =>
@@ -3470,37 +3651,43 @@
       if (!form) return;
       const siswaId = document.getElementById("admSiswaSelect")?.value;
       const periodeKey = AppState.activePeriode || "ASTS_GANJIL";
+      syncAdmModeUI(periodeKey);
       if (!siswaId) return;
 
+      const student = AppState.data.siswa.find(s => String(s.id) === String(siswaId));
       const { koku, eksk, pres, abs } = getStudentAdmSnapshot(siswaId, periodeKey);
 
-      form.elements.nilai_kokurikuler.value = (koku && (koku.nilai_kokurikuler || koku.predikat)) || "";
-      form.elements.dimensi_kokurikuler.value = (koku && koku.dimensi) || "";
-      form.elements.ket_kokurikuler.value = (koku && koku.deskripsi) || "";
+      if (isAstsAdmPeriode(periodeKey)) {
+        renderAdmAstsNilaiRows(student, periodeKey);
+      } else if (form.elements.nilai_kokurikuler) {
+        form.elements.nilai_kokurikuler.value = (koku && (koku.nilai_kokurikuler || koku.predikat)) || "";
+        form.elements.dimensi_kokurikuler.value = (koku && koku.dimensi) || "";
+        form.elements.ket_kokurikuler.value = (koku && koku.deskripsi) || "";
 
-      form.elements.nama_ekskul.value = (eksk && eksk.nama_ekskul) || "";
-      form.elements.predikat_ekskul.value = (eksk && eksk.predikat) || "Baik";
-      form.elements.ket_ekskul.value = (eksk && eksk.keterangan) || "";
+        form.elements.nama_ekskul.value = (eksk && eksk.nama_ekskul) || "";
+        form.elements.predikat_ekskul.value = (eksk && eksk.predikat) || "Baik";
+        form.elements.ket_ekskul.value = (eksk && eksk.keterangan) || "";
 
-      form.elements.nama_prestasi.value = (pres && (pres.nama_prestasi || pres.jenis_prestasi)) || "";
-      form.elements.ket_prestasi.value = (pres && (pres.keterangan || pres.tingkat)) || "";
+        form.elements.nama_prestasi.value = (pres && (pres.nama_prestasi || pres.jenis_prestasi)) || "";
+        form.elements.ket_prestasi.value = (pres && (pres.keterangan || pres.tingkat)) || "";
 
-      form.elements.tinggi_badan.value = (abs && abs.tinggi_badan) || "";
-      form.elements.berat_badan.value = (abs && abs.berat_badan) || "";
-      form.elements.kesehatan_pendengaran.value = (abs && abs.kesehatan_pendengaran) || "";
-      form.elements.kesehatan_penglihatan.value = (abs && abs.kesehatan_penglihatan) || "";
-      form.elements.kesehatan_gigi.value = (abs && abs.kesehatan_gigi) || "";
-      form.elements.kondisi_fisik.value = (abs && abs.kondisi_fisik) || "";
+        form.elements.tinggi_badan.value = (abs && abs.tinggi_badan) || "";
+        form.elements.berat_badan.value = (abs && abs.berat_badan) || "";
+        form.elements.kesehatan_pendengaran.value = (abs && abs.kesehatan_pendengaran) || "";
+        form.elements.kesehatan_penglihatan.value = (abs && abs.kesehatan_penglihatan) || "";
+        form.elements.kesehatan_gigi.value = (abs && abs.kesehatan_gigi) || "";
+        form.elements.kondisi_fisik.value = (abs && abs.kondisi_fisik) || "";
+        form.elements.catatan_walas.value = (abs && abs.catatan_walas) || "";
+      }
 
-      form.elements.sakit.value = (abs && abs.sakit !== undefined && abs.sakit !== "") ? abs.sakit : 0;
-      form.elements.izin.value = (abs && abs.izin !== undefined && abs.izin !== "") ? abs.izin : 0;
-      form.elements.alpa.value = (abs && abs.alpa !== undefined && abs.alpa !== "") ? abs.alpa : 0;
+      if (form.elements.sakit) form.elements.sakit.value = (abs && abs.sakit !== undefined && abs.sakit !== "") ? abs.sakit : 0;
+      if (form.elements.izin) form.elements.izin.value = (abs && abs.izin !== undefined && abs.izin !== "") ? abs.izin : 0;
+      if (form.elements.alpa) form.elements.alpa.value = (abs && abs.alpa !== undefined && abs.alpa !== "") ? abs.alpa : 0;
 
-      form.elements.kepribadian_sikap.value = (abs && abs.kepribadian_sikap) || "A";
-      form.elements.kepribadian_kerajinan.value = (abs && abs.kepribadian_kerajinan) || "A";
-      form.elements.kepribadian_kerapian.value = (abs && abs.kepribadian_kerapian) || "A";
-      form.elements.kepribadian_akhlak.value = (abs && abs.kepribadian_akhlak) || "A";
-      form.elements.catatan_walas.value = (abs && abs.catatan_walas) || "";
+      if (form.elements.kepribadian_sikap) form.elements.kepribadian_sikap.value = (abs && abs.kepribadian_sikap) || "A";
+      if (form.elements.kepribadian_kerajinan) form.elements.kepribadian_kerajinan.value = (abs && abs.kepribadian_kerajinan) || "A";
+      if (form.elements.kepribadian_kerapian) form.elements.kepribadian_kerapian.value = (abs && abs.kepribadian_kerapian) || "A";
+      if (form.elements.kepribadian_akhlak) form.elements.kepribadian_akhlak.value = (abs && abs.kepribadian_akhlak) || "A";
     }
 
     async function saveAdmGabunganForm(e) {
@@ -3518,75 +3705,109 @@
       const periodeKey = AppState.activePeriode || "ASTS_GANJIL";
       const pMeta = getPeriodeMeta(periodeKey);
       const ta = (AppState.data.sekolah && AppState.data.sekolah.tahun_ajaran) || "2026/2027";
-
       const existing = getStudentAdmSnapshot(siswaId, periodeKey);
-
-      const kokuRecord = {
-        id: existing.koku && existing.koku.id ? existing.koku.id : "",
-        siswa_id: siswaId,
-        kelas,
-        periode_rapor: periodeKey,
-        tahun_ajaran: ta,
-        semester: pMeta.semester,
-        dimensi: fd.get("dimensi_kokurikuler") || "",
-        nilai_kokurikuler: fd.get("nilai_kokurikuler") || "",
-        predikat: fd.get("nilai_kokurikuler") || "",
-        deskripsi: fd.get("ket_kokurikuler") || ""
-      };
-
-      const ekskRecord = {
-        id: existing.eksk && existing.eksk.id ? existing.eksk.id : "",
-        siswa_id: siswaId,
-        kelas,
-        periode_rapor: periodeKey,
-        tahun_ajaran: ta,
-        semester: pMeta.semester,
-        nama_ekskul: fd.get("nama_ekskul") || "",
-        predikat: fd.get("predikat_ekskul") || "Baik",
-        keterangan: fd.get("ket_ekskul") || ""
-      };
-
-      const presRecord = {
-        id: existing.pres && existing.pres.id ? existing.pres.id : "",
-        siswa_id: siswaId,
-        kelas,
-        periode_rapor: periodeKey,
-        tahun_ajaran: ta,
-        semester: pMeta.semester,
-        nama_prestasi: fd.get("nama_prestasi") || "",
-        jenis_prestasi: fd.get("nama_prestasi") || "",
-        keterangan: fd.get("ket_prestasi") || ""
-      };
-
-      const absRecord = {
-        id: existing.abs && existing.abs.id ? existing.abs.id : "",
-        siswa_id: siswaId,
-        kelas,
-        periode_rapor: periodeKey,
-        tahun_ajaran: ta,
-        semester: pMeta.semester,
-        tinggi_badan: fd.get("tinggi_badan") || "",
-        berat_badan: fd.get("berat_badan") || "",
-        kesehatan_pendengaran: fd.get("kesehatan_pendengaran") || "",
-        kesehatan_penglihatan: fd.get("kesehatan_penglihatan") || "",
-        kesehatan_gigi: fd.get("kesehatan_gigi") || "",
-        kondisi_fisik: fd.get("kondisi_fisik") || "",
-        sakit: Number(fd.get("sakit") || 0),
-        izin: Number(fd.get("izin") || 0),
-        alpa: Number(fd.get("alpa") || 0),
-        kepribadian_sikap: fd.get("kepribadian_sikap") || "A",
-        kepribadian_kerajinan: fd.get("kepribadian_kerajinan") || "A",
-        kepribadian_kerapian: fd.get("kepribadian_kerapian") || "A",
-        kepribadian_akhlak: fd.get("kepribadian_akhlak") || "A",
-        catatan_walas: fd.get("catatan_walas") || ""
-      };
 
       try {
         setLoading(true, "Menyimpan data administrasi siswa...");
-        await apiPost({ action: "upsert", sheet: "Kokurikuler", data: kokuRecord });
-        await apiPost({ action: "upsert", sheet: "Ekstrakurikuler", data: ekskRecord });
-        await apiPost({ action: "upsert", sheet: "Prestasi", data: presRecord });
-        await apiPost({ action: "upsert", sheet: "Absensi", data: absRecord });
+
+        if (isAstsAdmPeriode(periodeKey)) {
+          const nilaiRecords = [];
+          document.querySelectorAll("#admAstsNilaiBody tr[data-adm-mapel]").forEach(tr => {
+            const kodeMapel = tr.dataset.admMapel;
+            const hRaw = tr.querySelector('input[data-field="harian"]')?.value ?? "";
+            const tRaw = tr.querySelector('input[data-field="tugas"]')?.value ?? "";
+            const aRaw = tr.querySelector('input[data-field="asts"]')?.value ?? "";
+            if (hRaw === "" && tRaw === "" && aRaw === "") return;
+
+            const hNum = hRaw === "" ? "" : Number(hRaw);
+            const tNum = tRaw === "" ? "" : Number(tRaw);
+            const aNum = aRaw === "" ? "" : Number(aRaw);
+
+            const taskArr = new Array(10).fill("");
+            if (tNum !== "") taskArr[0] = tNum;
+
+            const validAvg = [tNum, aNum].filter(v => v !== "" && !isNaN(Number(v))).map(Number);
+            const akhir = validAvg.length ? Math.round(validAvg.reduce((x, y) => x + y, 0) / validAvg.length) : (hNum !== "" ? hNum : "");
+
+            const rec = {
+              siswa_id: siswaId,
+              kelas,
+              kode_mapel: kodeMapel,
+              periode_rapor: periodeKey,
+              tahun_ajaran: ta,
+              semester: pMeta.semester,
+              nilai_harian: hNum,
+              nilai_formatif: tNum,
+              nilai_tugas_json: JSON.stringify(taskArr),
+              nilai_asts: aNum,
+              nilai_akhir: akhir
+            };
+            for (let i = 0; i < 10; i++) rec[`tugas_${i + 1}`] = taskArr[i];
+            nilaiRecords.push(rec);
+          });
+
+          if (nilaiRecords.length) {
+            await apiPost({ action: "bulkUpsert", sheet: "Nilai_Intrakurikuler", records: nilaiRecords, keyField: "siswa_id" });
+          }
+
+          const absRecord = {
+            id: existing.abs && existing.abs.id ? existing.abs.id : "",
+            siswa_id: siswaId,
+            kelas,
+            periode_rapor: periodeKey,
+            tahun_ajaran: ta,
+            semester: pMeta.semester,
+            tinggi_badan: (existing.abs && existing.abs.tinggi_badan) || "",
+            berat_badan: (existing.abs && existing.abs.berat_badan) || "",
+            kesehatan_pendengaran: (existing.abs && existing.abs.kesehatan_pendengaran) || "",
+            kesehatan_penglihatan: (existing.abs && existing.abs.kesehatan_penglihatan) || "",
+            kesehatan_gigi: (existing.abs && existing.abs.kesehatan_gigi) || "",
+            kondisi_fisik: (existing.abs && existing.abs.kondisi_fisik) || "",
+            sakit: Number(fd.get("sakit") || 0),
+            izin: Number(fd.get("izin") || 0),
+            alpa: Number(fd.get("alpa") || 0),
+            kepribadian_sikap: fd.get("kepribadian_sikap") || "A",
+            kepribadian_kerajinan: fd.get("kepribadian_kerajinan") || "A",
+            kepribadian_kerapian: fd.get("kepribadian_kerapian") || "A",
+            kepribadian_akhlak: fd.get("kepribadian_akhlak") || "A",
+            catatan_walas: (existing.abs && existing.abs.catatan_walas) || ""
+          };
+          await apiPost({ action: "upsert", sheet: "Absensi", data: absRecord });
+        } else {
+          const kokuRecord = {
+            id: existing.koku && existing.koku.id ? existing.koku.id : "",
+            siswa_id: siswaId, kelas, periode_rapor: periodeKey, tahun_ajaran: ta, semester: pMeta.semester,
+            dimensi: fd.get("dimensi_kokurikuler") || "", nilai_kokurikuler: fd.get("nilai_kokurikuler") || "",
+            predikat: fd.get("nilai_kokurikuler") || "", deskripsi: fd.get("ket_kokurikuler") || ""
+          };
+          const ekskRecord = {
+            id: existing.eksk && existing.eksk.id ? existing.eksk.id : "",
+            siswa_id: siswaId, kelas, periode_rapor: periodeKey, tahun_ajaran: ta, semester: pMeta.semester,
+            nama_ekskul: fd.get("nama_ekskul") || "", predikat: fd.get("predikat_ekskul") || "Baik", keterangan: fd.get("ket_ekskul") || ""
+          };
+          const presRecord = {
+            id: existing.pres && existing.pres.id ? existing.pres.id : "",
+            siswa_id: siswaId, kelas, periode_rapor: periodeKey, tahun_ajaran: ta, semester: pMeta.semester,
+            nama_prestasi: fd.get("nama_prestasi") || "", jenis_prestasi: fd.get("nama_prestasi") || "", keterangan: fd.get("ket_prestasi") || ""
+          };
+          const absRecord = {
+            id: existing.abs && existing.abs.id ? existing.abs.id : "",
+            siswa_id: siswaId, kelas, periode_rapor: periodeKey, tahun_ajaran: ta, semester: pMeta.semester,
+            tinggi_badan: fd.get("tinggi_badan") || "", berat_badan: fd.get("berat_badan") || "",
+            kesehatan_pendengaran: fd.get("kesehatan_pendengaran") || "", kesehatan_penglihatan: fd.get("kesehatan_penglihatan") || "",
+            kesehatan_gigi: fd.get("kesehatan_gigi") || "", kondisi_fisik: fd.get("kondisi_fisik") || "",
+            sakit: Number(fd.get("sakit") || 0), izin: Number(fd.get("izin") || 0), alpa: Number(fd.get("alpa") || 0),
+            kepribadian_sikap: fd.get("kepribadian_sikap") || "A", kepribadian_kerajinan: fd.get("kepribadian_kerajinan") || "A",
+            kepribadian_kerapian: fd.get("kepribadian_kerapian") || "A", kepribadian_akhlak: fd.get("kepribadian_akhlak") || "A",
+            catatan_walas: fd.get("catatan_walas") || ""
+          };
+
+          await apiPost({ action: "upsert", sheet: "Kokurikuler", data: kokuRecord });
+          await apiPost({ action: "upsert", sheet: "Ekstrakurikuler", data: ekskRecord });
+          await apiPost({ action: "upsert", sheet: "Prestasi", data: presRecord });
+          await apiPost({ action: "upsert", sheet: "Absensi", data: absRecord });
+        }
+
         await syncAllData(false);
         prefillAdmGabunganForm();
         showAlert("success", "Tersimpan", `Administrasi ${pMeta.shortLabel} untuk ${student ? student.nama_lengkap : "siswa"} berhasil disimpan.`);
@@ -3601,8 +3822,10 @@
       const tbody = document.getElementById("admGabunganTableBody");
       if (!tbody) return;
       const periodeKey = AppState.activePeriode || "ASTS_GANJIL";
+      const isAsts = isAstsAdmPeriode(periodeKey);
       const kelasFilter = (document.getElementById("batchKelasSelect")?.value || "").trim().toLowerCase();
       const allowedClasses = getAllowedClassesForWali().map(c => c.toLowerCase());
+      const mapelSorted = [...(AppState.data.mapel || [])].sort((a, b) => (Number(a.urutan) || 99) - (Number(b.urutan) || 99));
 
       const students = AppState.data.siswa.filter(s => {
         const sClass = String(s.kelas || "").trim().toLowerCase();
@@ -3614,27 +3837,41 @@
       tbody.innerHTML = students.map(s => {
         const ibk = isSiswaIbk(s);
         const { koku, eksk, pres, abs } = getStudentAdmSnapshot(s.id, periodeKey);
-        const kokuText = koku
-          ? `${koku.nilai_kokurikuler || koku.predikat || "-"} (${koku.dimensi || koku.deskripsi || "-"})`
-          : "-";
-        const ekskText = eksk && eksk.nama_ekskul
-          ? `${eksk.nama_ekskul} (${eksk.predikat || "-"})`
-          : "-";
-        const presText = pres && (pres.nama_prestasi || pres.jenis_prestasi)
-          ? `${pres.nama_prestasi || pres.jenis_prestasi}${pres.keterangan ? ` - ${pres.keterangan}` : ""}`
-          : "-";
-        const tbBb = `${abs && abs.tinggi_badan ? abs.tinggi_badan : "-"} / ${abs && abs.berat_badan ? abs.berat_badan : "-"}`;
         const sia = `${abs ? (abs.sakit || 0) : 0}/${abs ? (abs.izin || 0) : 0}/${abs ? (abs.alpa || 0) : 0}`;
         const kep = abs
           ? `S:${abs.kepribadian_sikap || "A"} Raj:${abs.kepribadian_kerajinan || "A"} Rap:${abs.kepribadian_kerapian || "A"} Ber:${abs.kepribadian_akhlak || "A"}`
           : "-";
+
+        if (isAsts) {
+          const ringkasNilai = mapelSorted.map(m => {
+            const rec = getExistingNilaiRecord(s.id, s.kelas, m.kode_mapel, periodeKey);
+            const tArr = parseTaskScoresArray(rec);
+            const validTasks = tArr.filter(v => v !== "" && !isNaN(Number(v))).map(Number);
+            const h = (rec && rec.nilai_harian !== undefined && rec.nilai_harian !== "") ? rec.nilai_harian : (validTasks.length ? Math.round(validTasks[0]) : "-");
+            const t = validTasks.length ? Math.round(validTasks.reduce((a, b) => a + b, 0) / validTasks.length) : "-";
+            const a = (rec && rec.nilai_asts !== undefined && rec.nilai_asts !== "") ? rec.nilai_asts : "-";
+            return `${m.kode_mapel}:${h}/${t}/${a}`;
+          }).join(" • ");
+
+          return `
+            <tr onclick="selectSiswaInAdm('${s.id}')" class="cursor-pointer ${ibk ? "ibk-row hover:bg-amber-200/60" : "hover:bg-indigo-50/40"}">
+              <td class="p-2 font-medium whitespace-nowrap ${ibk ? "bg-amber-200/70 text-amber-950 font-bold" : ""}">${s.nama_lengkap}</td>
+              <td class="p-2 max-w-md truncate" title="${ringkasNilai}">${ringkasNilai || "-"}</td>
+              <td class="p-2 whitespace-nowrap">${sia}</td>
+              <td class="p-2 whitespace-nowrap">${kep}</td>
+            </tr>
+          `;
+        }
+
+        const kokuText = koku ? `${koku.nilai_kokurikuler || koku.predikat || "-"} (${koku.dimensi || koku.deskripsi || "-"})` : "-";
+        const ekskText = eksk && eksk.nama_ekskul ? `${eksk.nama_ekskul} (${eksk.predikat || "-"})` : "-";
+        const presText = pres && (pres.nama_prestasi || pres.jenis_prestasi) ? `${pres.nama_prestasi || pres.jenis_prestasi}${pres.keterangan ? ` - ${pres.keterangan}` : ""}` : "-";
+        const tbBb = `${abs && abs.tinggi_badan ? abs.tinggi_badan : "-"} / ${abs && abs.berat_badan ? abs.berat_badan : "-"}`;
         const cat = (abs && abs.catatan_walas) || "-";
 
         return `
           <tr onclick="selectSiswaInAdm('${s.id}')" class="cursor-pointer ${ibk ? "ibk-row hover:bg-amber-200/60" : "hover:bg-indigo-50/40"}">
-            <td class="p-2 font-medium ${ibk ? "bg-amber-200/70 text-amber-950 font-bold" : ""}">
-              ${s.nama_lengkap} ${ibk ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-500 text-white text-[10px] font-bold">IBK</span>` : ""}
-            </td>
+            <td class="p-2 font-medium ${ibk ? "bg-amber-200/70 text-amber-950 font-bold" : ""}">${s.nama_lengkap}</td>
             <td class="p-2">${kokuText}</td>
             <td class="p-2">${ekskText}</td>
             <td class="p-2">${presText}</td>
@@ -3644,7 +3881,7 @@
             <td class="p-2 max-w-48 truncate" title="${cat}">${cat}</td>
           </tr>
         `;
-      }).join("") || `<tr><td colspan="8" class="p-4 text-center text-slate-400">Belum ada data siswa.</td></tr>`;
+      }).join("") || `<tr><td colspan="${isAsts ? 4 : 8}" class="p-4 text-center text-slate-400">Belum ada data siswa.</td></tr>`;
     }
 
     function selectSiswaInAdm(siswaId) {
@@ -3658,15 +3895,42 @@
       const kelas = document.getElementById("batchKelasSelect")?.value || "";
       const periodeKey = AppState.activePeriode || "ASTS_GANJIL";
       const pMeta = getPeriodeMeta(periodeKey);
+      const isAsts = isAstsAdmPeriode(periodeKey);
       const students = AppState.data.siswa.filter(s => !kelas || String(s.kelas).trim() === String(kelas).trim());
+      const mapelSorted = [...(AppState.data.mapel || [])].sort((a, b) => (Number(a.urutan) || 99) - (Number(b.urutan) || 99));
 
       const rows = students.map(s => {
         const { koku, eksk, pres, abs } = getStudentAdmSnapshot(s.id, periodeKey);
+        if (isAsts) {
+          const obj = {
+            nis: s.nis,
+            nisn: s.nisn,
+            nama_siswa: s.nama_lengkap
+          };
+          mapelSorted.forEach(m => {
+            const rec = getExistingNilaiRecord(s.id, s.kelas, m.kode_mapel, periodeKey);
+            const tArr = parseTaskScoresArray(rec);
+            const validTasks = tArr.filter(v => v !== "" && !isNaN(Number(v))).map(Number);
+            const hVal = (rec && rec.nilai_harian !== undefined && rec.nilai_harian !== "") ? rec.nilai_harian : (validTasks.length ? Math.round(validTasks[0]) : "");
+            const tVal = validTasks.length ? Math.round(validTasks.reduce((a, b) => a + b, 0) / validTasks.length) : "";
+            const aVal = (rec && rec.nilai_asts !== undefined && rec.nilai_asts !== "") ? rec.nilai_asts : "";
+            const code = m.kode_mapel;
+            obj[`${code}_harian`] = hVal;
+            obj[`${code}_tugas`] = tVal;
+            obj[`${code}_asts`] = aVal;
+          });
+          obj.sakit = (abs && abs.sakit) || 0;
+          obj.izin = (abs && abs.izin) || 0;
+          obj.tanpa_keterangan = (abs && abs.alpa) || 0;
+          obj.kepribadian = (abs && abs.kepribadian_sikap) || "A";
+          obj.kerajinan = (abs && abs.kepribadian_kerajinan) || "A";
+          obj.kerapihan = (abs && abs.kepribadian_kerapian) || "A";
+          obj.kebersihan = (abs && abs.kepribadian_akhlak) || "A";
+          return obj;
+        }
+
         return {
-          nis: s.nis,
-          nisn: s.nisn,
-          nama_siswa: s.nama_lengkap,
-          status_ibk: isSiswaIbk(s) ? "IBK" : "Reguler",
+          nis: s.nis, nisn: s.nisn, nama_siswa: s.nama_lengkap,
           nilai_kokurikuler: (koku && (koku.nilai_kokurikuler || koku.predikat)) || "Baik",
           dimensi_kokurikuler: (koku && koku.dimensi) || "Bergotong Royong",
           ket_kokurikuler: (koku && koku.deskripsi) || "",
@@ -3675,15 +3939,12 @@
           ket_ekskul: (eksk && eksk.keterangan) || "",
           nama_prestasi: (pres && (pres.nama_prestasi || pres.jenis_prestasi)) || "",
           ket_prestasi: (pres && (pres.keterangan || pres.tingkat)) || "",
-          tinggi_badan: (abs && abs.tinggi_badan) || "",
-          berat_badan: (abs && abs.berat_badan) || "",
+          tinggi_badan: (abs && abs.tinggi_badan) || "", berat_badan: (abs && abs.berat_badan) || "",
           kesehatan_pendengaran: (abs && abs.kesehatan_pendengaran) || "Normal",
           kesehatan_penglihatan: (abs && abs.kesehatan_penglihatan) || "Normal",
           kesehatan_gigi: (abs && abs.kesehatan_gigi) || "Baik",
           kondisi_fisik: (abs && abs.kondisi_fisik) || "",
-          sakit: (abs && abs.sakit) || 0,
-          izin: (abs && abs.izin) || 0,
-          alpa: (abs && abs.alpa) || 0,
+          sakit: (abs && abs.sakit) || 0, izin: (abs && abs.izin) || 0, alpa: (abs && abs.alpa) || 0,
           kepribadian_sikap: (abs && abs.kepribadian_sikap) || "A",
           kepribadian_kerajinan: (abs && abs.kepribadian_kerajinan) || "A",
           kepribadian_kerapian: (abs && abs.kepribadian_kerapian) || "A",
@@ -3694,7 +3955,7 @@
 
       const ws = XLSX.utils.json_to_sheet(rows);
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "Template_Adm_Rapor");
+      XLSX.utils.book_append_sheet(wb, ws, isAsts ? "Template_Adm_ASTS" : "Template_Adm_Rapor");
       XLSX.writeFile(wb, `Template_Adm_${pMeta.key}_${kelas || "Semua"}.xlsx`);
     }
 
@@ -3704,16 +3965,94 @@
       const kelas = document.getElementById("batchKelasSelect")?.value || "";
       const periodeKey = AppState.activePeriode || "ASTS_GANJIL";
       const pMeta = getPeriodeMeta(periodeKey);
+      const isAsts = isAstsAdmPeriode(periodeKey);
       const ta = (AppState.data.sekolah && AppState.data.sekolah.tahun_ajaran) || "2026/2027";
+      const mapelSorted = [...(AppState.data.mapel || [])].sort((a, b) => (Number(a.urutan) || 99) - (Number(b.urutan) || 99));
 
       try {
         setLoading(true, "Membaca file Excel administrasi...");
         const rawRows = await readExcelRows(file);
-        const kokuRows = [];
-        const ekskRows = [];
-        const presRows = [];
-        const absRows = [];
 
+        if (isAsts) {
+          const nilaiRows = [];
+          const absRows = [];
+
+          rawRows.forEach(r => {
+            const st = findStudentInClass(r, kelas || r.kelas || "");
+            if (!st) return;
+            const stKelas = st.kelas || kelas;
+            const existing = getStudentAdmSnapshot(st.id, periodeKey);
+
+            mapelSorted.forEach(m => {
+              const code = m.kode_mapel;
+              const hRaw = r[`${code}_harian`] ?? "";
+              const tRaw = r[`${code}_tugas`] ?? "";
+              const aRaw = r[`${code}_asts`] ?? "";
+              if (hRaw === "" && tRaw === "" && aRaw === "") return;
+
+              const hNum = hRaw === "" ? "" : Number(hRaw);
+              const tNum = tRaw === "" ? "" : Number(tRaw);
+              const aNum = aRaw === "" ? "" : Number(aRaw);
+
+              const taskArr = new Array(10).fill("");
+              if (tNum !== "") taskArr[0] = tNum;
+              const validAvg = [tNum, aNum].filter(v => v !== "" && !isNaN(Number(v))).map(Number);
+              const akhir = validAvg.length ? Math.round(validAvg.reduce((x, y) => x + y, 0) / validAvg.length) : (hNum !== "" ? hNum : "");
+
+              const rec = {
+                siswa_id: st.id,
+                kelas: stKelas,
+                kode_mapel: code,
+                periode_rapor: periodeKey,
+                tahun_ajaran: ta,
+                semester: pMeta.semester,
+                nilai_harian: hNum,
+                nilai_formatif: tNum,
+                nilai_tugas_json: JSON.stringify(taskArr),
+                nilai_asts: aNum,
+                nilai_akhir: akhir
+              };
+              for (let i = 0; i < 10; i++) rec[`tugas_${i + 1}`] = taskArr[i];
+              nilaiRows.push(rec);
+            });
+
+            absRows.push({
+              id: existing.abs && existing.abs.id ? existing.abs.id : "",
+              siswa_id: st.id,
+              kelas: stKelas,
+              periode_rapor: periodeKey,
+              tahun_ajaran: ta,
+              semester: pMeta.semester,
+              tinggi_badan: (existing.abs && existing.abs.tinggi_badan) || "",
+              berat_badan: (existing.abs && existing.abs.berat_badan) || "",
+              kesehatan_pendengaran: (existing.abs && existing.abs.kesehatan_pendengaran) || "",
+              kesehatan_penglihatan: (existing.abs && existing.abs.kesehatan_penglihatan) || "",
+              kesehatan_gigi: (existing.abs && existing.abs.kesehatan_gigi) || "",
+              kondisi_fisik: (existing.abs && existing.abs.kondisi_fisik) || "",
+              sakit: Number(r.sakit ?? 0),
+              izin: Number(r.izin ?? 0),
+              alpa: Number(r.tanpa_keterangan ?? r.alpa ?? 0),
+              kepribadian_sikap: r.kepribadian || r.kepribadian_sikap || "A",
+              kepribadian_kerajinan: r.kerajinan || r.kepribadian_kerajinan || "A",
+              kepribadian_kerapian: r.kerapihan || r.kepribadian_kerapian || "A",
+              kepribadian_akhlak: r.kebersihan || r.kepribadian_akhlak || "A",
+              catatan_walas: (existing.abs && existing.abs.catatan_walas) || ""
+            });
+          });
+
+          if (!absRows.length) throw new Error("Tidak ada baris siswa yang cocok untuk diimpor.");
+          setLoading(true, "Menyimpan hasil import Adm ASTS...");
+          if (nilaiRows.length) {
+            await apiPost({ action: "bulkUpsert", sheet: "Nilai_Intrakurikuler", records: nilaiRows, keyField: "siswa_id" });
+          }
+          await apiPost({ action: "bulkUpsert", sheet: "Absensi", records: absRows, keyField: "siswa_id" });
+          await syncAllData(false);
+          prefillAdmGabunganForm();
+          showAlert("success", "Import Berhasil", `${absRows.length} data Adm ${pMeta.shortLabel} berhasil diimpor.`);
+          return;
+        }
+
+        const kokuRows = [], ekskRows = [], presRows = [], absRows = [];
         rawRows.forEach(r => {
           const st = findStudentInClass(r, kelas || r.kelas || "");
           if (!st) return;
@@ -3721,68 +4060,35 @@
           const existing = getStudentAdmSnapshot(st.id, periodeKey);
 
           kokuRows.push({
-            id: existing.koku && existing.koku.id ? existing.koku.id : "",
-            siswa_id: st.id,
-            kelas: stKelas,
-            periode_rapor: periodeKey,
-            tahun_ajaran: ta,
-            semester: pMeta.semester,
-            dimensi: r.dimensi_kokurikuler || r.dimensi || "",
-            nilai_kokurikuler: r.nilai_kokurikuler || r.predikat_kokurikuler || "",
-            predikat: r.nilai_kokurikuler || r.predikat_kokurikuler || "",
-            deskripsi: r.ket_kokurikuler || r.deskripsi_kokurikuler || ""
+            id: existing.koku && existing.koku.id ? existing.koku.id : "", siswa_id: st.id, kelas: stKelas,
+            periode_rapor: periodeKey, tahun_ajaran: ta, semester: pMeta.semester,
+            dimensi: r.dimensi_kokurikuler || r.dimensi || "", nilai_kokurikuler: r.nilai_kokurikuler || r.predikat_kokurikuler || "",
+            predikat: r.nilai_kokurikuler || r.predikat_kokurikuler || "", deskripsi: r.ket_kokurikuler || r.deskripsi_kokurikuler || ""
           });
-
           ekskRows.push({
-            id: existing.eksk && existing.eksk.id ? existing.eksk.id : "",
-            siswa_id: st.id,
-            kelas: stKelas,
-            periode_rapor: periodeKey,
-            tahun_ajaran: ta,
-            semester: pMeta.semester,
-            nama_ekskul: r.nama_ekskul || r.ekskul || "",
-            predikat: r.predikat_ekskul || r.predikat || "Baik",
-            keterangan: r.ket_ekskul || r.keterangan_ekskul || ""
+            id: existing.eksk && existing.eksk.id ? existing.eksk.id : "", siswa_id: st.id, kelas: stKelas,
+            periode_rapor: periodeKey, tahun_ajaran: ta, semester: pMeta.semester,
+            nama_ekskul: r.nama_ekskul || r.ekskul || "", predikat: r.predikat_ekskul || r.predikat || "Baik", keterangan: r.ket_ekskul || r.keterangan_ekskul || ""
           });
-
           presRows.push({
-            id: existing.pres && existing.pres.id ? existing.pres.id : "",
-            siswa_id: st.id,
-            kelas: stKelas,
-            periode_rapor: periodeKey,
-            tahun_ajaran: ta,
-            semester: pMeta.semester,
-            nama_prestasi: r.nama_prestasi || r.prestasi || "",
-            jenis_prestasi: r.nama_prestasi || r.prestasi || "",
-            keterangan: r.ket_prestasi || r.keterangan_prestasi || ""
+            id: existing.pres && existing.pres.id ? existing.pres.id : "", siswa_id: st.id, kelas: stKelas,
+            periode_rapor: periodeKey, tahun_ajaran: ta, semester: pMeta.semester,
+            nama_prestasi: r.nama_prestasi || r.prestasi || "", jenis_prestasi: r.nama_prestasi || r.prestasi || "", keterangan: r.ket_prestasi || r.keterangan_prestasi || ""
           });
-
           absRows.push({
-            id: existing.abs && existing.abs.id ? existing.abs.id : "",
-            siswa_id: st.id,
-            kelas: stKelas,
-            periode_rapor: periodeKey,
-            tahun_ajaran: ta,
-            semester: pMeta.semester,
-            tinggi_badan: r.tinggi_badan || "",
-            berat_badan: r.berat_badan || "",
-            kesehatan_pendengaran: r.kesehatan_pendengaran || "",
-            kesehatan_penglihatan: r.kesehatan_penglihatan || "",
-            kesehatan_gigi: r.kesehatan_gigi || "",
-            kondisi_fisik: r.kondisi_fisik || "",
-            sakit: Number(r.sakit || 0),
-            izin: Number(r.izin || 0),
-            alpa: Number(r.alpa || 0),
-            kepribadian_sikap: r.kepribadian_sikap || "A",
-            kepribadian_kerajinan: r.kepribadian_kerajinan || "A",
-            kepribadian_kerapian: r.kepribadian_kerapian || "A",
-            kepribadian_akhlak: r.kepribadian_akhlak || "A",
+            id: existing.abs && existing.abs.id ? existing.abs.id : "", siswa_id: st.id, kelas: stKelas,
+            periode_rapor: periodeKey, tahun_ajaran: ta, semester: pMeta.semester,
+            tinggi_badan: r.tinggi_badan || "", berat_badan: r.berat_badan || "",
+            kesehatan_pendengaran: r.kesehatan_pendengaran || "", kesehatan_penglihatan: r.kesehatan_penglihatan || "",
+            kesehatan_gigi: r.kesehatan_gigi || "", kondisi_fisik: r.kondisi_fisik || "",
+            sakit: Number(r.sakit || 0), izin: Number(r.izin || 0), alpa: Number(r.alpa || 0),
+            kepribadian_sikap: r.kepribadian_sikap || "A", kepribadian_kerajinan: r.kepribadian_kerajinan || "A",
+            kepribadian_kerapian: r.kepribadian_kerapian || "A", kepribadian_akhlak: r.kepribadian_akhlak || "A",
             catatan_walas: r.catatan_walas || ""
           });
         });
 
         if (!absRows.length) throw new Error("Tidak ada baris siswa yang cocok untuk diimpor.");
-
         setLoading(true, "Menyimpan hasil import administrasi...");
         await apiPost({ action: "bulkUpsert", sheet: "Kokurikuler", records: kokuRows, keyField: "siswa_id" });
         await apiPost({ action: "bulkUpsert", sheet: "Ekstrakurikuler", records: ekskRows, keyField: "siswa_id" });
