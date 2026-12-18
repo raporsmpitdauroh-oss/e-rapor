@@ -3948,12 +3948,6 @@
       const kepKerapian = (abs && abs.kepribadian_kerapian) || "A";
       const kepKebersihan = (abs && abs.kepribadian_akhlak) || "A";
 
-      const ibkBannerHtml = isIbk
-        ? `<div style="margin-bottom:6px;padding:3px 8px;border:1px solid #d97706;background:#fef3c7;font-size:10.5pt;font-weight:700;color:#78350f;text-align:center;">
-             RAPOR KHUSUS SISWA BERKEBUTUHAN KHUSUS (IBK) • MENGGUNAKAN KKTP KHUSUS IBK
-           </div>`
-        : "";
-
       return `
         <div class="rapor-asts-single" style="font-size:12pt;line-height:1.25;">
           <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
@@ -3966,8 +3960,6 @@
               <div style="font-weight:700;font-size:12pt;text-transform:uppercase;">TAHUN AJARAN ${tahunAjaran}</div>
             </div>
           </div>
-
-          ${ibkBannerHtml}
 
           <table style="width:100%;border-collapse:collapse;margin-bottom:8px;font-size:12pt;line-height:1.25;">
             <tr>
@@ -3989,7 +3981,7 @@
             <tr>
               <td style="padding:1px 2px;">NAMA</td>
               <td style="padding:1px 2px;">:</td>
-              <td colspan="4" style="padding:1px 2px;font-weight:700;">${student.nama_lengkap}${isIbk ? " (IBK)" : ""}</td>
+              <td colspan="4" style="padding:1px 2px;font-weight:700;">${student.nama_lengkap}</td>
             </tr>
           </table>
 
@@ -3998,7 +3990,7 @@
               <tr>
                 <th rowspan="2" style="width:6%;">NO</th>
                 <th rowspan="2" style="width:52%;">KOMPONEN</th>
-                <th rowspan="2" style="width:11%;">${isIbk ? "KKTP IBK" : "KKTP"}</th>
+                <th rowspan="2" style="width:11%;">KKTP</th>
                 <th colspan="3" style="width:31%;">NILAI HASIL BELAJAR</th>
               </tr>
               <tr>
@@ -4169,7 +4161,7 @@
         );
         const deskTp = tps.length
           ? tps.map(t => t.deskripsi_tp).filter(Boolean).join("; ")
-          : `Menunjukkan capaian pembelajaran ${m.nama_mapel} sesuai fase D${isIbk ? " dengan penyesuaian program IBK" : ""}.`;
+          : `Menunjukkan capaian pembelajaran ${m.nama_mapel} sesuai fase D.`;
 
         return `
           <tr>
@@ -4213,15 +4205,7 @@
       const izin = abs && abs.izin !== undefined ? abs.izin : 0;
       const alpa = abs && abs.alpa !== undefined ? abs.alpa : 0;
 
-      const raporTitle = isIbk
-        ? `LAPORAN HASIL BELAJAR PESERTA DIDIK BERKEBUTUHAN KHUSUS (IBK) - ${pMeta.shortLabel.toUpperCase()}`
-        : `LAPORAN HASIL BELAJAR - ${pMeta.shortLabel.toUpperCase()}`;
-
-      const ibkBannerHtml = isIbk
-        ? `<div style="margin-bottom:8px;padding:4px 8px;border:1px solid #d97706;background:#fef3c7;font-size:10.5pt;font-weight:700;color:#78350f;text-align:center;">
-             RAPOR KHUSUS SISWA BERKEBUTUHAN KHUSUS (IBK) • MENGGUNAKAN KKTP KHUSUS IBK
-           </div>`
-        : "";
+      const raporTitle = `LAPORAN HASIL BELAJAR - ${pMeta.shortLabel.toUpperCase()}`;
 
       return `
         <div class="space-y-4" style="font-size:12pt;line-height:1.25;">
@@ -4231,13 +4215,11 @@
             <div style="font-weight:600;font-size:12pt;">${sekolah.nama_sekolah || "SMPIT DAUROH"}</div>
           </div>
 
-          ${ibkBannerHtml}
-
           <table style="width:100%;border-collapse:collapse;font-size:12pt;">
             <tr>
               <td style="width:18%;padding:2px 4px;">Nama</td>
               <td style="width:2%;padding:2px 4px;">:</td>
-              <td style="width:32%;padding:2px 4px;font-weight:700;">${student.nama_lengkap}${isIbk ? " (IBK)" : ""}</td>
+              <td style="width:32%;padding:2px 4px;font-weight:700;">${student.nama_lengkap}</td>
               <td style="width:18%;padding:2px 4px;">Kelas</td>
               <td style="width:2%;padding:2px 4px;">:</td>
               <td style="width:28%;padding:2px 4px;">${student.kelas}</td>
@@ -4259,7 +4241,7 @@
                 <tr>
                   <th style="width:5%;">No</th>
                   <th style="width:24%;">Mata Pelajaran</th>
-                  <th style="width:9%;">${isIbk ? "KKTP IBK" : "KKTP"}</th>
+                  <th style="width:9%;">KKTP</th>
                   <th style="width:11%;">${pMeta.astsColumnLabel}</th>
                   <th style="width:11%;">${pMeta.examColumnLabel}</th>
                   <th style="width:40%;">Capaian Kompetensi</th>
