@@ -3336,21 +3336,43 @@
       }
     }
 
+    function getMapelOptionsForNilai() {
+      const allMapel = [...(AppState.data.mapel || [])].sort(
+        (a, b) => (Number(a.urutan) || 99) - (Number(b.urutan) || 99)
+      );
+      const allowed = getAllowedMapelForInput();
+      if (allowed && allowed.length > 0) return allowed;
+      return allMapel;
+    }
+
+    function syncNilaiMapelDropdown() {
+      const mapelSelect = document.getElementById("nilaiMapelSelect");
+      if (!mapelSelect) return;
+      const list = getMapelOptionsForNilai();
+      const prev = mapelSelect.value;
+
+      if (!list.length) {
+        mapelSelect.innerHTML = `<option value="">-- Tidak ada mapel terdaftar --</option>`;
+        return;
+      }
+
+      mapelSelect.innerHTML = `<option value="">-- Pilih Mapel --</option>` +
+        list.map(m => `<option value="${m.kode_mapel}">${m.kode_mapel} - ${m.nama_mapel}</option>`).join("");
+
+      if (prev && list.some(m => String(m.kode_mapel) === String(prev))) {
+        mapelSelect.value = prev;
+      } else {
+        mapelSelect.value = list[0].kode_mapel;
+      }
+    }
+
     function buildNilaiMatrix() {
       const kelas = document.getElementById("nilaiKelasSelect").value;
       const mapelSelect = document.getElementById("nilaiMapelSelect");
-      let mapelKode = mapelSelect.value;
+      syncNilaiMapelDropdown();
+      const mapelKode = mapelSelect.value;
       const periodeKey = AppState.activePeriode || "ASTS_GANJIL";
       const pMeta = getPeriodeMeta(periodeKey);
-
-      if (!mapelKode && Array.isArray(AppState.data.mapel) && AppState.data.mapel.length > 0) {
-        const list = getAllowedMapelForInput();
-        const fallbackList = list.length ? list : [...AppState.data.mapel].sort((a, b) => (Number(a.urutan) || 99) - (Number(b.urutan) || 99));
-        mapelSelect.innerHTML = `<option value="">-- Pilih Mapel --</option>` +
-          fallbackList.map(m => `<option value="${m.kode_mapel}">${m.kode_mapel} - ${m.nama_mapel}</option>`).join("");
-        mapelKode = fallbackList[0]?.kode_mapel || "";
-        if (mapelKode) mapelSelect.value = mapelKode;
-      }
 
       if (!kelas || !mapelKode) {
         document.getElementById("nilaiMatrixContainer").classList.add("hidden");
