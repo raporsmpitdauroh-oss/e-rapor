@@ -41,7 +41,7 @@
         background: #ffffff !important;
         color: #000000 !important;
         font-size: 12pt !important;
-        line-height: 1.25 !important;
+        line-height: 1 !important;
         margin: 0 !important;
         padding: 0 !important;
       }
@@ -50,12 +50,43 @@
         display: none !important;
       }
 
-      #appShell, #mainContent, #page-cetak_rapor {
+      #appShell, #mainContent, #page-cetak_rapor, #page-rekap_kelas {
         display: block !important;
         margin: 0 !important;
         padding: 0 !important;
         width: 100% !important;
         max-width: 100% !important;
+      }
+
+      body.print-leger-landscape #rekapTableCard {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        background: #ffffff !important;
+      }
+
+      body.print-leger-landscape #legerPrintArea,
+      body.print-leger-landscape #legerPrintArea table,
+      body.print-leger-landscape #legerPrintArea th,
+      body.print-leger-landscape #legerPrintArea td {
+        line-height: 1 !important;
+        font-size: 9.5pt !important;
+      }
+
+      body.print-leger-landscape .ibk-row,
+      body.print-leger-landscape .ibk-row td,
+      body.print-leger-landscape .leger-nama-ibk {
+        background-color: #ffffff !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-weight: 400 !important;
+      }
+
+      body.print-leger-landscape .leger-ibk-badge {
+        display: none !important;
       }
 
       .rapor-sheet {
@@ -66,7 +97,7 @@
         width: 100% !important;
         max-width: 100% !important;
         font-size: 12pt !important;
-        line-height: 1.25 !important;
+        line-height: 1 !important;
       }
 
       .rapor-sheet .rapor-asts-single {
@@ -89,6 +120,7 @@
       .rapor-sheet span,
       .rapor-sheet table {
         font-size: 12pt !important;
+        line-height: 1 !important;
       }
 
       .rapor-page-break {
@@ -104,6 +136,13 @@
       table { page-break-inside: auto; }
       tr { page-break-inside: avoid; page-break-after: auto; }
       thead { display: table-header-group; }
+    }
+
+    @media print and (orientation: landscape) {
+      @page {
+        size: A4 landscape;
+        margin: 8mm 10mm 8mm 10mm;
+      }
     }
 
     .rapor-table {
@@ -4062,6 +4101,7 @@
       const waliInfo = getWaliKelasForStudent(sampleStudent || { kelas });
       const activeUser = AppState.user || {};
       const waliNama = waliInfo.nama || (isWalasRole(activeUser.role) ? (activeUser.nama_lengkap || activeUser.username || "") : "");
+      const waliNip = waliInfo.nip || (isWalasRole(activeUser.role) ? (activeUser.nip || "-") : "-");
 
       let headerEl = document.getElementById("legerPrintHeader");
       if (!headerEl) {
@@ -4076,29 +4116,29 @@
         : `LEGER NILAI ${pMeta.shortLabel.toUpperCase()}`;
 
       headerEl.innerHTML = `
-        <div style="text-align:center;font-weight:700;font-size:13pt;text-transform:uppercase;margin-bottom:8px;">
+        <div style="text-align:center;font-weight:700;font-size:13pt;text-transform:uppercase;margin-bottom:6px;line-height:1;">
           ${judulLeger}
         </div>
-        <table style="width:100%;border-collapse:collapse;font-size:11pt;line-height:1.35;">
+        <table style="width:100%;border-collapse:collapse;font-size:10.5pt;line-height:1;">
           <tr>
-            <td style="width:18%;padding:1px 2px;">Sekolah</td>
-            <td style="width:2%;padding:1px 2px;">:</td>
-            <td style="padding:1px 2px;font-weight:600;">${namaSekolah}</td>
+            <td style="width:18%;padding:2px 2px;">Sekolah</td>
+            <td style="width:2%;padding:2px 2px;">:</td>
+            <td style="padding:2px 2px;font-weight:600;">${namaSekolah}</td>
           </tr>
           <tr>
-            <td style="padding:1px 2px;">Tahun Ajaran</td>
-            <td style="padding:1px 2px;">:</td>
-            <td style="padding:1px 2px;">${tahunAjaran}</td>
+            <td style="padding:2px 2px;">Tahun Ajaran</td>
+            <td style="padding:2px 2px;">:</td>
+            <td style="padding:2px 2px;">${tahunAjaran}</td>
           </tr>
           <tr>
-            <td style="padding:1px 2px;">Kelas</td>
-            <td style="padding:1px 2px;">:</td>
-            <td style="padding:1px 2px;">${kelas}</td>
+            <td style="padding:2px 2px;">Kelas</td>
+            <td style="padding:2px 2px;">:</td>
+            <td style="padding:2px 2px;">${kelas}</td>
           </tr>
           <tr>
-            <td style="padding:1px 2px;">Semester</td>
-            <td style="padding:1px 2px;">:</td>
-            <td style="padding:1px 2px;">${pMeta.semester}</td>
+            <td style="padding:2px 2px;">Semester</td>
+            <td style="padding:2px 2px;">:</td>
+            <td style="padding:2px 2px;">${pMeta.semester}</td>
           </tr>
         </table>
       `;
@@ -4112,22 +4152,26 @@
       }
 
       footerEl.innerHTML = `
-        <table style="width:100%;border-collapse:collapse;font-size:11pt;line-height:1.35;">
+        <table style="width:100%;border-collapse:collapse;font-size:10.5pt;line-height:1;">
           <tr>
-            <td style="width:55%;vertical-align:top;padding:2px 4px;font-weight:700;">Mengetahui,</td>
-            <td style="width:45%;vertical-align:top;padding:2px 4px;">${tempatRapor}, ${tanggalRapor}</td>
+            <td style="width:65%;vertical-align:top;padding:2px 0;font-weight:700;">Mengetahui,</td>
+            <td style="width:35%;vertical-align:top;padding:2px 0;text-align:right;white-space:nowrap;">${tempatRapor}, ${tanggalRapor}</td>
           </tr>
           <tr>
-            <td style="vertical-align:top;padding:2px 4px;">Kepala ${namaSekolah}</td>
-            <td style="vertical-align:top;padding:2px 4px;">Wali Kelas</td>
+            <td style="vertical-align:top;padding:2px 0;">Kepala ${namaSekolah}</td>
+            <td style="vertical-align:top;padding:2px 0;text-align:right;white-space:nowrap;">Wali Kelas</td>
           </tr>
           <tr>
             <td style="height:56px;padding:0;"></td>
             <td style="height:56px;padding:0;"></td>
           </tr>
           <tr>
-            <td style="vertical-align:top;padding:2px 4px;font-weight:700;">(${sek.kepala_sekolah || "_____________________"})</td>
-            <td style="vertical-align:top;padding:2px 4px;font-weight:700;">(${waliNama || "_____________________"})</td>
+            <td style="vertical-align:top;padding:2px 0;font-weight:700;">(${sek.kepala_sekolah || "_____________________"})</td>
+            <td style="vertical-align:top;padding:2px 0;text-align:right;font-weight:700;white-space:nowrap;">(${waliNama || "_____________________"})</td>
+          </tr>
+          <tr>
+            <td style="vertical-align:top;padding:2px 0;">NIP. ${sek.nip_kepsek || "-"}</td>
+            <td style="vertical-align:top;padding:2px 0;text-align:right;white-space:nowrap;">NIP. ${waliNip}</td>
           </tr>
         </table>
       `;
@@ -4222,8 +4266,8 @@
         return `
           <tr class="${r.ibk ? "ibk-row" : ""}">
             <td class="p-2 border border-slate-300">${idx + 1}</td>
-            <td class="p-2 font-medium whitespace-nowrap border border-slate-300 ${r.ibk ? "bg-amber-200/70 text-amber-950 font-bold" : ""}">
-              ${s.nama_lengkap} ${r.ibk ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-500 text-white text-[10px] font-bold">IBK</span>` : ""}
+            <td class="p-2 font-medium whitespace-nowrap border border-slate-300 leger-nama-ibk ${r.ibk ? "bg-amber-200/70 text-amber-950 font-bold" : ""}">
+              ${s.nama_lengkap} ${r.ibk ? `<span class="leger-ibk-badge ml-1 px-1.5 py-0.5 rounded bg-amber-500 text-white text-[10px] font-bold">IBK</span>` : ""}
             </td>
             ${cells}
             <td class="p-2 text-center font-bold border border-slate-300">${sumText}</td>
@@ -4253,7 +4297,14 @@
       renderRekapKelas(true);
       const kelas = document.getElementById("rekapKelasSelect")?.value;
       if (!kelas) return;
+      document.body.classList.add("print-leger-landscape");
+      const cleanup = () => {
+        document.body.classList.remove("print-leger-landscape");
+        window.removeEventListener("afterprint", cleanup);
+      };
+      window.addEventListener("afterprint", cleanup);
       window.print();
+      setTimeout(cleanup, 1500);
     }
 <!-- ==================== AKHIR BAGIAN 5 DARI 6 ==================== -->
 
