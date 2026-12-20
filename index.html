@@ -58,6 +58,10 @@
         max-width: 100% !important;
       }
 
+      body.print-leger-landscape {
+        size: A4 landscape;
+      }
+
       body.print-leger-landscape #rekapTableCard {
         border: none !important;
         box-shadow: none !important;
@@ -73,7 +77,7 @@
       body.print-leger-landscape #legerPrintArea th,
       body.print-leger-landscape #legerPrintArea td {
         line-height: 1 !important;
-        font-size: 9.5pt !important;
+        font-size: 9pt !important;
       }
 
       body.print-leger-landscape .ibk-row,
@@ -138,10 +142,14 @@
       thead { display: table-header-group; }
     }
 
-    @media print and (orientation: landscape) {
-      @page {
-        size: A4 landscape;
-        margin: 8mm 10mm 8mm 10mm;
+    @page leger_landscape {
+      size: A4 landscape;
+      margin: 8mm 10mm 8mm 10mm;
+    }
+
+    @media print {
+      body.print-leger-landscape {
+        page: leger_landscape;
       }
     }
 
@@ -4084,7 +4092,7 @@
 
     let lastRekapExportRows = [];
 
-    function renderLegerPrintHeaderAndFooter(kelas, periodeKey, studentsCount) {
+    function renderLegerPrintHeaderAndFooter(kelas, periodeKey, studentsCount, mapelSorted = []) {
       const card = document.getElementById("rekapTableCard");
       if (!card) return;
 
@@ -4116,10 +4124,10 @@
         : `LEGER NILAI ${pMeta.shortLabel.toUpperCase()}`;
 
       headerEl.innerHTML = `
-        <div style="text-align:center;font-weight:700;font-size:13pt;text-transform:uppercase;margin-bottom:6px;line-height:1;">
+        <div style="text-align:center;font-weight:700;font-size:12pt;text-transform:uppercase;margin-bottom:6px;line-height:1;">
           ${judulLeger}
         </div>
-        <table style="width:100%;border-collapse:collapse;font-size:10.5pt;line-height:1;">
+        <table style="width:100%;border-collapse:collapse;font-size:10pt;line-height:1;">
           <tr>
             <td style="width:18%;padding:2px 2px;">Sekolah</td>
             <td style="width:2%;padding:2px 2px;">:</td>
@@ -4147,31 +4155,44 @@
       if (!footerEl) {
         footerEl = document.createElement("div");
         footerEl.id = "legerPrintFooter";
-        footerEl.className = "mt-6 avoid-break";
+        footerEl.className = "mt-5 avoid-break";
         card.appendChild(footerEl);
       }
 
+      const barIndex = mapelSorted.findIndex(m => String(m.kode_mapel || "").trim().toUpperCase() === "BAR");
+      const mapelColCount = mapelSorted.length;
+      const waliSpanCols = barIndex >= 0
+        ? Math.max(1, (mapelColCount - barIndex) + 3)
+        : 4;
+      const kepsekSpanCols = Math.max(1, (2 + mapelColCount + 3) - waliSpanCols);
+
+      const kepsekCells = Array.from({ length: kepsekSpanCols }, () => `<td></td>`).join("");
+      const waliCells = Array.from({ length: waliSpanCols }, () => `<td></td>`).join("");
+
       footerEl.innerHTML = `
-        <table style="width:100%;border-collapse:collapse;font-size:10.5pt;line-height:1;">
+        <table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:10pt;line-height:1;">
           <tr>
-            <td style="width:65%;vertical-align:top;padding:2px 0;font-weight:700;">Mengetahui,</td>
-            <td style="width:35%;vertical-align:top;padding:2px 0;text-align:right;white-space:nowrap;">${tempatRapor}, ${tanggalRapor}</td>
+            <td colspan="${kepsekSpanCols}" style="vertical-align:top;text-align:left;padding:2px 0;font-weight:700;">Mengetahui,</td>
+            <td colspan="${waliSpanCols}" style="vertical-align:top;text-align:left;padding:2px 0;white-space:nowrap;">${tempatRapor}, ${tanggalRapor}</td>
           </tr>
           <tr>
-            <td style="vertical-align:top;padding:2px 0;">Kepala ${namaSekolah}</td>
-            <td style="vertical-align:top;padding:2px 0;text-align:right;white-space:nowrap;">Wali Kelas</td>
+            <td colspan="${kepsekSpanCols}" style="vertical-align:top;text-align:left;padding:2px 0;">Kepala ${namaSekolah}</td>
+            <td colspan="${waliSpanCols}" style="vertical-align:top;text-align:left;padding:2px 0;white-space:nowrap;">Wali Kelas</td>
           </tr>
           <tr>
-            <td style="height:56px;padding:0;"></td>
-            <td style="height:56px;padding:0;"></td>
+            <td colspan="${kepsekSpanCols}" style="height:52px;padding:0;"></td>
+            <td colspan="${waliSpanCols}" style="height:52px;padding:0;"></td>
           </tr>
           <tr>
-            <td style="vertical-align:top;padding:2px 0;font-weight:700;">(${sek.kepala_sekolah || "_____________________"})</td>
-            <td style="vertical-align:top;padding:2px 0;text-align:right;font-weight:700;white-space:nowrap;">(${waliNama || "_____________________"})</td>
+            <td colspan="${kepsekSpanCols}" style="vertical-align:top;text-align:left;padding:2px 0;font-weight:700;">(${sek.kepala_sekolah || "_____________________"})</td>
+            <td colspan="${waliSpanCols}" style="vertical-align:top;text-align:left;padding:2px 0;font-weight:700;white-space:nowrap;">(${waliNama || "_____________________"})</td>
           </tr>
           <tr>
-            <td style="vertical-align:top;padding:2px 0;">NIP. ${sek.nip_kepsek || "-"}</td>
-            <td style="vertical-align:top;padding:2px 0;text-align:right;white-space:nowrap;">NIP. ${waliNip}</td>
+            <td colspan="${kepsekSpanCols}" style="vertical-align:top;text-align:left;padding:2px 0;">NIP. ${sek.nip_kepsek || "-"}</td>
+            <td colspan="${waliSpanCols}" style="vertical-align:top;text-align:left;padding:2px 0;white-space:nowrap;">NIP. ${waliNip}</td>
+          </tr>
+          <tr style="visibility:hidden;height:0;">
+            ${kepsekCells}${waliCells}
           </tr>
         </table>
       `;
@@ -4201,11 +4222,11 @@
       const students = AppState.data.siswa.filter(s => String(s.kelas).trim() === String(kelas).trim());
 
       document.getElementById("rekapTableHead").innerHTML =
-        `<th class="p-2 border border-slate-300">No</th><th class="p-2 border border-slate-300">Nama Siswa</th>` +
-        mapelSorted.map(m => `<th class="p-2 text-center border border-slate-300">${m.kode_mapel}</th>`).join("") +
-        `<th class="p-2 text-center border border-slate-300">Jumlah</th>` +
-        `<th class="p-2 text-center border border-slate-300">Rata-rata</th>` +
-        `<th class="p-2 text-center border border-slate-300">Ranking</th>`;
+        `<th class="p-1.5 border border-slate-300">No</th><th class="p-1.5 border border-slate-300">Nama Siswa</th>` +
+        mapelSorted.map(m => `<th class="p-1.5 text-center border border-slate-300">${m.kode_mapel}</th>`).join("") +
+        `<th class="p-1.5 text-center border border-slate-300">Jumlah</th>` +
+        `<th class="p-1.5 text-center border border-slate-300">Rata-rata</th>` +
+        `<th class="p-1.5 text-center border border-slate-300">Ranking</th>`;
 
       lastRekapExportRows = [];
 
@@ -4260,24 +4281,24 @@
         lastRekapExportRows.push(exportObj);
 
         const cells = r.scores.map(val =>
-          `<td class="p-2 text-center border border-slate-300">${val !== null ? val : "-"}</td>`
+          `<td class="p-1.5 text-center border border-slate-300">${val !== null ? val : "-"}</td>`
         ).join("");
 
         return `
           <tr class="${r.ibk ? "ibk-row" : ""}">
-            <td class="p-2 border border-slate-300">${idx + 1}</td>
-            <td class="p-2 font-medium whitespace-nowrap border border-slate-300 leger-nama-ibk ${r.ibk ? "bg-amber-200/70 text-amber-950 font-bold" : ""}">
+            <td class="p-1.5 border border-slate-300">${idx + 1}</td>
+            <td class="p-1.5 font-medium whitespace-nowrap border border-slate-300 leger-nama-ibk ${r.ibk ? "bg-amber-200/70 text-amber-950 font-bold" : ""}">
               ${s.nama_lengkap} ${r.ibk ? `<span class="leger-ibk-badge ml-1 px-1.5 py-0.5 rounded bg-amber-500 text-white text-[10px] font-bold">IBK</span>` : ""}
             </td>
             ${cells}
-            <td class="p-2 text-center font-bold border border-slate-300">${sumText}</td>
-            <td class="p-2 text-center font-bold text-indigo-700 border border-slate-300">${avgText}</td>
-            <td class="p-2 text-center font-bold border border-slate-300">${r.rank}</td>
+            <td class="p-1.5 text-center font-bold border border-slate-300">${sumText}</td>
+            <td class="p-1.5 text-center font-bold text-indigo-700 border border-slate-300">${avgText}</td>
+            <td class="p-1.5 text-center font-bold border border-slate-300">${r.rank}</td>
           </tr>
         `;
       }).join("");
 
-      renderLegerPrintHeaderAndFooter(kelas, periodeKey, students.length);
+      renderLegerPrintHeaderAndFooter(kelas, periodeKey, students.length, mapelSorted);
       infoEl.textContent = `Menampilkan leger ${pMeta.shortLabel} Kelas ${kelas} (${students.length} siswa, ${mapelSorted.length} mata pelajaran).`;
       if (printBtn) printBtn.disabled = students.length === 0;
       document.getElementById("rekapTableCard").classList.remove("hidden");
