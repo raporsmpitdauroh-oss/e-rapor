@@ -46,11 +46,11 @@
         padding: 0 !important;
       }
 
-      .no-print, #sidebar, #topbar, #loginView, #loadingOverlay {
+      .no-print, #sidebar, #topbar, #loginView, #loadingOverlay, .page-view.hidden {
         display: none !important;
       }
 
-      #appShell, #mainContent, #page-cetak_rapor, #page-rekap_kelas {
+      #appShell, #mainContent {
         display: block !important;
         margin: 0 !important;
         padding: 0 !important;
@@ -58,11 +58,34 @@
         max-width: 100% !important;
       }
 
-      body.print-leger-landscape {
-        size: A4 landscape;
+      body:not(.print-leger-landscape) #page-rekap_kelas,
+      body:not(.print-leger-landscape) #rekapTableCard {
+        display: none !important;
+      }
+
+      body.print-leger-landscape #page-cetak_rapor,
+      body.print-leger-landscape #raporPrintArea {
+        display: none !important;
+      }
+
+      body:not(.print-leger-landscape) #page-cetak_rapor:not(.hidden) {
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+
+      body.print-leger-landscape #page-rekap_kelas:not(.hidden) {
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
       }
 
       body.print-leger-landscape #rekapTableCard {
+        display: block !important;
         border: none !important;
         box-shadow: none !important;
         padding: 0 !important;
