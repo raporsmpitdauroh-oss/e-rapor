@@ -2105,13 +2105,27 @@
 
     function getAllowedMapelForInput() {
       const user = AppState.user || {};
-      const allMapel = [...AppState.data.mapel].sort((a, b) => (Number(a.urutan) || 99) - (Number(b.urutan) || 99));
+      const allMapel = [...(AppState.data.mapel || [])].sort((a, b) => (Number(a.urutan) || 99) - (Number(b.urutan) || 99));
       if (isAdminRole(user.role)) return allMapel;
 
       const rawMapel = String(user.mapel_kode || "").trim();
       if (!rawMapel || rawMapel.toUpperCase() === "ALL") return allMapel;
-      const codes = rawMapel.split(",").map(x => x.trim().toLowerCase()).filter(Boolean);
-      return allMapel.filter(m => codes.includes(String(m.kode_mapel || "").trim().toLowerCase()));
+
+      const norm = (str) => String(str || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+      const codes = rawMapel.split(",").map(x => x.trim()).filter(Boolean);
+      const normCodes = codes.map(norm).filter(Boolean);
+
+      const matched = allMapel.filter(m => {
+        const mkNorm = norm(m.kode_mapel);
+        const mnNorm = norm(m.nama_mapel);
+        return normCodes.some(c =>
+          mkNorm === c ||
+          (c && mkNorm && (mkNorm.includes(c) || c.includes(mkNorm))) ||
+          (c && mnNorm && mnNorm.includes(c))
+        );
+      });
+
+      return matched.length ? matched : allMapel;
     }
 
     function getLegerAccessScope() {
@@ -2688,7 +2702,10 @@
 
     function populateNilaiFilters() {
       populateKelasDropdowns();
-      const mapelList = getAllowedMapelForInput();
+      ensureNilaiSiswaSelector();
+      const mapelList = typeof getMapelOptionsForNilai === "function"
+        ? getMapelOptionsForNilai()
+        : getAllowedMapelForInput();
       const sel = document.getElementById("nilaiMapelSelect");
       if (!sel) return;
       const prev = sel.value;
@@ -2697,7 +2714,7 @@
       } else {
         sel.innerHTML = `<option value="">-- Pilih Mapel --</option>` +
           mapelList.map(m => `<option value="${m.kode_mapel}">${m.kode_mapel} - ${m.nama_mapel}</option>`).join("");
-        if (prev && mapelList.some(m => m.kode_mapel === prev)) {
+        if (prev && mapelList.some(m => String(m.kode_mapel) === String(prev))) {
           sel.value = prev;
         } else {
           sel.value = mapelList[0].kode_mapel;
