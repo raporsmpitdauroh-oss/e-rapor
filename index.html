@@ -947,7 +947,7 @@
           </div>
         </section>
 
-        <!-- 8. ADMINISTRASI RAPOR (SATU KARTU TERPADU) -->
+        <!-- 8. ADMINISTRASI RAPOR (SATU KARTU TERPADU + LEMBAR ADM) -->
         <section id="page-ekskul_absen" class="page-view hidden space-y-6">
           <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-6">
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
@@ -1181,6 +1181,22 @@
                 </button>
               </div>
             </form>
+          </div>
+
+          <!-- KARTU LEMBAR ADMINISTRASI DATA SISWA + AKSI EDIT -->
+          <div id="admTableCard" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 id="admTableTitle" class="text-sm font-bold text-slate-800">Lembar Administrasi</h4>
+              <span id="admTableSubtitle" class="text-xs text-slate-500">Klik tombol Edit pada baris siswa untuk mengubah data.</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr id="admTableHead" class="bg-slate-50 border-b border-slate-200 text-slate-600"></tr>
+                </thead>
+                <tbody id="admTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
           </div>
         </section>
 
@@ -3200,6 +3216,8 @@
 <!-- ==================== AKHIR BAGIAN 4 DARI 6 ==================== -->
 
 <!-- ==================== AWAL BAGIAN 5 DARI 6 ==================== -->
+    const VALUE_SHEET_NAME = "Nilai";
+
     function autoBuildNilaiMatrixIfReady() {
       const kelas = document.getElementById("nilaiKelasSelect")?.value || "";
       const mapelKode = document.getElementById("nilaiMapelSelect")?.value || "";
@@ -3237,10 +3255,19 @@
       return labels;
     }
 
+    function getUnifiedNilaiSource() {
+      const unified = Array.isArray(AppState.data.nilai) ? AppState.data.nilai : [];
+      const legacy = Array.isArray(AppState.data.nilai_intra) ? AppState.data.nilai_intra : [];
+      return unified.length ? unified : legacy;
+    }
+
     function getExistingNilaiRecord(studentId, kelas, mapelKode, periodeKey) {
       const pMeta = getPeriodeMeta(periodeKey);
-      const matches = (AppState.data.nilai_intra || []).filter(n => {
+      const source = getUnifiedNilaiSource();
+      const matches = source.filter(n => {
         if (String(n.siswa_id) !== String(studentId)) return false;
+        const recType = String(n.record_type || n.jenis_record || "").toUpperCase();
+        if (recType === "ADM" || recType === "ADMINISTRASI") return false;
         if (String(n.kode_mapel || "").trim().toLowerCase() !== String(mapelKode).trim().toLowerCase()) return false;
         if (kelas && n.kelas && String(n.kelas).trim().toLowerCase() !== String(kelas).trim().toLowerCase()) return false;
 
@@ -3409,6 +3436,21 @@
       }
     }
 
+    function editNilaiRow(studentId) {
+      const row = document.querySelector(`tr[data-student-id="${studentId}"]`);
+      if (!row) return;
+      document.querySelectorAll("#nilaiTableBody tr").forEach(tr => {
+        tr.classList.remove("ring-2", "ring-indigo-500", "bg-indigo-50/40");
+      });
+      row.classList.add("ring-2", "ring-indigo-500", "bg-indigo-50/40");
+      row.scrollIntoView({ behavior: "smooth", block: "center" });
+      const firstInput = row.querySelector("input[type='number']");
+      if (firstInput) {
+        firstInput.focus();
+        firstInput.select();
+      }
+    }
+
     function buildNilaiMatrix() {
       const kelas = document.getElementById("nilaiKelasSelect").value;
       const mapelSelect = document.getElementById("nilaiMapelSelect");
@@ -3464,6 +3506,7 @@
           <th class="p-2 text-center min-w-24">Tugas</th>
           <th class="p-2 text-center min-w-24">ASTS</th>
           <th class="p-2 text-center">Nilai Akhir</th>
+          <th class="p-2 text-center">Aksi</th>
         `;
       } else {
         thead.innerHTML = `
@@ -3477,6 +3520,7 @@
           <th class="p-2 text-center min-w-24">${examLabel}</th>
           <th class="p-2 text-center min-w-24">Rata-rata</th>
           <th class="p-2 text-center min-w-24">Nilai Rapor</th>
+          <th class="p-2 text-center">Aksi</th>
         `;
       }
 
@@ -3498,6 +3542,12 @@
         const examVal = pMeta.mode === "ASTS"
           ? (rec && rec.nilai_asts !== undefined && rec.nilai_asts !== "" ? rec.nilai_asts : (rec && rec.nilai_sumatif !== undefined && rec.nilai_sumatif !== "" ? rec.nilai_sumatif : ""))
           : (rec && rec.nilai_sumatif !== undefined && rec.nilai_sumatif !== "" ? rec.nilai_sumatif : (rec && rec.nilai_asts !== undefined && rec.nilai_asts !== "" ? rec.nilai_asts : ""));
+
+        const editBtnHtml = `
+          <button type="button" onclick="editNilaiRow('${s.id}')" class="px-2 py-1 rounded bg-amber-100 text-amber-800 hover:bg-amber-200 cursor-pointer" title="Edit Nilai Siswa">
+            <i class="fa-solid fa-pen"></i>
+          </button>
+        `;
 
         if (pMeta.mode === "ASTS") {
           const finalScore = computeAstsRowFinalScore(harianVal, tugasVal, examVal);
@@ -3524,6 +3574,7 @@
                   class="exam-input w-20 px-2 py-1 rounded border border-slate-300 text-center bg-white" />
               </td>
               <td class="p-2 text-center font-bold text-indigo-700" id="final-${s.id}">${finalScore !== "" ? finalScore : "-"}</td>
+              <td class="p-2 text-center">${editBtnHtml}</td>
             </tr>
           `;
         }
@@ -3581,9 +3632,10 @@
             </td>
             <td class="p-2 text-center font-semibold text-slate-700" id="avg-all-${s.id}">${avgAll !== "" ? avgAll : "-"}</td>
             <td class="p-2 text-center font-bold text-indigo-700" id="final-${s.id}">${avgAll !== "" ? avgAll : "-"}</td>
+            <td class="p-2 text-center">${editBtnHtml}</td>
           </tr>
         `;
-      }).join("") || `<tr><td colspan="${pMeta.mode === "ASTS" ? 7 : 13}" class="p-4 text-center text-slate-400">Tidak ada siswa di kelas ini.</td></tr>`;
+      }).join("") || `<tr><td colspan="${pMeta.mode === "ASTS" ? 8 : 14}" class="p-4 text-center text-slate-400">Tidak ada siswa di kelas ini.</td></tr>`;
 
       AppState.currentMatrix = {
         kelas,
@@ -3652,6 +3704,7 @@
       studentIds.forEach(sid => {
         const row = document.querySelector(`tr[data-student-id="${sid}"]`);
         if (!row) return;
+        const studentObj = AppState.data.siswa.find(s => String(s.id) === String(sid)) || {};
 
         if (mode === "ASTS") {
           const hRaw = row.querySelector(".harian-input")?.value ?? "";
@@ -3665,7 +3718,12 @@
           if (tNum !== "") taskArr[0] = tNum;
 
           const rec = {
+            record_key: `${periode}__${kelas}__${mapelKode}__${sid}`,
+            record_type: "NILAI",
             siswa_id: sid,
+            nis: studentObj.nis || "",
+            nisn: studentObj.nisn || "",
+            nama_siswa: studentObj.nama_lengkap || "",
             kelas,
             kode_mapel: mapelKode,
             periode_rapor: periode,
@@ -3702,7 +3760,12 @@
           : "";
 
         const rec = {
+          record_key: `${periode}__${kelas}__${mapelKode}__${sid}`,
+          record_type: "NILAI",
           siswa_id: sid,
+          nis: studentObj.nis || "",
+          nisn: studentObj.nisn || "",
+          nama_siswa: studentObj.nama_lengkap || "",
           kelas,
           kode_mapel: mapelKode,
           periode_rapor: periode,
@@ -3723,15 +3786,15 @@
       });
 
       try {
-        setLoading(true, "Menyimpan nilai ke Google Sheets...");
+        setLoading(true, `Menyimpan nilai ke sheet ${VALUE_SHEET_NAME}...`);
         await apiPost({
           action: "bulkUpsert",
-          sheet: "Nilai_Intrakurikuler",
+          sheet: VALUE_SHEET_NAME,
           records,
-          keyField: "siswa_id"
+          keyField: "record_key"
         });
         await syncAllData(false);
-        showAlert("success", "Tersimpan", `Nilai ${getPeriodeMeta(periode).shortLabel} berhasil disimpan.`);
+        showAlert("success", "Tersimpan", `Nilai ${getPeriodeMeta(periode).shortLabel} berhasil disimpan ke sheet ${VALUE_SHEET_NAME}.`);
       } catch (err) {
         showAlert("error", "Gagal Simpan", err.message);
       } finally {
@@ -3832,7 +3895,12 @@
             if (tNum !== "") taskArr[0] = tNum;
 
             const rec = {
+              record_key: `${periode}__${kelas}__${mapelKode}__${st.id}`,
+              record_type: "NILAI",
               siswa_id: st.id,
+              nis: st.nis || "",
+              nisn: st.nisn || "",
+              nama_siswa: st.nama_lengkap || "",
               kelas,
               kode_mapel: mapelKode,
               periode_rapor: periode,
@@ -3871,7 +3939,12 @@
           const avgTugas = validTasks.length ? Math.round(validTasks.reduce((a, b) => a + b, 0) / validTasks.length) : "";
 
           const rec = {
+            record_key: `${periode}__${kelas}__${mapelKode}__${st.id}`,
+            record_type: "NILAI",
             siswa_id: st.id,
+            nis: st.nis || "",
+            nisn: st.nisn || "",
+            nama_siswa: st.nama_lengkap || "",
             kelas,
             kode_mapel: mapelKode,
             periode_rapor: periode,
@@ -3891,10 +3964,10 @@
 
         if (!records.length) throw new Error("Tidak ada data siswa yang cocok dengan kelas terpilih.");
 
-        setLoading(true, "Menyimpan hasil import nilai...");
-        await apiPost({ action: "bulkUpsert", sheet: "Nilai_Intrakurikuler", records, keyField: "siswa_id" });
+        setLoading(true, `Menyimpan hasil import nilai ke sheet ${VALUE_SHEET_NAME}...`);
+        await apiPost({ action: "bulkUpsert", sheet: VALUE_SHEET_NAME, records, keyField: "record_key" });
         await syncAllData(false);
-        showAlert("success", "Import Berhasil", `${records.length} baris nilai berhasil diimpor.`);
+        showAlert("success", "Import Berhasil", `${records.length} baris nilai berhasil diimpor ke sheet ${VALUE_SHEET_NAME}.`);
       } catch (err) {
         showAlert("error", "Import Gagal", err.message);
       } finally {
@@ -3928,13 +4001,30 @@
 
       if (subEl) {
         subEl.textContent = isAsts
-          ? "Khusus ASTS: hanya Ketidakhadiran dan Kepribadian."
-          : "Kelola Nilai Kokurikuler, Ekstrakurikuler, Prestasi, Tinggi & Berat Badan, Kesehatan, Ketidakhadiran, Kepribadian, dan Catatan Wali Kelas dalam satu form.";
+          ? "Khusus ASTS: hanya Ketidakhadiran dan Kepribadian (terintegrasi ke sheet Nilai)."
+          : "Kelola Nilai Kokurikuler, Ekstrakurikuler, Prestasi, Tinggi & Berat Badan, Kesehatan, Ketidakhadiran, Kepribadian, dan Catatan Wali Kelas (terintegrasi ke sheet Nilai).";
       }
     }
 
     function getStudentAdmSnapshot(siswaId, periodeKey) {
       const pMeta = getPeriodeMeta(periodeKey);
+      const unifiedAdm = (Array.isArray(AppState.data.nilai) ? AppState.data.nilai : []).filter(x => {
+        const t = String(x.record_type || x.jenis_record || "").toUpperCase();
+        return (t === "ADM" || t === "ADMINISTRASI") && String(x.siswa_id) === String(siswaId);
+      });
+
+      const pickUnified = () => {
+        const exact = unifiedAdm.filter(x => resolveRecordPeriode(x) === periodeKey);
+        if (exact.length) return exact[exact.length - 1];
+        const bySem = unifiedAdm.filter(x => String(x.semester || "Ganjil").toLowerCase() === pMeta.semester.toLowerCase());
+        return bySem[bySem.length - 1] || null;
+      };
+
+      const uRec = pickUnified();
+      if (uRec) {
+        return { koku: uRec, eksk: uRec, pres: uRec, abs: uRec };
+      }
+
       const matchesPeriode = (arr) => (arr || []).filter(x =>
         String(x.siswa_id) === String(siswaId) && resolveRecordPeriode(x) === periodeKey
       );
@@ -3999,6 +4089,55 @@
       if (form.elements.kepribadian_akhlak) form.elements.kepribadian_akhlak.value = (abs && abs.kepribadian_akhlak) || "A";
     }
 
+    function buildUnifiedAdmRecord(student, kelas, periodeKey, ta, existing, fdOrRow, isAsts) {
+      const pMeta = getPeriodeMeta(periodeKey);
+      const getVal = (key, fallback = "") => {
+        if (fdOrRow && typeof fdOrRow.get === "function") return fdOrRow.get(key) ?? fallback;
+        return fdOrRow && fdOrRow[key] !== undefined ? fdOrRow[key] : fallback;
+      };
+
+      const prevAbs = existing.abs || {};
+      const prevKoku = existing.koku || {};
+      const prevEksk = existing.eksk || {};
+      const prevPres = existing.pres || {};
+
+      return {
+        record_key: `ADM__${periodeKey}__${kelas}__${student.id}`,
+        record_type: "ADM",
+        siswa_id: student.id,
+        nis: student.nis || "",
+        nisn: student.nisn || "",
+        nama_siswa: student.nama_lengkap || "",
+        kelas,
+        periode_rapor: periodeKey,
+        tahun_ajaran: ta,
+        semester: pMeta.semester,
+        dimensi: isAsts ? (prevKoku.dimensi || "") : getVal("dimensi_kokurikuler", ""),
+        nilai_kokurikuler: isAsts ? (prevKoku.nilai_kokurikuler || prevKoku.predikat || "") : getVal("nilai_kokurikuler", ""),
+        predikat: isAsts ? (prevKoku.predikat || prevKoku.nilai_kokurikuler || "") : getVal("nilai_kokurikuler", ""),
+        deskripsi: isAsts ? (prevKoku.deskripsi || "") : getVal("ket_kokurikuler", ""),
+        nama_ekskul: isAsts ? (prevEksk.nama_ekskul || "") : getVal("nama_ekskul", ""),
+        predikat_ekskul: isAsts ? (prevEksk.predikat || "Baik") : getVal("predikat_ekskul", "Baik"),
+        keterangan_ekskul: isAsts ? (prevEksk.keterangan || "") : getVal("ket_ekskul", ""),
+        nama_prestasi: isAsts ? (prevPres.nama_prestasi || prevPres.jenis_prestasi || "") : getVal("nama_prestasi", ""),
+        keterangan_prestasi: isAsts ? (prevPres.keterangan || prevPres.tingkat || "") : getVal("ket_prestasi", ""),
+        tinggi_badan: isAsts ? (prevAbs.tinggi_badan || "") : getVal("tinggi_badan", ""),
+        berat_badan: isAsts ? (prevAbs.berat_badan || "") : getVal("berat_badan", ""),
+        kesehatan_pendengaran: isAsts ? (prevAbs.kesehatan_pendengaran || "") : getVal("kesehatan_pendengaran", ""),
+        kesehatan_penglihatan: isAsts ? (prevAbs.kesehatan_penglihatan || "") : getVal("kesehatan_penglihatan", ""),
+        kesehatan_gigi: isAsts ? (prevAbs.kesehatan_gigi || "") : getVal("kesehatan_gigi", ""),
+        kondisi_fisik: isAsts ? (prevAbs.kondisi_fisik || "") : getVal("kondisi_fisik", ""),
+        sakit: Number(getVal("sakit", 0) || 0),
+        izin: Number(getVal("izin", 0) || 0),
+        alpa: Number(getVal("tanpa_keterangan", getVal("alpa", 0)) || 0),
+        kepribadian_sikap: getVal("kepribadian", getVal("kepribadian_sikap", "A")) || "A",
+        kepribadian_kerajinan: getVal("kerajinan", getVal("kepribadian_kerajinan", "A")) || "A",
+        kepribadian_kerapian: getVal("kerapihan", getVal("kepribadian_kerapian", "A")) || "A",
+        kepribadian_akhlak: getVal("kebersihan", getVal("kepribadian_akhlak", "A")) || "A",
+        catatan_walas: isAsts ? (prevAbs.catatan_walas || "") : getVal("catatan_walas", "")
+      };
+    }
+
     async function saveAdmGabunganForm(e) {
       e.preventDefault();
       const form = e.target;
@@ -4010,77 +4149,23 @@
       }
 
       const student = AppState.data.siswa.find(s => String(s.id) === String(siswaId));
-      const kelas = (student && student.kelas) || document.getElementById("batchKelasSelect")?.value || "";
+      if (!student) return;
+      const kelas = student.kelas || document.getElementById("batchKelasSelect")?.value || "";
       const periodeKey = AppState.activePeriode || "ASTS_GANJIL";
       const pMeta = getPeriodeMeta(periodeKey);
       const ta = (AppState.data.sekolah && AppState.data.sekolah.tahun_ajaran) || "2026/2027";
       const existing = getStudentAdmSnapshot(siswaId, periodeKey);
+      const isAsts = isAstsAdmPeriode(periodeKey);
 
       try {
-        setLoading(true, "Menyimpan data administrasi siswa...");
-
-        if (isAstsAdmPeriode(periodeKey)) {
-          const absRecord = {
-            id: existing.abs && existing.abs.id ? existing.abs.id : "",
-            siswa_id: siswaId,
-            kelas,
-            periode_rapor: periodeKey,
-            tahun_ajaran: ta,
-            semester: pMeta.semester,
-            tinggi_badan: (existing.abs && existing.abs.tinggi_badan) || "",
-            berat_badan: (existing.abs && existing.abs.berat_badan) || "",
-            kesehatan_pendengaran: (existing.abs && existing.abs.kesehatan_pendengaran) || "",
-            kesehatan_penglihatan: (existing.abs && existing.abs.kesehatan_penglihatan) || "",
-            kesehatan_gigi: (existing.abs && existing.abs.kesehatan_gigi) || "",
-            kondisi_fisik: (existing.abs && existing.abs.kondisi_fisik) || "",
-            sakit: Number(fd.get("sakit") || 0),
-            izin: Number(fd.get("izin") || 0),
-            alpa: Number(fd.get("alpa") || 0),
-            kepribadian_sikap: fd.get("kepribadian_sikap") || "A",
-            kepribadian_kerajinan: fd.get("kepribadian_kerajinan") || "A",
-            kepribadian_kerapian: fd.get("kepribadian_kerapian") || "A",
-            kepribadian_akhlak: fd.get("kepribadian_akhlak") || "A",
-            catatan_walas: (existing.abs && existing.abs.catatan_walas) || ""
-          };
-          await apiPost({ action: "upsert", sheet: "Absensi", data: absRecord });
-        } else {
-          const kokuRecord = {
-            id: existing.koku && existing.koku.id ? existing.koku.id : "",
-            siswa_id: siswaId, kelas, periode_rapor: periodeKey, tahun_ajaran: ta, semester: pMeta.semester,
-            dimensi: fd.get("dimensi_kokurikuler") || "", nilai_kokurikuler: fd.get("nilai_kokurikuler") || "",
-            predikat: fd.get("nilai_kokurikuler") || "", deskripsi: fd.get("ket_kokurikuler") || ""
-          };
-          const ekskRecord = {
-            id: existing.eksk && existing.eksk.id ? existing.eksk.id : "",
-            siswa_id: siswaId, kelas, periode_rapor: periodeKey, tahun_ajaran: ta, semester: pMeta.semester,
-            nama_ekskul: fd.get("nama_ekskul") || "", predikat: fd.get("predikat_ekskul") || "Baik", keterangan: fd.get("ket_ekskul") || ""
-          };
-          const presRecord = {
-            id: existing.pres && existing.pres.id ? existing.pres.id : "",
-            siswa_id: siswaId, kelas, periode_rapor: periodeKey, tahun_ajaran: ta, semester: pMeta.semester,
-            nama_prestasi: fd.get("nama_prestasi") || "", jenis_prestasi: fd.get("nama_prestasi") || "", keterangan: fd.get("ket_prestasi") || ""
-          };
-          const absRecord = {
-            id: existing.abs && existing.abs.id ? existing.abs.id : "",
-            siswa_id: siswaId, kelas, periode_rapor: periodeKey, tahun_ajaran: ta, semester: pMeta.semester,
-            tinggi_badan: fd.get("tinggi_badan") || "", berat_badan: fd.get("berat_badan") || "",
-            kesehatan_pendengaran: fd.get("kesehatan_pendengaran") || "", kesehatan_penglihatan: fd.get("kesehatan_penglihatan") || "",
-            kesehatan_gigi: fd.get("kesehatan_gigi") || "", kondisi_fisik: fd.get("kondisi_fisik") || "",
-            sakit: Number(fd.get("sakit") || 0), izin: Number(fd.get("izin") || 0), alpa: Number(fd.get("alpa") || 0),
-            kepribadian_sikap: fd.get("kepribadian_sikap") || "A", kepribadian_kerajinan: fd.get("kepribadian_kerajinan") || "A",
-            kepribadian_kerapian: fd.get("kepribadian_kerapian") || "A", kepribadian_akhlak: fd.get("kepribadian_akhlak") || "A",
-            catatan_walas: fd.get("catatan_walas") || ""
-          };
-
-          await apiPost({ action: "upsert", sheet: "Kokurikuler", data: kokuRecord });
-          await apiPost({ action: "upsert", sheet: "Ekstrakurikuler", data: ekskRecord });
-          await apiPost({ action: "upsert", sheet: "Prestasi", data: presRecord });
-          await apiPost({ action: "upsert", sheet: "Absensi", data: absRecord });
-        }
+        setLoading(true, `Menyimpan administrasi ke sheet ${VALUE_SHEET_NAME}...`);
+        const rec = buildUnifiedAdmRecord(student, kelas, periodeKey, ta, existing, fd, isAsts);
+        await apiPost({ action: "upsert", sheet: VALUE_SHEET_NAME, data: rec, keyField: "record_key" });
 
         await syncAllData(false);
         prefillAdmGabunganForm();
-        showAlert("success", "Tersimpan", `Administrasi ${pMeta.shortLabel} untuk ${student ? student.nama_lengkap : "siswa"} berhasil disimpan.`);
+        renderAdmGabunganTable();
+        showAlert("success", "Tersimpan", `Administrasi ${pMeta.shortLabel} untuk ${student.nama_lengkap} berhasil disimpan.`);
       } catch (err) {
         showAlert("error", "Gagal Simpan", err.message);
       } finally {
@@ -4089,7 +4174,96 @@
     }
 
     function renderAdmGabunganTable() {
-      // Rekap administrasi siswa sengaja tidak dimunculkan sesuai permintaan.
+      const card = document.getElementById("admTableCard");
+      const head = document.getElementById("admTableHead");
+      const body = document.getElementById("admTableBody");
+      const title = document.getElementById("admTableTitle");
+      if (!card || !head || !body) return;
+
+      const kelas = document.getElementById("batchKelasSelect")?.value || "";
+      const periodeKey = AppState.activePeriode || "ASTS_GANJIL";
+      const pMeta = getPeriodeMeta(periodeKey);
+      const isAsts = isAstsAdmPeriode(periodeKey);
+
+      if (!kelas) {
+        card.classList.add("hidden");
+        return;
+      }
+
+      const students = AppState.data.siswa.filter(s => String(s.kelas).trim() === String(kelas).trim());
+      if (title) title.textContent = `Lembar Administrasi • ${pMeta.navAdmLabel} — Kelas ${kelas}`;
+
+      if (isAsts) {
+        head.innerHTML = `
+          <th class="p-2">No</th>
+          <th class="p-2">Nama Siswa</th>
+          <th class="p-2 text-center">Sakit</th>
+          <th class="p-2 text-center">Izin</th>
+          <th class="p-2 text-center">Alpha</th>
+          <th class="p-2 text-center">Kepribadian</th>
+          <th class="p-2 text-center">Kerajinan</th>
+          <th class="p-2 text-center">Kerapihan</th>
+          <th class="p-2 text-center">Kebersihan</th>
+          <th class="p-2 text-center">Aksi</th>
+        `;
+        body.innerHTML = students.map((s, idx) => {
+          const ibk = isSiswaIbk(s);
+          const { abs } = getStudentAdmSnapshot(s.id, periodeKey);
+          return `
+            <tr class="${ibk ? "ibk-row" : ""}">
+              <td class="p-2">${idx + 1}</td>
+              <td class="p-2 font-medium whitespace-nowrap ${ibk ? "bg-amber-200/70 text-amber-950 font-bold" : ""}">${s.nama_lengkap}</td>
+              <td class="p-2 text-center">${(abs && abs.sakit) ?? 0}</td>
+              <td class="p-2 text-center">${(abs && abs.izin) ?? 0}</td>
+              <td class="p-2 text-center">${(abs && abs.alpa) ?? 0}</td>
+              <td class="p-2 text-center font-semibold">${(abs && abs.kepribadian_sikap) || "A"}</td>
+              <td class="p-2 text-center font-semibold">${(abs && abs.kepribadian_kerajinan) || "A"}</td>
+              <td class="p-2 text-center font-semibold">${(abs && abs.kepribadian_kerapian) || "A"}</td>
+              <td class="p-2 text-center font-semibold">${(abs && abs.kepribadian_akhlak) || "A"}</td>
+              <td class="p-2 text-center">
+                <button type="button" onclick="selectSiswaInAdm('${s.id}')" class="px-2 py-1 rounded bg-amber-100 text-amber-800 hover:bg-amber-200 cursor-pointer" title="Edit Data Siswa">
+                  <i class="fa-solid fa-pen"></i>
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join("") || `<tr><td colspan="10" class="p-4 text-center text-slate-400">Belum ada data siswa.</td></tr>`;
+      } else {
+        head.innerHTML = `
+          <th class="p-2">No</th>
+          <th class="p-2">Nama Siswa</th>
+          <th class="p-2">Kokurikuler</th>
+          <th class="p-2">Ekskul</th>
+          <th class="p-2">Prestasi</th>
+          <th class="p-2 text-center">S/I/A</th>
+          <th class="p-2 text-center">Kepribadian</th>
+          <th class="p-2 text-center">Aksi</th>
+        `;
+        body.innerHTML = students.map((s, idx) => {
+          const ibk = isSiswaIbk(s);
+          const { koku, eksk, pres, abs } = getStudentAdmSnapshot(s.id, periodeKey);
+          const sia = `${(abs && abs.sakit) ?? 0}/${(abs && abs.izin) ?? 0}/${(abs && abs.alpa) ?? 0}`;
+          const kep = `${(abs && abs.kepribadian_sikap) || "A"}/${(abs && abs.kepribadian_kerajinan) || "A"}/${(abs && abs.kepribadian_kerapian) || "A"}/${(abs && abs.kepribadian_akhlak) || "A"}`;
+          return `
+            <tr class="${ibk ? "ibk-row" : ""}">
+              <td class="p-2">${idx + 1}</td>
+              <td class="p-2 font-medium whitespace-nowrap ${ibk ? "bg-amber-200/70 text-amber-950 font-bold" : ""}">${s.nama_lengkap}</td>
+              <td class="p-2">${(koku && (koku.nilai_kokurikuler || koku.predikat)) || "-"}</td>
+              <td class="p-2">${(eksk && eksk.nama_ekskul) || "-"}</td>
+              <td class="p-2">${(pres && (pres.nama_prestasi || pres.jenis_prestasi)) || "-"}</td>
+              <td class="p-2 text-center">${sia}</td>
+              <td class="p-2 text-center font-semibold">${kep}</td>
+              <td class="p-2 text-center">
+                <button type="button" onclick="selectSiswaInAdm('${s.id}')" class="px-2 py-1 rounded bg-amber-100 text-amber-800 hover:bg-amber-200 cursor-pointer" title="Edit Data Siswa">
+                  <i class="fa-solid fa-pen"></i>
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join("") || `<tr><td colspan="8" class="p-4 text-center text-slate-400">Belum ada data siswa.</td></tr>`;
+      }
+
+      card.classList.remove("hidden");
     }
 
     function selectSiswaInAdm(siswaId) {
@@ -4097,6 +4271,7 @@
       if (!sel) return;
       sel.value = siswaId;
       prefillAdmGabunganForm();
+      document.getElementById("admGabunganForm")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
     function downloadTemplateAdmGabungan() {
@@ -4165,94 +4340,35 @@
       try {
         setLoading(true, "Membaca file Excel administrasi...");
         const rawRows = await readExcelRows(file);
+        const records = [];
 
-        if (isAsts) {
-          const absRows = [];
-
-          rawRows.forEach(r => {
-            const st = findStudentInClass(r, kelas || r.kelas || "");
-            if (!st) return;
-            const stKelas = st.kelas || kelas;
-            const existing = getStudentAdmSnapshot(st.id, periodeKey);
-
-            absRows.push({
-              id: existing.abs && existing.abs.id ? existing.abs.id : "",
-              siswa_id: st.id,
-              kelas: stKelas,
-              periode_rapor: periodeKey,
-              tahun_ajaran: ta,
-              semester: pMeta.semester,
-              tinggi_badan: (existing.abs && existing.abs.tinggi_badan) || "",
-              berat_badan: (existing.abs && existing.abs.berat_badan) || "",
-              kesehatan_pendengaran: (existing.abs && existing.abs.kesehatan_pendengaran) || "",
-              kesehatan_penglihatan: (existing.abs && existing.abs.kesehatan_penglihatan) || "",
-              kesehatan_gigi: (existing.abs && existing.abs.kesehatan_gigi) || "",
-              kondisi_fisik: (existing.abs && existing.abs.kondisi_fisik) || "",
-              sakit: Number(r.sakit ?? 0),
-              izin: Number(r.izin ?? 0),
-              alpa: Number(r.tanpa_keterangan ?? r.alpa ?? 0),
-              kepribadian_sikap: r.kepribadian || r.kepribadian_sikap || "A",
-              kepribadian_kerajinan: r.kerajinan || r.kepribadian_kerajinan || "A",
-              kepribadian_kerapian: r.kerapihan || r.kepribadian_kerapian || "A",
-              kepribadian_akhlak: r.kebersihan || r.kepribadian_akhlak || "A",
-              catatan_walas: (existing.abs && existing.abs.catatan_walas) || ""
-            });
-          });
-
-          if (!absRows.length) throw new Error("Tidak ada baris siswa yang cocok untuk diimpor.");
-          setLoading(true, "Menyimpan hasil import Adm ASTS...");
-          await apiPost({ action: "bulkUpsert", sheet: "Absensi", records: absRows, keyField: "siswa_id" });
-          await syncAllData(false);
-          prefillAdmGabunganForm();
-          showAlert("success", "Import Berhasil", `${absRows.length} data Adm ${pMeta.shortLabel} berhasil diimpor.`);
-          return;
-        }
-
-        const kokuRows = [], ekskRows = [], presRows = [], absRows = [];
         rawRows.forEach(r => {
           const st = findStudentInClass(r, kelas || r.kelas || "");
           if (!st) return;
           const stKelas = st.kelas || kelas;
           const existing = getStudentAdmSnapshot(st.id, periodeKey);
-
-          kokuRows.push({
-            id: existing.koku && existing.koku.id ? existing.koku.id : "", siswa_id: st.id, kelas: stKelas,
-            periode_rapor: periodeKey, tahun_ajaran: ta, semester: pMeta.semester,
-            dimensi: r.dimensi_kokurikuler || r.dimensi || "", nilai_kokurikuler: r.nilai_kokurikuler || r.predikat_kokurikuler || "",
-            predikat: r.nilai_kokurikuler || r.predikat_kokurikuler || "", deskripsi: r.ket_kokurikuler || r.deskripsi_kokurikuler || ""
-          });
-          ekskRows.push({
-            id: existing.eksk && existing.eksk.id ? existing.eksk.id : "", siswa_id: st.id, kelas: stKelas,
-            periode_rapor: periodeKey, tahun_ajaran: ta, semester: pMeta.semester,
-            nama_ekskul: r.nama_ekskul || r.ekskul || "", predikat: r.predikat_ekskul || r.predikat || "Baik", keterangan: r.ket_ekskul || r.keterangan_ekskul || ""
-          });
-          presRows.push({
-            id: existing.pres && existing.pres.id ? existing.pres.id : "", siswa_id: st.id, kelas: stKelas,
-            periode_rapor: periodeKey, tahun_ajaran: ta, semester: pMeta.semester,
-            nama_prestasi: r.nama_prestasi || r.prestasi || "", jenis_prestasi: r.nama_prestasi || r.prestasi || "", keterangan: r.ket_prestasi || r.keterangan_prestasi || ""
-          });
-          absRows.push({
-            id: existing.abs && existing.abs.id ? existing.abs.id : "", siswa_id: st.id, kelas: stKelas,
-            periode_rapor: periodeKey, tahun_ajaran: ta, semester: pMeta.semester,
-            tinggi_badan: r.tinggi_badan || "", berat_badan: r.berat_badan || "",
-            kesehatan_pendengaran: r.kesehatan_pendengaran || "", kesehatan_penglihatan: r.kesehatan_penglihatan || "",
-            kesehatan_gigi: r.kesehatan_gigi || "", kondisi_fisik: r.kondisi_fisik || "",
-            sakit: Number(r.sakit || 0), izin: Number(r.izin || 0), alpa: Number(r.alpa || 0),
-            kepribadian_sikap: r.kepribadian_sikap || "A", kepribadian_kerajinan: r.kepribadian_kerajinan || "A",
-            kepribadian_kerapian: r.kepribadian_kerapian || "A", kepribadian_akhlak: r.kepribadian_akhlak || "A",
-            catatan_walas: r.catatan_walas || ""
-          });
+          const mappedRow = isAsts ? r : {
+            ...r,
+            dimensi_kokurikuler: r.dimensi_kokurikuler || r.dimensi || "",
+            nilai_kokurikuler: r.nilai_kokurikuler || r.predikat_kokurikuler || "",
+            ket_kokurikuler: r.ket_kokurikuler || r.deskripsi_kokurikuler || "",
+            nama_ekskul: r.nama_ekskul || r.ekskul || "",
+            predikat_ekskul: r.predikat_ekskul || r.predikat || "Baik",
+            ket_ekskul: r.ket_ekskul || r.keterangan_ekskul || "",
+            nama_prestasi: r.nama_prestasi || r.prestasi || "",
+            ket_prestasi: r.ket_prestasi || r.keterangan_prestasi || ""
+          };
+          records.push(buildUnifiedAdmRecord(st, stKelas, periodeKey, ta, existing, mappedRow, isAsts));
         });
 
-        if (!absRows.length) throw new Error("Tidak ada baris siswa yang cocok untuk diimpor.");
-        setLoading(true, "Menyimpan hasil import administrasi...");
-        await apiPost({ action: "bulkUpsert", sheet: "Kokurikuler", records: kokuRows, keyField: "siswa_id" });
-        await apiPost({ action: "bulkUpsert", sheet: "Ekstrakurikuler", records: ekskRows, keyField: "siswa_id" });
-        await apiPost({ action: "bulkUpsert", sheet: "Prestasi", records: presRows, keyField: "siswa_id" });
-        await apiPost({ action: "bulkUpsert", sheet: "Absensi", records: absRows, keyField: "siswa_id" });
+        if (!records.length) throw new Error("Tidak ada baris siswa yang cocok untuk diimpor.");
+
+        setLoading(true, `Menyimpan hasil import administrasi ke sheet ${VALUE_SHEET_NAME}...`);
+        await apiPost({ action: "bulkUpsert", sheet: VALUE_SHEET_NAME, records, keyField: "record_key" });
         await syncAllData(false);
         prefillAdmGabunganForm();
-        showAlert("success", "Import Berhasil", `${absRows.length} data administrasi siswa berhasil diimpor.`);
+        renderAdmGabunganTable();
+        showAlert("success", "Import Berhasil", `${records.length} data administrasi ${pMeta.shortLabel} berhasil diimpor ke sheet ${VALUE_SHEET_NAME}.`);
       } catch (err) {
         showAlert("error", "Import Gagal", err.message);
       } finally {
