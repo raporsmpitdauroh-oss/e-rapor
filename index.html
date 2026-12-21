@@ -898,11 +898,11 @@
           </div>
         </section>
 
-        <!-- 7. INPUT NILAI INTRAKURIKULER -->
+        <!-- 7. INPUT NILAI -->
         <section id="page-nilai_intra" class="page-view hidden space-y-6">
           <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="text-base font-bold text-slate-800">Input Nilai Intrakurikuler</h3>
+              <h3 class="text-base font-bold text-slate-800">Input Nilai</h3>
               <span id="nilaiPeriodeBadge" class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold">
                 Nilai ASTS Ganjil
               </span>
@@ -3257,6 +3257,31 @@
       return matches[matches.length - 1] || null;
     }
 
+    function getLinkedAstsHarianValue(studentId, kelas, mapelKode, periodeKey) {
+      const sourcePeriode = periodeKey === "ASAT_GENAP" ? "ASTS_GENAP" : "ASTS_GANJIL";
+      const astsRec = getExistingNilaiRecord(studentId, kelas, mapelKode, sourcePeriode);
+      if (!astsRec) return "";
+      const arr = parseTaskScoresArray(astsRec);
+      const validTasks = arr.filter(v => v !== "" && !isNaN(Number(v))).map(Number);
+      if (astsRec.nilai_harian !== undefined && astsRec.nilai_harian !== "") {
+        return Number(astsRec.nilai_harian);
+      }
+      if (validTasks.length) return Math.round(validTasks[0]);
+      if (astsRec.nilai_formatif !== undefined && astsRec.nilai_formatif !== "") {
+        return Number(astsRec.nilai_formatif);
+      }
+      return "";
+    }
+
+    function getLinkedAstsScoreValue(studentId, kelas, mapelKode, periodeKey) {
+      const sourcePeriode = periodeKey === "ASAT_GENAP" ? "ASTS_GENAP" : "ASTS_GANJIL";
+      const astsRec = getExistingNilaiRecord(studentId, kelas, mapelKode, sourcePeriode);
+      if (!astsRec) return "";
+      if (astsRec.nilai_asts !== undefined && astsRec.nilai_asts !== "") return Number(astsRec.nilai_asts);
+      if (astsRec.nilai_akhir !== undefined && astsRec.nilai_akhir !== "") return Number(astsRec.nilai_akhir);
+      return "";
+    }
+
     function parseTaskScoresArray(rec) {
       const arr = new Array(10).fill("");
       if (!rec) return arr;
@@ -3292,26 +3317,27 @@
       return arr;
     }
 
-    function computeRowFinalScore(taskScores, examScore, periodeKey) {
+    function computeRowFinalScore(taskScores, examScore, periodeKey, ash1Val = "", ash2Val = "", astsVal = "") {
       const pMeta = getPeriodeMeta(periodeKey);
       const validTasks = taskScores.filter(v => v !== "" && !isNaN(Number(v))).map(Number);
       const avgTugas = validTasks.length
         ? validTasks.reduce((a, b) => a + b, 0) / validTasks.length
-        : 0;
-      const hasExam = examScore !== "" && !isNaN(Number(examScore));
-      const examNum = hasExam ? Number(examScore) : 0;
+        : "";
+      const hasExam = examScore !== "" && examScore !== null && examScore !== undefined && !isNaN(Number(examScore));
+      const examNum = hasExam ? Number(examScore) : "";
 
       if (pMeta.mode === "ASTS") {
-        if (!hasExam && !validTasks.length) return "";
-        if (!hasExam) return Math.round(avgTugas);
-        if (!validTasks.length) return Math.round(examNum);
+        if (avgTugas === "" && examNum === "") return "";
+        if (avgTugas === "") return Math.round(examNum);
+        if (examNum === "") return Math.round(avgTugas);
         return Math.round((avgTugas + examNum) / 2);
       }
 
-      if (!validTasks.length && !hasExam) return "";
-      if (!hasExam) return Math.round(avgTugas);
-      if (!validTasks.length) return Math.round(examNum);
-      return Math.round((avgTugas * 0.6) + (examNum * 0.4));
+      const components = [avgTugas, ash1Val, astsVal, ash2Val, examNum]
+        .filter(v => v !== "" && v !== null && v !== undefined && !isNaN(Number(v)))
+        .map(Number);
+      if (!components.length) return "";
+      return Math.round(components.reduce((a, b) => a + b, 0) / components.length);
     }
 
     function ensureNilaiSiswaSelector() {
@@ -3421,6 +3447,12 @@
         saveBtn.innerHTML = `<i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Nilai`;
       }
 
+      const isAsat = periodeKey === "ASAT_GENAP";
+      const ashOddLabel = isAsat ? "Nilai ASH 3" : "Nilai ASH 1";
+      const ashEvenLabel = isAsat ? "Nilai ASH 4" : "Nilai ASH 2";
+      const examLabel = isAsat ? "Nilai ASAT" : "Nilai ASAS";
+      const astsRefLabel = isAsat ? "ASTS Genap" : "ASTS Ganjil";
+
       const thead = document.getElementById("nilaiTableHead");
       if (pMeta.mode === "ASTS") {
         thead.innerHTML = `
@@ -3436,10 +3468,13 @@
         thead.innerHTML = `
           <th class="p-2">No</th>
           <th class="p-2">Nama Siswa</th>
-          <th class="p-2 text-center">KKTP</th>
-          ${Array.from({ length: taskCount }, (_, idx) => `<th class="p-2 text-center min-w-20" title="${tugasLabels[idx]}">T${idx + 1}</th>`).join("")}
-          <th class="p-2 text-center min-w-24">${pMeta.examColumnLabel}</th>
-          <th class="p-2 text-center">Nilai Rapor</th>
+          ${Array.from({ length: taskCount }, (_, idx) => `<th class="p-2 text-center min-w-20" title="${tugasLabels[idx]}">Tugas ${idx + 1}</th>`).join("")}
+          <th class="p-2 text-center min-w-24">Rata-rata Tugas</th>
+          <th class="p-2 text-center min-w-24" title="Diambil dari Harian ${astsRefLabel}">${ashOddLabel}</th>
+          <th class="p-2 text-center min-w-24">${ashEvenLabel}</th>
+          <th class="p-2 text-center min-w-24">${examLabel}</th>
+          <th class="p-2 text-center min-w-24">Rata-rata</th>
+          <th class="p-2 text-center min-w-24">Nilai Rapor</th>
         `;
       }
 
@@ -3462,11 +3497,8 @@
           ? (rec && rec.nilai_asts !== undefined && rec.nilai_asts !== "" ? rec.nilai_asts : (rec && rec.nilai_sumatif !== undefined && rec.nilai_sumatif !== "" ? rec.nilai_sumatif : ""))
           : (rec && rec.nilai_sumatif !== undefined && rec.nilai_sumatif !== "" ? rec.nilai_sumatif : (rec && rec.nilai_asts !== undefined && rec.nilai_asts !== "" ? rec.nilai_asts : ""));
 
-        const finalScore = pMeta.mode === "ASTS"
-          ? computeAstsRowFinalScore(harianVal, tugasVal, examVal)
-          : computeRowFinalScore(taskScores, examVal, periodeKey);
-
         if (pMeta.mode === "ASTS") {
+          const finalScore = computeAstsRowFinalScore(harianVal, tugasVal, examVal);
           return `
             <tr data-student-id="${s.id}" class="${ibk ? "ibk-row" : ""}">
               <td class="p-2">${idx + 1}</td>
@@ -3494,6 +3526,18 @@
           `;
         }
 
+        const linkedHarian = getLinkedAstsHarianValue(s.id, kelas, mapelKode, periodeKey);
+        const ash1Val = (rec && rec.nilai_ash_1 !== undefined && rec.nilai_ash_1 !== "")
+          ? rec.nilai_ash_1
+          : linkedHarian;
+        const ash2Val = (rec && rec.nilai_ash_2 !== undefined && rec.nilai_ash_2 !== "")
+          ? rec.nilai_ash_2
+          : "";
+        const astsRefVal = getLinkedAstsScoreValue(s.id, kelas, mapelKode, periodeKey);
+
+        const avgTugasText = validTasks.length ? Math.round(validTasks.reduce((a, b) => a + b, 0) / validTasks.length) : "-";
+        const avgAll = computeRowFinalScore(taskScores, examVal, periodeKey, ash1Val, ash2Val, astsRefVal);
+
         const taskInputsHtml = Array.from({ length: taskCount }, (_, tIdx) => `
           <td class="p-1.5 text-center">
             <input type="number" min="0" max="100" data-sid="${s.id}" data-tidx="${tIdx}" value="${taskScores[tIdx]}"
@@ -3502,27 +3546,34 @@
           </td>
         `).join("");
 
-        const examInputHtml = `
-          <td class="p-1.5 text-center">
-            <input type="number" min="0" max="100" data-sid="${s.id}" value="${examVal}"
-              oninput="recalcNilaiRow('${s.id}')"
-              class="exam-input w-20 px-2 py-1 rounded border border-slate-300 text-center bg-white" />
-          </td>
-        `;
-
         return `
-          <tr data-student-id="${s.id}" class="${ibk ? "ibk-row" : ""}">
+          <tr data-student-id="${s.id}" data-asts-ref="${astsRefVal}" class="${ibk ? "ibk-row" : ""}">
             <td class="p-2">${idx + 1}</td>
             <td class="p-2 font-medium whitespace-nowrap ${ibk ? "bg-amber-200/70 text-amber-950 font-bold" : ""}">
               ${s.nama_lengkap} ${ibk ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-500 text-white text-[10px] font-bold">IBK</span>` : ""}
             </td>
-            <td class="p-2 text-center font-bold ${ibk ? "text-amber-900" : "text-indigo-700"}">${kktpSiswa}</td>
             ${taskInputsHtml}
-            ${examInputHtml}
-            <td class="p-2 text-center font-bold text-indigo-700" id="final-${s.id}">${finalScore !== "" ? finalScore : "-"}</td>
+            <td class="p-2 text-center font-semibold text-slate-700" id="avg-tugas-${s.id}">${avgTugasText}</td>
+            <td class="p-1.5 text-center">
+              <input type="number" min="0" max="100" data-sid="${s.id}" value="${ash1Val}"
+                oninput="recalcNilaiRow('${s.id}')"
+                class="ash1-input w-20 px-2 py-1 rounded border border-slate-300 text-center bg-slate-50" />
+            </td>
+            <td class="p-1.5 text-center">
+              <input type="number" min="0" max="100" data-sid="${s.id}" value="${ash2Val}"
+                oninput="recalcNilaiRow('${s.id}')"
+                class="ash2-input w-20 px-2 py-1 rounded border border-white/0 border-slate-300 text-center bg-white" />
+            </td>
+            <td class="p-1.5 text-center">
+              <input type="number" min="0" max="100" data-sid="${s.id}" value="${examVal}"
+                oninput="recalcNilaiRow('${s.id}')"
+                class="exam-input w-20 px-2 py-1 rounded border border-slate-300 text-center bg-white" />
+            </td>
+            <td class="p-2 text-center font-semibold text-slate-700" id="avg-all-${s.id}">${avgAll !== "" ? avgAll : "-"}</td>
+            <td class="p-2 text-center font-bold text-indigo-700" id="final-${s.id}">${avgAll !== "" ? avgAll : "-"}</td>
           </tr>
         `;
-      }).join("") || `<tr><td colspan="${pMeta.mode === "ASTS" ? 7 : (taskCount + 5)}" class="p-4 text-center text-slate-400">Tidak ada siswa di kelas ini.</td></tr>`;
+      }).join("") || `<tr><td colspan="${pMeta.mode === "ASTS" ? 7 : 17}" class="p-4 text-center text-slate-400">Tidak ada siswa di kelas ini.</td></tr>`;
 
       AppState.currentMatrix = {
         kelas,
@@ -3553,21 +3604,34 @@
       const row = document.querySelector(`tr[data-student-id="${studentId}"]`);
       if (!row) return;
 
-      let finalScore = "";
       if (pMeta.mode === "ASTS") {
         const hVal = row.querySelector(".harian-input")?.value ?? "";
         const tVal = row.querySelector(".tugas-asts-input")?.value ?? "";
         const aVal = row.querySelector(".exam-input")?.value ?? "";
-        finalScore = computeAstsRowFinalScore(hVal, tVal, aVal);
-      } else {
-        const taskInputs = Array.from(row.querySelectorAll(".task-input"));
-        const taskScores = taskInputs.map(inp => inp.value === "" ? "" : Number(inp.value));
-        const examVal = row.querySelector(".exam-input")?.value ?? "";
-        finalScore = computeRowFinalScore(taskScores, examVal, periodeKey);
+        const finalScore = computeAstsRowFinalScore(hVal, tVal, aVal);
+        const outEl = document.getElementById(`final-${studentId}`);
+        if (outEl) outEl.textContent = finalScore !== "" ? finalScore : "-";
+        return;
       }
 
-      const outEl = document.getElementById(`final-${studentId}`);
-      if (outEl) outEl.textContent = finalScore !== "" ? finalScore : "-";
+      const taskInputs = Array.from(row.querySelectorAll(".task-input"));
+      const taskScores = taskInputs.map(inp => inp.value === "" ? "" : Number(inp.value));
+      const validTasks = taskScores.filter(v => v !== "" && !isNaN(Number(v))).map(Number);
+      const avgTugasText = validTasks.length ? Math.round(validTasks.reduce((a, b) => a + b, 0) / validTasks.length) : "-";
+
+      const ash1Val = row.querySelector(".ash1-input")?.value ?? "";
+      const ash2Val = row.querySelector(".ash2-input")?.value ?? "";
+      const examVal = row.querySelector(".exam-input")?.value ?? "";
+      const astsRefVal = row.dataset.astsRef ?? "";
+
+      const avgAll = computeRowFinalScore(taskScores, examVal, periodeKey, ash1Val, ash2Val, astsRefVal);
+
+      const avgTugasEl = document.getElementById(`avg-tugas-${studentId}`);
+      const avgAllEl = document.getElementById(`avg-all-${studentId}`);
+      const finalEl = document.getElementById(`final-${studentId}`);
+      if (avgTugasEl) avgTugasEl.textContent = avgTugasText;
+      if (avgAllEl) avgAllEl.textContent = avgAll !== "" ? avgAll : "-";
+      if (finalEl) finalEl.textContent = avgAll !== "" ? avgAll : "-";
     }
 
     async function saveNilaiMatrix() {
@@ -3611,10 +3675,16 @@
 
         const taskInputs = Array.from(row.querySelectorAll(".task-input"));
         const taskScores = taskInputs.map(inp => inp.value === "" ? "" : Number(inp.value));
+        const ash1Raw = row.querySelector(".ash1-input")?.value ?? "";
+        const ash2Raw = row.querySelector(".ash2-input")?.value ?? "";
         const examRaw = row.querySelector(".exam-input")?.value ?? "";
-        const examNum = examRaw === "" ? "" : Number(examRaw);
-        const finalScore = computeRowFinalScore(taskScores, examNum, periode);
+        const astsRefRaw = row.dataset.astsRef ?? "";
 
+        const ash1Num = ash1Raw === "" ? "" : Number(ash1Raw);
+        const ash2Num = ash2Raw === "" ? "" : Number(ash2Raw);
+        const examNum = examRaw === "" ? "" : Number(examRaw);
+
+        const finalScore = computeRowFinalScore(taskScores, examNum, periode, ash1Num, ash2Num, astsRefRaw);
         const validTasks = taskScores.filter(v => v !== "" && !isNaN(Number(v))).map(Number);
         const avgTugas = validTasks.length
           ? Math.round(validTasks.reduce((a, b) => a + b, 0) / validTasks.length)
@@ -3629,8 +3699,10 @@
           semester,
           nilai_tugas_json: JSON.stringify(taskScores),
           nilai_formatif: avgTugas,
-          nilai_sumatif: mode === "ASTS" ? "" : examNum,
-          nilai_asts: mode === "ASTS" ? examNum : "",
+          nilai_ash_1: ash1Num,
+          nilai_ash_2: ash2Num,
+          nilai_sumatif: examNum,
+          nilai_asts: "",
           nilai_akhir: finalScore === "" ? "" : Number(finalScore)
         };
         for (let i = 0; i < 10; i++) {
@@ -3661,8 +3733,9 @@
       if (!kelas || !mapelKode) return;
       const pMeta = getPeriodeMeta(periode);
       const students = AppState.data.siswa.filter(s => String(s.kelas).trim() === String(kelas).trim());
+      const isAsat = periode === "ASAT_GENAP";
 
-      const rows = students.map(s => {
+      const rows = students.map((s, idx) => {
         const rec = getExistingNilaiRecord(s.id, kelas, mapelKode, periode);
         const tArr = parseTaskScoresArray(rec);
         const validTasks = tArr.filter(v => v !== "" && !isNaN(Number(v))).map(Number);
@@ -3678,6 +3751,7 @@
             ? rec.nilai_asts
             : (rec && rec.nilai_sumatif !== undefined ? rec.nilai_sumatif : "");
           return {
+            no: idx + 1,
             nis: s.nis,
             nisn: s.nisn,
             nama_siswa: s.nama_lengkap,
@@ -3688,15 +3762,27 @@
           };
         }
 
+        const linkedHarian = getLinkedAstsHarianValue(s.id, kelas, mapelKode, periode);
+        const ash1Val = (rec && rec.nilai_ash_1 !== undefined && rec.nilai_ash_1 !== "") ? rec.nilai_ash_1 : linkedHarian;
+        const ash2Val = (rec && rec.nilai_ash_2 !== undefined && rec.nilai_ash_2 !== "") ? rec.nilai_ash_2 : "";
         const examVal = rec && rec.nilai_sumatif !== undefined ? rec.nilai_sumatif : "";
+        const astsRefVal = getLinkedAstsScoreValue(s.id, kelas, mapelKode, periode);
+        const avgTugas = validTasks.length ? Math.round(validTasks.reduce((a, b) => a + b, 0) / validTasks.length) : "";
+        const avgAll = computeRowFinalScore(tArr, examVal, periode, ash1Val, ash2Val, astsRefVal);
+
         const obj = {
-          nis: s.nis,
-          nisn: s.nisn,
-          nama_siswa: s.nama_lengkap,
-          status_ibk: isSiswaIbk(s) ? "IBK" : "Reguler"
+          No: idx + 1,
+          NIS: s.nis,
+          NISN: s.nisn,
+          "Nama Siswa": s.nama_lengkap
         };
-        for (let i = 1; i <= 10; i++) obj[`tugas_${i}`] = tArr[i - 1];
-        obj.nilai_sumatif = examVal;
+        for (let i = 1; i <= 10; i++) obj[`Tugas ${i}`] = tArr[i - 1];
+        obj["Rata-rata Tugas"] = avgTugas;
+        obj[isAsat ? "Nilai ASH 3" : "Nilai ASH 1"] = ash1Val;
+        obj[isAsat ? "Nilai ASH 4" : "Nilai ASH 2"] = ash2Val;
+        obj[isAsat ? "Nilai ASAT" : "Nilai ASAS"] = examVal;
+        obj["Rata-rata"] = avgAll;
+        obj["Nilai Rapor"] = avgAll;
         return obj;
       });
 
@@ -3753,13 +3839,20 @@
 
           const taskScores = [];
           for (let i = 1; i <= 10; i++) {
-            const rawVal = r[`tugas_${i}`] ?? r[`Tugas ${i}`] ?? r[`T${i}`] ?? "";
+            const rawVal = r[`Tugas ${i}`] ?? r[`tugas_${i}`] ?? r[`T${i}`] ?? "";
             taskScores.push(rawVal === "" || rawVal === null || rawVal === undefined ? "" : Number(rawVal));
           }
 
-          const examRaw = r.nilai_sumatif ?? r[pMetaExamKey(periode)] ?? r.nilai_asts ?? "";
+          const ash1Raw = r["Nilai ASH 1"] ?? r["Nilai ASH 3"] ?? r.nilai_ash_1 ?? getLinkedAstsHarianValue(st.id, kelas, mapelKode, periode);
+          const ash2Raw = r["Nilai ASH 2"] ?? r["Nilai ASH 4"] ?? r.nilai_ash_2 ?? "";
+          const examRaw = r["Nilai ASAS"] ?? r["Nilai ASAT"] ?? r.nilai_sumatif ?? r[pMetaExamKey(periode)] ?? r.nilai_asts ?? "";
+
+          const ash1Num = ash1Raw === "" || ash1Raw === null || ash1Raw === undefined ? "" : Number(ash1Raw);
+          const ash2Num = ash2Raw === "" || ash2Raw === null || ash2Raw === undefined ? "" : Number(ash2Raw);
           const examNum = examRaw === "" || examRaw === null || examRaw === undefined ? "" : Number(examRaw);
-          const finalScore = computeRowFinalScore(taskScores, examNum, periode);
+          const astsRefVal = getLinkedAstsScoreValue(st.id, kelas, mapelKode, periode);
+
+          const finalScore = computeRowFinalScore(taskScores, examNum, periode, ash1Num, ash2Num, astsRefVal);
           const validTasks = taskScores.filter(v => v !== "" && !isNaN(Number(v))).map(Number);
           const avgTugas = validTasks.length ? Math.round(validTasks.reduce((a, b) => a + b, 0) / validTasks.length) : "";
 
@@ -3772,6 +3865,8 @@
             semester,
             nilai_tugas_json: JSON.stringify(taskScores),
             nilai_formatif: avgTugas,
+            nilai_ash_1: ash1Num,
+            nilai_ash_2: ash2Num,
             nilai_sumatif: examNum,
             nilai_asts: "",
             nilai_akhir: finalScore === "" ? "" : Number(finalScore)
