@@ -5036,15 +5036,10 @@
       const catatanWalasText = (abs && abs.catatan_walas) || "";
 
       const keputusanAsatHtml = isAsat ? `
-        <table class="avoid-break" style="width:100%;border-collapse:collapse;margin-bottom:20px;font-size:10.5pt;line-height:1.35;">
-          <tr>
-            <td style="width:70%;padding:0;"></td>
-            <td style="width:30%;vertical-align:top;padding:0;">
-              <div style="font-weight:700;text-transform:uppercase;margin-bottom:2px;">KEPUTUSAN :</div>
-              <div style="white-space:pre-line;word-break:break-word;">${getKeputusanAsatText(student.kelas)}</div>
-            </td>
-          </tr>
-        </table>
+        <div class="avoid-break" style="margin-left:60%;width:40%;margin-bottom:24px;font-size:10.5pt;line-height:1.35;">
+          <div style="font-weight:700;text-transform:uppercase;margin-bottom:2px;">KEPUTUSAN :</div>
+          <div style="white-space:pre-line;word-break:break-word;">${getKeputusanAsatText(student.kelas)}</div>
+        </div>
       ` : "";
 
       return `
