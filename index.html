@@ -3282,23 +3282,68 @@
     }
 
     function getUnifiedNilaiSource() {
-      const unified = Array.isArray(AppState.data.nilai) ? AppState.data.nilai : [];
+      const unifiedLower = Array.isArray(AppState.data.nilai) ? AppState.data.nilai : [];
+      const unifiedCap = Array.isArray(AppState.data.Nilai) ? AppState.data.Nilai : [];
       const legacy = Array.isArray(AppState.data.nilai_intra) ? AppState.data.nilai_intra : [];
-      return unified.length ? unified : legacy;
+      const combined = [...legacy, ...unifiedCap, ...unifiedLower];
+      return combined;
+    }
+
+    function upsertLocalNilaiCache(records) {
+      if (!Array.isArray(records) || !records.length) return;
+      if (!Array.isArray(AppState.data.nilai)) AppState.data.nilai = [];
+      records.forEach(rec => {
+        const key = String(rec.record_key || "").trim();
+        if (!key) {
+          AppState.data.nilai.push(rec);
+          return;
+        }
+        const idx = AppState.data.nilai.findIndex(item => String(item.record_key || "").trim() === key);
+        if (idx >= 0) {
+          AppState.data.nilai[idx] = { ...AppState.data.nilai[idx], ...rec };
+        } else {
+          AppState.data.nilai.push(rec);
+        }
+      });
+    }
+
+    function normalizeExcelRowForStudentLookup(row) {
+      const r = row || {};
+      return {
+        ...r,
+        nis: String(r.nis ?? r.NIS ?? r["NIS"] ?? "").trim(),
+        nisn: String(r.nisn ?? r.NISN ?? r["NISN"] ?? "").trim(),
+        nama_siswa: String(
+          r.nama_siswa ??
+          r["Nama Siswa"] ??
+          r["nama siswa"] ??
+          r.nama_lengkap ??
+          r["Nama Lengkap"] ??
+          r.nama ??
+          r.Nama ??
+          ""
+        ).trim()
+      };
     }
 
     function getExistingNilaiRecord(studentId, kelas, mapelKode, periodeKey) {
       const pMeta = getPeriodeMeta(periodeKey);
       const source = getUnifiedNilaiSource();
+      const targetSid = String(studentId || "").trim();
+      const targetMapel = String(mapelKode || "").trim().toLowerCase();
+      const targetKelas = String(kelas || "").trim().toLowerCase();
+      const targetPeriode = String(periodeKey || "").trim().toUpperCase();
+
       const matches = source.filter(n => {
-        if (String(n.siswa_id) !== String(studentId)) return false;
+        if (!n) return false;
         const recType = String(n.record_type || n.jenis_record || "").toUpperCase();
         if (recType === "ADM" || recType === "ADMINISTRASI") return false;
-        if (String(n.kode_mapel || "").trim().toLowerCase() !== String(mapelKode).trim().toLowerCase()) return false;
-        if (kelas && n.kelas && String(n.kelas).trim().toLowerCase() !== String(kelas).trim().toLowerCase()) return false;
+        if (String(n.siswa_id || "").trim() !== targetSid) return false;
+        if (String(n.kode_mapel || "").trim().toLowerCase() !== targetMapel) return false;
+        if (targetKelas && n.kelas && String(n.kelas).trim().toLowerCase() !== targetKelas) return false;
 
         if (n.periode_rapor) {
-          return String(n.periode_rapor).trim() === periodeKey;
+          return String(n.periode_rapor).trim().toUpperCase() === targetPeriode;
         }
         const semMatch = String(n.semester || "Ganjil").toLowerCase() === pMeta.semester.toLowerCase();
         if (!semMatch) return false;
@@ -3819,7 +3864,10 @@
           records,
           keyField: "record_key"
         });
+        upsertLocalNilaiCache(records);
         await syncAllData(false);
+        upsertLocalNilaiCache(records);
+        buildNilaiMatrix();
         showAlert("success", "Tersimpan", `Nilai ${getPeriodeMeta(periode).shortLabel} berhasil disimpan ke sheet ${VALUE_SHEET_NAME}.`);
       } catch (err) {
         showAlert("error", "Gagal Simpan", err.message);
@@ -3906,7 +3954,8 @@
         const records = [];
 
         rawRows.forEach(r => {
-          const st = findStudentInClass(r, kelas);
+          const normRow = normalizeExcelRowForStudentLookup(r);
+          const st = findStudentInClass(normRow, kelas);
           if (!st) return;
 
           if (mode === "ASTS") {
@@ -3992,7 +4041,10 @@
 
         setLoading(true, `Menyimpan hasil import nilai ke sheet ${VALUE_SHEET_NAME}...`);
         await apiPost({ action: "bulkUpsert", sheet: VALUE_SHEET_NAME, records, keyField: "record_key" });
+        upsertLocalNilaiCache(records);
         await syncAllData(false);
+        upsertLocalNilaiCache(records);
+        buildNilaiMatrix();
         showAlert("success", "Import Berhasil", `${records.length} baris nilai berhasil diimpor ke sheet ${VALUE_SHEET_NAME}.`);
       } catch (err) {
         showAlert("error", "Import Gagal", err.message);
@@ -4034,7 +4086,7 @@
 
     function getStudentAdmSnapshot(siswaId, periodeKey) {
       const pMeta = getPeriodeMeta(periodeKey);
-      const unifiedAdm = (Array.isArray(AppState.data.nilai) ? AppState.data.nilai : []).filter(x => {
+      const unifiedAdm = getUnifiedNilaiSource().filter(x => {
         const t = String(x.record_type || x.jenis_record || "").toUpperCase();
         return (t === "ADM" || t === "ADMINISTRASI") && String(x.siswa_id) === String(siswaId);
       });
@@ -4188,7 +4240,9 @@
         const rec = buildUnifiedAdmRecord(student, kelas, periodeKey, ta, existing, fd, isAsts);
         await apiPost({ action: "upsert", sheet: VALUE_SHEET_NAME, data: rec, keyField: "record_key" });
 
+        upsertLocalNilaiCache([rec]);
         await syncAllData(false);
+        upsertLocalNilaiCache([rec]);
         prefillAdmGabunganForm();
         renderAdmGabunganTable();
         showAlert("success", "Tersimpan", `Administrasi ${pMeta.shortLabel} untuk ${student.nama_lengkap} berhasil disimpan.`);
@@ -4369,7 +4423,8 @@
         const records = [];
 
         rawRows.forEach(r => {
-          const st = findStudentInClass(r, kelas || r.kelas || "");
+          const normRow = normalizeExcelRowForStudentLookup(r);
+          const st = findStudentInClass(normRow, kelas || r.kelas || "");
           if (!st) return;
           const stKelas = st.kelas || kelas;
           const existing = getStudentAdmSnapshot(st.id, periodeKey);
@@ -4391,7 +4446,9 @@
 
         setLoading(true, `Menyimpan hasil import administrasi ke sheet ${VALUE_SHEET_NAME}...`);
         await apiPost({ action: "bulkUpsert", sheet: VALUE_SHEET_NAME, records, keyField: "record_key" });
+        upsertLocalNilaiCache(records);
         await syncAllData(false);
+        upsertLocalNilaiCache(records);
         prefillAdmGabunganForm();
         renderAdmGabunganTable();
         showAlert("success", "Import Berhasil", `${records.length} data administrasi ${pMeta.shortLabel} berhasil diimpor ke sheet ${VALUE_SHEET_NAME}.`);
