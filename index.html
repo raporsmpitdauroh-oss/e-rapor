@@ -31,6 +31,15 @@
       background-color: #fef3c7 !important;
     }
 
+    .rapor-asas-page {
+      width: 100%;
+    }
+
+    .rapor-asas-page-break {
+      page-break-after: always;
+      break-after: page;
+    }
+
     @media print {
       @page {
         size: A4 portrait;
@@ -40,8 +49,8 @@
       html, body {
         background: #ffffff !important;
         color: #000000 !important;
-        font-size: 12pt !important;
-        line-height: 1 !important;
+        font-size: 11pt !important;
+        line-height: 1.25 !important;
         margin: 0 !important;
         padding: 0 !important;
       }
@@ -123,8 +132,8 @@
         margin: 0 !important;
         width: 100% !important;
         max-width: 100% !important;
-        font-size: 12pt !important;
-        line-height: 1 !important;
+        font-size: 11pt !important;
+        line-height: 1.25 !important;
       }
 
       .rapor-sheet .rapor-asts-single {
@@ -139,13 +148,29 @@
         break-after: auto !important;
       }
 
-      .rapor-sheet .rapor-table,
-      .rapor-sheet .rapor-table th,
-      .rapor-sheet .rapor-table td,
-      .rapor-sheet p,
-      .rapor-sheet div,
-      .rapor-sheet span,
-      .rapor-sheet table {
+      .rapor-sheet .rapor-asas-page {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      .rapor-sheet .rapor-asas-page-break {
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+
+      .rapor-sheet .rapor-asas-wrapper:last-child .rapor-asas-page:last-child,
+      .rapor-sheet .rapor-asas-page:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+
+      .rapor-sheet .rapor-asts-single .rapor-table,
+      .rapor-sheet .rapor-asts-single .rapor-table th,
+      .rapor-sheet .rapor-asts-single .rapor-table td,
+      .rapor-sheet .rapor-asts-single p,
+      .rapor-sheet .rapor-asts-single div,
+      .rapor-sheet .rapor-asts-single span,
+      .rapor-sheet .rapor-asts-single table {
         font-size: 12pt !important;
         line-height: 1 !important;
       }
@@ -179,18 +204,19 @@
     .rapor-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 12pt;
-      line-height: 1.25;
+      font-size: 10.5pt;
+      line-height: 1.3;
     }
     .rapor-table th, .rapor-table td {
       border: 1px solid #1e293b;
-      padding: 3px 6px;
+      padding: 4px 7px;
       vertical-align: middle;
-      font-size: 12pt;
-      line-height: 1.25;
+      font-size: 10.5pt;
+      line-height: 1.3;
     }
     .rapor-table td.top-align {
       vertical-align: top;
+      height: auto;
     }
     .rapor-table th {
       background-color: #f1f5f9;
@@ -4854,7 +4880,6 @@
 
     function buildRaporUtuhHtml(student, periodeKey) {
       const pMeta = getPeriodeMeta(periodeKey);
-      const isIbk = isSiswaIbk(student);
       const sekolah = AppState.data.sekolah || {};
       const waliInfo = getWaliKelasForStudent(student);
       const tanggalRapor = getTanggalRaporByPeriode(periodeKey);
@@ -4880,6 +4905,14 @@
         ? `${alamatBagian2}${sekolah.telepon ? ` - Telp. ${sekolah.telepon}` : ""}`
         : "";
 
+      const getCapaianKompetensiText = (kodeMapel) => {
+        const tps = (AppState.data.tp || []).filter(t =>
+          String(t.kode_mapel || "").trim().toLowerCase() === String(kodeMapel || "").trim().toLowerCase() &&
+          String(t.semester || "Ganjil").toLowerCase() === pMeta.semester.toLowerCase()
+        );
+        return tps.map(t => String(t.deskripsi_tp || "").trim()).filter(Boolean).join("; ");
+      };
+
       const buildIntraRow = (m, idx) => {
         const rec = getExistingNilaiRecord(student.id, student.kelas, m.kode_mapel, periodeKey);
         const tArr = parseTaskScoresArray(rec);
@@ -4889,26 +4922,21 @@
         const examVal = rec && rec.nilai_sumatif !== undefined && rec.nilai_sumatif !== "" ? rec.nilai_sumatif : "";
         const computed = computeRowFinalScore(tArr, examVal, periodeKey, ash1Val, ash2Val, astsRefVal);
         const finalVal = computed !== "" ? computed : (rec && rec.nilai_akhir !== "" && rec.nilai_akhir !== undefined ? rec.nilai_akhir : "-");
-
-        const tps = (AppState.data.tp || []).filter(t =>
-          String(t.kode_mapel || "").trim().toLowerCase() === String(m.kode_mapel || "").trim().toLowerCase() &&
-          String(t.semester || "Ganjil").toLowerCase() === pMeta.semester.toLowerCase()
-        );
-        const deskTp = tps.length
-          ? tps.map(t => t.deskripsi_tp).filter(Boolean).join("; ")
-          : "";
+        const deskTp = getCapaianKompetensiText(m.kode_mapel);
 
         return `
-          <tr style="height:78px;">
-            <td style="text-align:center;vertical-align:middle;">${idx + 1}</td>
-            <td style="vertical-align:middle;padding:4px 8px;">${m.nama_mapel}</td>
-            <td style="text-align:center;vertical-align:middle;">${finalVal}</td>
-            <td class="top-align" style="padding:4px 8px;">${deskTp}</td>
+          <tr>
+            <td style="text-align:center;">${idx + 1}</td>
+            <td style="padding:5px 8px;">${m.nama_mapel}</td>
+            <td style="text-align:center;">${finalVal}</td>
+            <td class="top-align" style="padding:5px 8px;white-space:pre-line;word-break:break-word;">${deskTp}</td>
           </tr>
         `;
       };
 
+      // Lembar 1: Intrakurikuler no 1 sampai 6 (Ilmu Pengetahuan Sosial)
       const intraPage1 = mapelSorted.slice(0, 6);
+      // Lembar 2: lanjutan Intrakurikuler (no 7 dst) + Kokurikuler (no 1-4)
       const intraPage2 = mapelSorted.slice(6);
 
       const intraRowsPage1 = intraPage1.map((m, idx) => buildIntraRow(m, idx)).join("");
@@ -4920,14 +4948,27 @@
         "Kolaborasi",
         "Kesehatan"
       ];
+
+      const kokuDescList = (Array.isArray(AppState.data.deskripsi_rapor) ? AppState.data.deskripsi_rapor : []).filter(d => {
+        const jData = String(d.jenis_data || "").toUpperCase();
+        const semMatch = !d.semester || String(d.semester).toLowerCase() === pMeta.semester.toLowerCase();
+        const kelasMatch = !d.kelas || String(d.kelas).trim().toLowerCase() === String(student.kelas || "").trim().toLowerCase();
+        return jData.includes("KOKURIKULER") && semMatch && kelasMatch;
+      });
+
       const kokuRows = defaultDimensi.map((dim, idx) => {
-        const isMatched = koku && String(koku.dimensi || "").trim().toLowerCase() === dim.toLowerCase();
-        const ket = isMatched ? (koku.deskripsi || "") : (idx === 0 && koku && !koku.dimensi ? (koku.deskripsi || "") : "");
+        const matchedRef = kokuDescList.find(d =>
+          String(d.judul_kode || "").trim().toLowerCase() === dim.toLowerCase()
+        );
+        const isMatchedStudent = koku && String(koku.dimensi || "").trim().toLowerCase() === dim.toLowerCase();
+        const ket = isMatchedStudent
+          ? (koku.deskripsi || "")
+          : (matchedRef ? (matchedRef.deskripsi || "") : (idx === 0 && koku && !koku.dimensi ? (koku.deskripsi || "") : ""));
         return `
-          <tr style="height:52px;">
-            <td style="text-align:center;vertical-align:middle;">${idx + 1}</td>
-            <td style="vertical-align:middle;padding:4px 8px;">${dim}</td>
-            <td class="top-align" style="padding:4px 8px;">${ket}</td>
+          <tr>
+            <td style="text-align:center;">${idx + 1}</td>
+            <td style="padding:5px 8px;">${dim}</td>
+            <td class="top-align" style="padding:5px 8px;white-space:pre-line;word-break:break-word;">${ket}</td>
           </tr>
         `;
       }).join("");
@@ -4944,11 +4985,11 @@
         ekskRowsArr.push({ nama: "", predikat: "", ket: "" });
       }
       const ekskRows = ekskRowsArr.map((item, idx) => `
-        <tr style="height:105px;">
-          <td style="text-align:center;vertical-align:middle;">${idx + 1}</td>
-          <td style="vertical-align:middle;padding:4px 8px;">${item.nama}</td>
-          <td style="text-align:center;vertical-align:middle;">${item.predikat}</td>
-          <td class="top-align" style="padding:4px 8px;">${item.ket}</td>
+        <tr>
+          <td style="text-align:center;">${idx + 1}</td>
+          <td style="padding:5px 8px;">${item.nama}</td>
+          <td style="text-align:center;">${item.predikat}</td>
+          <td class="top-align" style="padding:5px 8px;white-space:pre-line;word-break:break-word;">${item.ket}</td>
         </tr>
       `).join("");
 
@@ -4965,8 +5006,8 @@
       const presRows = presRowsArr.map((item, idx) => `
         <tr>
           <td style="text-align:center;">${idx + 1}</td>
-          <td style="padding:3px 6px;">${item.nama}</td>
-          <td style="padding:3px 6px;">${item.ket}</td>
+          <td style="padding:4px 7px;white-space:pre-line;word-break:break-word;">${item.nama}</td>
+          <td style="padding:4px 7px;white-space:pre-line;word-break:break-word;">${item.ket}</td>
         </tr>
       `).join("");
 
@@ -4982,10 +5023,12 @@
       const kepKerapihan = (abs && abs.kepribadian_kerapian) || "";
       const kepKebersihan = (abs && abs.kepribadian_akhlak) || "";
 
+      const catatanWalasText = (abs && abs.catatan_walas) || "";
+
       return `
-        <div class="rapor-asas-wrapper" style="font-size:11pt;line-height:1.25;color:#000000;">
-          <!-- HALAMAN 1 -->
-          <div class="rapor-page-break" style="padding-bottom:8px;">
+        <div class="rapor-asas-wrapper" style="font-size:10.5pt;line-height:1.3;color:#000000;">
+          <!-- LEMBAR 1: Header + Identitas + A. Intrakurikuler (no 1-6) -->
+          <div class="rapor-asas-page rapor-asas-page-break">
             <div style="text-align:center;margin-bottom:10px;">
               ${renderLogoBlock(logoUrl, "center", 72)}
               <div style="font-weight:700;font-size:12pt;text-transform:uppercase;margin-top:4px;">LAPORAN HASIL CAPAIAN KOMPETENSI MURID</div>
@@ -5030,13 +5073,13 @@
             </table>
 
             <div style="font-weight:700;margin-bottom:4px;font-size:10.5pt;">A. INTRAKURIKULER</div>
-            <table class="rapor-table" style="font-size:10.5pt;">
+            <table class="rapor-table">
               <thead>
                 <tr>
                   <th style="width:5%;">No</th>
-                  <th style="width:28%;">Muatan Pelajaran</th>
-                  <th style="width:13%;">Nilai Akhir</th>
-                  <th style="width:54%;">Capaian Kompetensi</th>
+                  <th style="width:27%;">Muatan Pelajaran</th>
+                  <th style="width:12%;">Nilai Akhir</th>
+                  <th style="width:56%;">Capaian Kompetensi</th>
                 </tr>
               </thead>
               <tbody>
@@ -5045,17 +5088,17 @@
             </table>
           </div>
 
-          <!-- HALAMAN 2 -->
-          <div class="rapor-page-break" style="padding-bottom:8px;">
-            <div style="margin-bottom:6px;font-size:10.5pt;">Nama Murid : <b>${student.nama_lengkap}</b></div>
+          <!-- LEMBAR 2: Nama Murid + Lanjutan Intrakurikuler + B. Kokurikuler (no 1-4) -->
+          <div class="rapor-asas-page rapor-asas-page-break">
+            <div style="margin-bottom:8px;font-size:10.5pt;">Nama Murid : <b>${student.nama_lengkap}</b></div>
             ${intraRowsPage2 ? `
-              <table class="rapor-table" style="font-size:10.5pt;margin-bottom:14px;">
+              <table class="rapor-table" style="margin-bottom:14px;">
                 <thead>
                   <tr>
                     <th style="width:5%;">No</th>
-                    <th style="width:28%;">Muatan Pelajaran</th>
-                    <th style="width:13%;">Nilai Akhir</th>
-                    <th style="width:54%;">Capaian Kompetensi</th>
+                    <th style="width:27%;">Muatan Pelajaran</th>
+                    <th style="width:12%;">Nilai Akhir</th>
+                    <th style="width:56%;">Capaian Kompetensi</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -5065,12 +5108,12 @@
             ` : ""}
 
             <div style="font-weight:700;margin-bottom:4px;font-size:10.5pt;">B. KOKURIKULER</div>
-            <table class="rapor-table" style="font-size:10.5pt;">
+            <table class="rapor-table">
               <thead>
                 <tr>
                   <th style="width:5%;">No</th>
-                  <th style="width:41%;">Dimensi Profil</th>
-                  <th style="width:54%;">Keterangan</th>
+                  <th style="width:39%;">Dimensi Profil</th>
+                  <th style="width:56%;">Keterangan</th>
                 </tr>
               </thead>
               <tbody>
@@ -5079,12 +5122,12 @@
             </table>
           </div>
 
-          <!-- HALAMAN 3 -->
-          <div class="rapor-page-break" style="padding-bottom:8px;">
-            <div style="margin-bottom:6px;font-size:10.5pt;">Nama Murid : <b>${student.nama_lengkap}</b></div>
+          <!-- LEMBAR 3: Nama Murid + C. Ekstrakurikuler + D. Prestasi + E. Perkembangan Fisik + F. Ketidakhadiran + G. Kepribadian -->
+          <div class="rapor-asas-page rapor-asas-page-break">
+            <div style="margin-bottom:8px;font-size:10.5pt;">Nama Murid : <b>${student.nama_lengkap}</b></div>
 
             <div style="font-weight:700;margin-bottom:4px;font-size:10.5pt;">C. EKSTRAKURIKULER</div>
-            <table class="rapor-table" style="font-size:10.5pt;margin-bottom:14px;">
+            <table class="rapor-table" style="margin-bottom:14px;">
               <thead>
                 <tr>
                   <th style="width:5%;">No</th>
@@ -5099,11 +5142,11 @@
             </table>
 
             <div style="font-weight:700;margin-bottom:4px;font-size:10.5pt;">D. PRESTASI</div>
-            <table class="rapor-table" style="font-size:10.5pt;width:72%;margin-bottom:14px;">
+            <table class="rapor-table" style="width:74%;margin-bottom:14px;">
               <thead>
                 <tr>
-                  <th style="width:7%;">No</th>
-                  <th style="width:35%;">Prestasi</th>
+                  <th style="width:8%;">No</th>
+                  <th style="width:34%;">Prestasi</th>
                   <th style="width:58%;">Keterangan</th>
                 </tr>
               </thead>
@@ -5113,11 +5156,11 @@
             </table>
 
             <div style="font-weight:700;margin-bottom:4px;font-size:10.5pt;">E. PERKEMBANGAN FISIK</div>
-            <table class="rapor-table" style="font-size:10.5pt;width:40%;margin-bottom:14px;">
+            <table class="rapor-table" style="width:42%;margin-bottom:14px;">
               <thead>
                 <tr>
-                  <th style="width:13%;">No</th>
-                  <th style="width:52%;">Aspek</th>
+                  <th style="width:14%;">No</th>
+                  <th style="width:51%;">Aspek</th>
                   <th style="width:35%;">Semester ${semesterAngka}</th>
                 </tr>
               </thead>
@@ -5136,11 +5179,11 @@
             </table>
 
             <div style="font-weight:700;margin-bottom:4px;font-size:10.5pt;">F. KETIDAKHADIRAN</div>
-            <table class="rapor-table" style="font-size:10.5pt;width:40%;margin-bottom:14px;">
+            <table class="rapor-table" style="width:42%;margin-bottom:14px;">
               <thead>
                 <tr>
-                  <th style="width:13%;">No</th>
-                  <th style="width:57%;">Alasan Ketidakhadiran</th>
+                  <th style="width:14%;">No</th>
+                  <th style="width:56%;">Alasan Ketidakhadiran</th>
                   <th style="width:30%;">Jumlah</th>
                 </tr>
               </thead>
@@ -5164,11 +5207,11 @@
             </table>
 
             <div style="font-weight:700;margin-bottom:4px;font-size:10.5pt;">G. KEPRIBADIAN</div>
-            <table class="rapor-table" style="font-size:10.5pt;width:40%;">
+            <table class="rapor-table" style="width:42%;">
               <thead>
                 <tr>
-                  <th style="width:13%;">No</th>
-                  <th style="width:52%;">Aspek</th>
+                  <th style="width:14%;">No</th>
+                  <th style="width:51%;">Aspek</th>
                   <th style="width:35%;">Kondisi</th>
                 </tr>
               </thead>
@@ -5197,13 +5240,13 @@
             </table>
           </div>
 
-          <!-- HALAMAN 4 -->
-          <div>
+          <!-- LEMBAR 4: Nama Murid + H. Catatan Wali Kelas + Tanda Tangan (termasuk Orang Tua) -->
+          <div class="rapor-asas-page">
             <div style="margin-bottom:10px;font-size:10.5pt;">Nama Murid : <b>${student.nama_lengkap}</b></div>
 
             <div style="font-weight:700;margin-bottom:4px;font-size:10.5pt;">H. CATATAN WALI KELAS</div>
-            <div style="border:1px solid #1e293b;min-height:80px;padding:8px 10px;margin-bottom:28px;font-size:10.5pt;">
-              ${(abs && abs.catatan_walas) || ""}
+            <div style="border:1px solid #1e293b;min-height:84px;height:auto;padding:8px 10px;margin-bottom:28px;font-size:10.5pt;white-space:pre-line;word-break:break-word;">
+              ${catatanWalasText}
             </div>
 
             <table class="avoid-break" style="width:100%;border-collapse:collapse;font-size:10.5pt;line-height:1.3;">
@@ -5222,7 +5265,7 @@
                 </td>
               </tr>
               <tr>
-                <td colspan="2" style="text-align:center;vertical-align:top;padding-top:16px;">
+                <td colspan="2" style="text-align:center;vertical-align:top;padding-top:18px;">
                   <div>Orang Tua,</div>
                   <div style="height:56px;"></div>
                   <div>..................................................</div>
