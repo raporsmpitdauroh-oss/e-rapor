@@ -4818,7 +4818,7 @@
                     <tr>
                       <td style="text-align:center;">3</td>
                       <td>Kerapihan</td>
-                      <td style="text-align:center;">${kepKerapian}</td>
+                      <td style="text-align:center;">${kepKerapihan}</td>
                     </tr>
                     <tr>
                       <td style="text-align:center;">4</td>
@@ -5036,7 +5036,7 @@
       const catatanWalasText = (abs && abs.catatan_walas) || "";
 
       const keputusanAsatHtml = isAsat ? `
-        <div class="avoid-break" style="margin-bottom:22px;font-size:10.5pt;line-height:1.35;">
+        <div class="avoid-break" style="margin-bottom:18px;font-size:10.5pt;line-height:1.35;">
           <div style="font-weight:700;text-transform:uppercase;margin-bottom:2px;">KEPUTUSAN :</div>
           <div style="white-space:pre-line;word-break:break-word;">${getKeputusanAsatText(student.kelas)}</div>
         </div>
@@ -5055,10 +5055,10 @@
               <tr>
                 <td style="width:15%;padding:1px 2px;vertical-align:top;">Nama Murid</td>
                 <td style="width:2%;padding:1px 2px;vertical-align:top;">:</td>
-                <td style="width:43%;padding:1px 2px;vertical-align:top;font-weight:700;">${student.nama_lengkap}</td>
+                <td style="width:39%;padding:1px 2px;vertical-align:top;font-weight:700;">${student.nama_lengkap}</td>
                 <td style="width:17%;padding:1px 2px;vertical-align:top;">Kelas</td>
                 <td style="width:2%;padding:1px 2px;vertical-align:top;">:</td>
-                <td style="width:21%;padding:1px 2px;vertical-align:top;white-space:nowrap;">${student.kelas || "-"}</td>
+                <td style="width:25%;padding:1px 2px;vertical-align:top;white-space:nowrap;">${student.kelas || "-"}</td>
               </tr>
               <tr>
                 <td style="padding:1px 2px;vertical-align:top;">NIS / NISN</td>
@@ -5083,10 +5083,19 @@
                   ${alamatBaris1}
                   ${alamatBaris2 ? `<div style="font-style:italic;">${alamatBaris2}</div>` : ""}
                 </td>
-                <td style="padding:1px 2px;vertical-align:top;white-space:nowrap;">Tahun Pelajaran</td>
+                <td style="padding:1px 2px;vertical-align:top;white-space:nowrap;">Tahun Ajaran</td>
                 <td style="padding:1px 2px;vertical-align:top;">:</td>
                 <td style="padding:1px 2px;vertical-align:top;white-space:nowrap;">${tahunAjaran}</td>
               </tr>
+              ${isAsat ? `
+                <tr>
+                  <td colspan="3" style="padding:4px 2px 1px 2px;vertical-align:top;"></td>
+                  <td colspan="3" style="padding:4px 2px 1px 2px;vertical-align:top;">
+                    <div style="font-weight:700;text-transform:uppercase;margin-bottom:2px;">KEPUTUSAN :</div>
+                    <div style="white-space:pre-line;word-break:break-word;">${getKeputusanAsatText(student.kelas)}</div>
+                  </td>
+                </tr>
+              ` : ""}
             </table>
 
             <div style="font-weight:700;margin-bottom:4px;font-size:10.5pt;">A. INTRAKURIKULER</div>
@@ -5257,16 +5266,14 @@
             </table>
           </div>
 
-          <!-- LEMBAR 4: Nama Murid + H. Catatan Wali Kelas + KEPUTUSAN (ASAT) + Tanda Tangan -->
+          <!-- LEMBAR 4: Nama Murid + H. Catatan Wali Kelas + Tanda Tangan (termasuk Orang Tua) -->
           <div class="rapor-asas-page">
             <div style="margin-bottom:10px;font-size:10.5pt;">Nama Murid : <b>${student.nama_lengkap}</b></div>
 
             <div style="font-weight:700;margin-bottom:4px;font-size:10.5pt;">H. CATATAN WALI KELAS</div>
-            <div style="border:1px solid #1e293b;min-height:84px;height:auto;padding:8px 10px;margin-bottom:18px;font-size:10.5pt;white-space:pre-line;word-break:break-word;">
+            <div style="border:1px solid #1e293b;min-height:84px;height:auto;padding:8px 10px;margin-bottom:28px;font-size:10.5pt;white-space:pre-line;word-break:break-word;">
               ${catatanWalasText}
             </div>
-
-            ${keputusanAsatHtml}
 
             <table class="avoid-break" style="width:100%;border-collapse:collapse;font-size:10.5pt;line-height:1.3;">
               <tr>
