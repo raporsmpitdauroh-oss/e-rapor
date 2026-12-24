@@ -4946,6 +4946,69 @@
       return `Berdasarkan hasil yang dicapai pada semester ganjil dan genap, maka murid ini dinyatakan ${keputusan}.`;
     }
 
+    function buildCapaianKompetensiByTugas(kodeMapel, studentKelas, taskScores, semester, examColumnLabel) {
+      const targetMapel = String(kodeMapel || "").trim().toLowerCase();
+      const targetKelas = String(studentKelas || "").trim().toLowerCase();
+      const targetSem = String(semester || "Ganjil").toLowerCase();
+      const targetExam = String(examColumnLabel || "").toUpperCase();
+
+      const tps = (AppState.data.tp || []).filter(t => {
+        const matchMapel = String(t.kode_mapel || "").trim().toLowerCase() === targetMapel;
+        const matchSem = !t.semester || String(t.semester).toLowerCase() === targetSem;
+        const matchKelas = !t.kelas || !String(t.kelas).trim() ||
+          String(t.kelas).trim().toLowerCase() === targetKelas ||
+          String(t.kelas_tingkat || "").trim().toLowerCase() === targetKelas;
+        const matchJenis = !t.jenis_asesmen || !targetExam ||
+          String(t.jenis_asesmen).toUpperCase().includes(targetExam.replace("NILAI ", "").trim()) ||
+          String(t.jenis_asesmen).toUpperCase() === targetExam;
+        return matchMapel && matchSem && matchKelas && matchJenis;
+      });
+
+      const paired = [];
+      for (let i = 0; i < (Array.isArray(taskScores) ? taskScores.length : 0); i++) {
+        const rawScore = taskScores[i];
+        if (rawScore === "" || rawScore === null || rawScore === undefined || isNaN(Number(rawScore))) continue;
+        const score = Number(rawScore);
+        const idxNum = i + 1;
+        const foundTp = tps.find(t => {
+          const kt = String(t.kode_tp || "").trim().toLowerCase();
+          return kt === `tugas ${idxNum}` || kt === `tp ${idxNum}` || kt === `tp${idxNum}` || kt === String(idxNum);
+        }) || tps[i];
+        const desc = foundTp ? String(foundTp.deskripsi_tp || "").trim() : "";
+        if (desc) {
+          paired.push({ index: idxNum, score, desc });
+        }
+      }
+
+      if (!paired.length) {
+        return tps.map(t => String(t.deskripsi_tp || "").trim()).filter(Boolean).join("; ");
+      }
+
+      if (paired.length === 1) {
+        return `Sangat baik dalam ${paired[0].desc}.`;
+      }
+
+      const sortedDesc = [...paired].sort((a, b) => b.score - a.score || a.index - b.index);
+      const maxScore = sortedDesc[0].score;
+      const minScore = sortedDesc[sortedDesc.length - 1].score;
+
+      if (maxScore === minScore) {
+        return `Sangat baik dalam ${sortedDesc.map(p => p.desc).join(", ")}.`;
+      }
+
+      const sangatBaikList = sortedDesc.filter(p => p.score > minScore).map(p => p.desc);
+      const cukupBaikList = sortedDesc.filter(p => p.score === minScore).map(p => p.desc);
+
+      const parts = [];
+      if (sangatBaikList.length) {
+        parts.push(`Sangat baik dalam ${sangatBaikList.join(", ")}`);
+      }
+      if (cukupBaikList.length) {
+        parts.push(`Cukup baik dalam ${cukupBaikList.join(", ")}`);
+      }
+      return parts.join(", ") + ".";
+    }
+
     function buildRaporUtuhHtml(student, periodeKey) {
       const pMeta = getPeriodeMeta(periodeKey);
       const sekolah = AppState.data.sekolah || {};
@@ -4974,14 +5037,6 @@
         ? `${alamatBagian2}${sekolah.telepon ? ` - Telp. ${sekolah.telepon}` : ""}`
         : "";
 
-      const getCapaianKompetensiText = (kodeMapel) => {
-        const tps = (AppState.data.tp || []).filter(t =>
-          String(t.kode_mapel || "").trim().toLowerCase() === String(kodeMapel || "").trim().toLowerCase() &&
-          String(t.semester || "Ganjil").toLowerCase() === pMeta.semester.toLowerCase()
-        );
-        return tps.map(t => String(t.deskripsi_tp || "").trim()).filter(Boolean).join("; ");
-      };
-
       const buildIntraRow = (m, idx) => {
         const rec = getExistingNilaiRecord(student.id, student.kelas, m.kode_mapel, periodeKey);
         const tArr = parseTaskScoresArray(rec);
@@ -4991,7 +5046,7 @@
         const examVal = rec && rec.nilai_sumatif !== undefined && rec.nilai_sumatif !== "" ? rec.nilai_sumatif : "";
         const computed = computeRowFinalScore(tArr, examVal, periodeKey, ash1Val, ash2Val, astsRefVal);
         const finalVal = computed !== "" ? computed : (rec && rec.nilai_akhir !== "" && rec.nilai_akhir !== undefined ? rec.nilai_akhir : "-");
-        const deskTp = getCapaianKompetensiText(m.kode_mapel);
+        const deskTp = buildCapaianKompetensiByTugas(m.kode_mapel, student.kelas, tArr, pMeta.semester, pMeta.examColumnLabel);
 
         return `
           <tr>
